@@ -820,6 +820,69 @@
                 });
             });
         });
+
+        // Auto-compress large image uploads (> 750 KB) on the client to prevent 413 Request Entity Too Large
+        document.addEventListener('change', function (e) {
+            const input = e.target;
+            if (!input || input.tagName !== 'INPUT' || input.type !== 'file' || !input.files || input.files.length === 0) {
+                return;
+            }
+            if (input.dataset.skipCompress === '1') {
+                delete input.dataset.skipCompress;
+                return;
+            }
+
+            const file = input.files[0];
+            const compressibleTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!file || !compressibleTypes.includes(file.type) || file.size <= 750 * 1024) {
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxDim = 1600;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > maxDim || height > maxDim) {
+                        if (width >= height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) return;
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const outputType = file.type === 'image/png' ? 'image/jpeg' : file.type;
+                    const outName = file.name.replace(/\.(png|jpe?g|webp)$/i, '') + (outputType === 'image/webp' ? '.webp' : '.jpg');
+
+                    canvas.toBlob(function (blob) {
+                        if (!blob || blob.size >= file.size) return;
+                        try {
+                            const compressedFile = new File([blob], outName, { type: outputType, lastModified: Date.now() });
+                            const dt = new DataTransfer();
+                            dt.items.add(compressedFile);
+                            input.dataset.skipCompress = '1';
+                            input.files = dt.files;
+                            input.dispatchEvent(new Event('change', { bubbles: true }));
+                        } catch (err) {
+                            // Fallback: keep original file if DataTransfer is unsupported
+                        }
+                    }, outputType, 0.82);
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }, true);
     </script>
 
     @stack('js')
