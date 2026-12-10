@@ -62,7 +62,13 @@ class NewsController extends Controller
         $thumbnail = null;
 
         if ($request->hasFile('thumbnail')) {
-            $thumbnail = $request->file('thumbnail')->store('news', 'public');
+            $stored = $request->file('thumbnail')->store('news', 'public');
+            if ($stored === false) {
+                return back()->withInput()->withErrors([
+                    'thumbnail' => 'Gagal menyimpan file gambar ke storage server. Pastikan folder storage/app/public dapat ditulis.',
+                ]);
+            }
+            $thumbnail = $stored;
             $this->mirrorPublicStorageFile($thumbnail);
         }
 
@@ -71,7 +77,7 @@ class NewsController extends Controller
             ? Carbon::parse($request->published_at)->setTimeFrom(now())
             : now();
 
-        News::create([
+        $payload = [
             'faculty_id' => $request->faculty_id,
             'study_program_id' => $request->study_program_id,
             'user_id' => auth()->id(),
@@ -80,8 +86,13 @@ class NewsController extends Controller
             'thumbnail' => $thumbnail,
             'content' => $request->content,
             'status' => $request->status,
-            'published_at' => $publishedAt,
-        ]);
+        ];
+
+        if (News::hasColumnCached('published_at')) {
+            $payload['published_at'] = $publishedAt;
+        }
+
+        News::create($payload);
 
         return redirect()
             ->route('admin.news.index')
@@ -111,15 +122,23 @@ class NewsController extends Controller
         $thumbnail = $news->thumbnail;
 
         if ($request->hasFile('thumbnail')) {
-            if ($news->thumbnail) {
+            if ($news->thumbnail && $news->thumbnail !== '0') {
                 Storage::disk('public')->delete($news->thumbnail);
                 if (file_exists(public_path('storage/' . $news->thumbnail)) && !is_link(public_path('storage'))) {
                     @unlink(public_path('storage/' . $news->thumbnail));
                 }
             }
 
-            $thumbnail = $request->file('thumbnail')->store('news', 'public');
+            $stored = $request->file('thumbnail')->store('news', 'public');
+            if ($stored === false) {
+                return back()->withInput()->withErrors([
+                    'thumbnail' => 'Gagal menyimpan file gambar ke storage server. Pastikan folder storage/app/public dapat ditulis.',
+                ]);
+            }
+            $thumbnail = $stored;
             $this->mirrorPublicStorageFile($thumbnail);
+        } elseif ($thumbnail === '0' || $thumbnail === 0) {
+            $thumbnail = null;
         }
 
         $slug = $this->generateUniqueSlug($request->title, $news->id);
@@ -129,7 +148,7 @@ class NewsController extends Controller
             ? Carbon::parse($request->published_at)->setTimeFrom($existingTime)
             : $existingTime;
 
-        $news->update([
+        $payload = [
             'faculty_id' => $request->faculty_id,
             'study_program_id' => $request->study_program_id,
             'title' => $request->title,
@@ -137,8 +156,13 @@ class NewsController extends Controller
             'thumbnail' => $thumbnail,
             'content' => $request->content,
             'status' => $request->status,
-            'published_at' => $publishedAt,
-        ]);
+        ];
+
+        if (News::hasColumnCached('published_at')) {
+            $payload['published_at'] = $publishedAt;
+        }
+
+        $news->update($payload);
 
         return redirect()
             ->route('admin.news.index')

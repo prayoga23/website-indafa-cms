@@ -88,7 +88,7 @@ class News extends Model
 
     public function getThumbnailUrlAttribute()
     {
-        if (empty($this->thumbnail)) {
+        if (empty($this->thumbnail) || $this->thumbnail === '0') {
             return null;
         }
 
