@@ -15,4 +15,4 @@ cmds = [
 ]
 
 [start]
-cmd = 'php artisan migrate --force && php artisan db:seed --force && php artisan storage:link && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}'
+cmd = 'php artisan migrate --force && php artisan db:seed --force && php artisan storage:link && cd public && php -d upload_max_filesize=64M -d post_max_size=64M -d memory_limit=256M -S 0.0.0.0:${PORT:-8080} ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php'

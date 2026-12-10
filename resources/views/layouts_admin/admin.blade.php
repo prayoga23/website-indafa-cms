@@ -863,12 +863,14 @@
                     ctx.drawImage(img, 0, 0, width, height);
 
                     const outputType = file.type === 'image/png' ? 'image/jpeg' : file.type;
-                    const outName = file.name.replace(/\.(png|jpe?g|webp)$/i, '') + (outputType === 'image/webp' ? '.webp' : '.jpg');
 
                     canvas.toBlob(function (blob) {
                         if (!blob || blob.size >= file.size) return;
                         try {
-                            const compressedFile = new File([blob], outName, { type: outputType, lastModified: Date.now() });
+                            const actualType = blob.type || outputType;
+                            const ext = actualType === 'image/webp' ? '.webp' : (actualType === 'image/png' ? '.png' : '.jpg');
+                            const outName = file.name.replace(/\.(png|jpe?g|webp)$/i, '') + ext;
+                            const compressedFile = new File([blob], outName, { type: actualType, lastModified: Date.now() });
                             const dt = new DataTransfer();
                             dt.items.add(compressedFile);
                             input.dataset.skipCompress = '1';
