@@ -61,10 +61,13 @@ class ProfilController extends Controller
     }
     public function dosen()
     {
-        // Mengambil semua dosen yang berstatus aktif
-        $lecturers = Lecturer::where('is_active', 1)
-                             ->orderBy('name', 'asc')
-                             ->get();
+        // Mengambil semua dosen yang berstatus aktif beserta relasi fakultas & prodi
+        $lecturers = Lecturer::with(['faculty', 'studyProgram'])
+            ->where(function ($q) {
+                $q->where('is_active', 1)->orWhereNull('is_active');
+            })
+            ->orderBy('name', 'asc')
+            ->get();
 
         return view('frontend.profil.profil_dosen', compact('lecturers'));
     }

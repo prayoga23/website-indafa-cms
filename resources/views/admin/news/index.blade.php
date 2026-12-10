@@ -88,7 +88,7 @@
                                     {{ $item->title }}
                                 </div>
                                 <div class="d-flex align-items-center gap-2 text-xxs text-slate-500 flex-wrap">
-                                    <span><i class="far fa-calendar-alt text-emerald-600 me-1"></i>{{ $item->created_at ? $item->created_at->format('d M Y, H:i') : '-' }}</span>
+                                    <span><i class="far fa-calendar-alt text-emerald-600 me-1"></i>{{ $item->display_date ? $item->display_date->format('d M Y') : '-' }}</span>
                                     <span>&bull;</span>
                                     <span><i class="far fa-user text-slate-400 me-1"></i>{{ $item->user->name ?? 'Admin' }}</span>
                                 </div>

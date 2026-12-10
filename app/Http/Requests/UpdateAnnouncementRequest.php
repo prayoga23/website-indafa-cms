@@ -6,26 +6,22 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateAnnouncementRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
-{
-    return [
-        'title' => 'required|max:255',
-        'content' => 'required',
-        'status' => 'required',
-        'publish_date' => 'nullable|date',
-    ];
-}
+    {
+        return [
+            'faculty_id' => 'nullable|exists:faculties,id',
+            'study_program_id' => 'nullable|exists:study_programs,id',
+            'unit_code' => 'nullable|string|in:lpm,lp2m',
+            'title' => 'required|max:255',
+            'excerpt' => 'nullable|string',
+            'content' => 'required',
+            'status' => 'required|in:draft,publish',
+            'publish_date' => 'nullable|date',
+        ];
+    }
 }

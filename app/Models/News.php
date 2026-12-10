@@ -15,7 +15,13 @@ class News extends Model
         'thumbnail',
         'content',
         'status',
+        'published_at',
         'views'
+    ];
+
+    protected $casts = [
+        'published_at' => 'datetime',
+        'views' => 'integer',
     ];
 
     public function faculty()
@@ -31,6 +37,22 @@ class News extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function scopePublished($query)
+    {
+        return $query->whereIn('status', ['publish', 'published']);
+    }
+
+    public function scopeLatestPublished($query)
+    {
+        return $query->orderByRaw('COALESCE(published_at, created_at) DESC')
+            ->orderByDesc('id');
+    }
+
+    public function getDisplayDateAttribute()
+    {
+        return $this->published_at ?? $this->created_at;
     }
 
     public function getThumbnailUrlAttribute()
@@ -49,5 +71,23 @@ class News extends Model
         }
 
         return asset('storage/' . $cleanPath);
+    }
+
+    public function getFirstContentImageUrlAttribute(): ?string
+    {
+        if (empty($this->content)) {
+            return null;
+        }
+
+        if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $this->content, $matches)) {
+            return $matches[1];
+        }
+
+        return null;
+    }
+
+    public function getEffectiveThumbnailUrlAttribute(): ?string
+    {
+        return $this->thumbnail_url ?: $this->first_content_image_url;
     }
 }

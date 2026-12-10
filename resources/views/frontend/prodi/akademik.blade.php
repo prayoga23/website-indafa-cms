@@ -23,34 +23,26 @@
         @if($page === 'dokumen')
             <div class="row justify-content-center">
                 <div class="col-lg-10">
-                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-dark" style="background: var(--pro-color) !important;">
-                                <tr>
-                                    <th scope="col" class="py-3 px-4">Nama File</th>
-                                    <th scope="col" class="py-3">Jenis</th>
-                                    <th scope="col" class="py-3 text-center">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="py-3 px-4 fw-semibold text-dark-green"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>Panduan Skripsi {{ $data['name'] }}</td>
-                                    <td>PDF</td>
-                                    <td class="text-center"><a href="#" class="btn btn-sm text-white" style="background:var(--pro-color); border-radius:50px;"><i class="bi bi-download"></i> Unduh</a></td>
-                                </tr>
-                                <tr>
-                                    <td class="py-3 px-4 fw-semibold text-dark-green"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>Kurikulum Lengkap Prodi</td>
-                                    <td>PDF</td>
-                                    <td class="text-center"><a href="#" class="btn btn-sm text-white" style="background:var(--pro-color); border-radius:50px;"><i class="bi bi-download"></i> Unduh</a></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    @include('frontend.components.grouped_documents', [
+                        'groupedDocuments' => $groupedDocuments ?? collect(),
+                        'accentColor' => $data['color'],
+                        'emptyMessage' => 'Belum ada dokumen akademik yang ditautkan untuk ' . $data['name'] . '.',
+                    ])
                 </div>
             </div>
 
         {{-- 2. FORM PERSURATAN --}}
         @elseif($page === 'persuratan')
+            @if(isset($documents) && $documents->count() > 0)
+                <div class="row justify-content-center mb-4">
+                    <div class="col-lg-10">
+                        @include('frontend.components.grouped_documents', [
+                            'groupedDocuments' => $groupedDocuments,
+                            'accentColor' => $data['color'],
+                        ])
+                    </div>
+                </div>
+            @else
             <div class="row justify-content-center">
                 <div class="col-lg-10">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
@@ -119,6 +111,7 @@
                     </div>
                 </div>
             </div>
+            @endif
 
         {{-- 3. TURNITIN --}}
         @elseif($page === 'turnitin')
@@ -153,6 +146,16 @@
 
         {{-- 5. KALENDER --}}
         @elseif($page === 'kalender')
+            @if(isset($documents) && $documents->count() > 0)
+                <div class="row justify-content-center mb-4">
+                    <div class="col-lg-10">
+                        @include('frontend.components.grouped_documents', [
+                            'groupedDocuments' => $groupedDocuments,
+                            'accentColor' => $data['color'],
+                        ])
+                    </div>
+                </div>
+            @endif
             <div class="row justify-content-center">
                 <div class="col-lg-10">
                     {{-- Agenda Kegiatan Utama --}}
@@ -202,6 +205,16 @@
 
         {{-- 6. JADWAL --}}
         @elseif($page === 'jadwal')
+            @if(isset($documents) && $documents->count() > 0)
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        @include('frontend.components.grouped_documents', [
+                            'groupedDocuments' => $groupedDocuments,
+                            'accentColor' => $data['color'],
+                        ])
+                    </div>
+                </div>
+            @else
             <div class="row justify-content-center">
                 <div class="col-lg-10">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
@@ -241,6 +254,7 @@
                     </div>
                 </div>
             </div>
+            @endif
 
         {{-- 7. KELULUSAN --}}
         @elseif($page === 'kelulusan')
@@ -267,6 +281,16 @@
 
         {{-- 8. AKREDITASI --}}
         @elseif($page === 'akreditasi')
+            @if(isset($documents) && $documents->count() > 0)
+                <div class="row justify-content-center mb-4">
+                    <div class="col-lg-10">
+                        @include('frontend.components.grouped_documents', [
+                            'groupedDocuments' => $groupedDocuments,
+                            'accentColor' => $data['color'],
+                        ])
+                    </div>
+                </div>
+            @endif
             <div class="row justify-content-center">
                 <div class="col-lg-6">
                     <div class="card fac-card p-5 text-center border-0 shadow-sm" style="border-top: 4px solid var(--pro-color) !important;">

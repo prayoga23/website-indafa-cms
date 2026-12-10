@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicDocument;
 use App\Models\Announcement;
 use App\Models\News;
 use App\Models\Agenda;
@@ -61,8 +62,14 @@ class LpmSubWebController extends Controller
             'content' => $page ? $page->content : ''
         ];
 
-        $announcements = Announcement::where('status', 'publish')->latest()->take(3)->get();
-        $news = News::where('status', 'published')->latest()->take(3)->get();
+        $announcements = Announcement::published()
+            ->where(function ($q) {
+                $q->where('unit_code', 'lpm')->orWhereNull('unit_code');
+            })
+            ->latestPublished()
+            ->take(3)
+            ->get();
+        $news = News::published()->latestPublished()->take(3)->get();
         $agendas = Agenda::latest()->take(3)->get();
 
         return view('frontend.lpm.beranda', compact('page', 'pageData', 'announcements', 'news', 'agendas'));
@@ -110,7 +117,15 @@ class LpmSubWebController extends Controller
         }
 
         $title = $validPages[$page];
-        return view('frontend.lpm.pengawasan', compact('page', 'title', 'validPages'));
+        $documents = AcademicDocument::where('target_scope', 'unit:lpm')
+            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+            ->orderBy('category_title', 'asc')
+            ->orderBy('year', 'desc')
+            ->orderBy('name', 'asc')
+            ->get();
+        $groupedDocuments = AcademicDocument::groupByCategory($documents, 'Dokumen LPM');
+
+        return view('frontend.lpm.pengawasan', compact('page', 'title', 'validPages', 'documents', 'groupedDocuments'));
     }
 
     /**
@@ -138,7 +153,15 @@ class LpmSubWebController extends Controller
         }
 
         $title = $validPages[$page];
-        return view('frontend.lpm.penjaminan', compact('page', 'title', 'validPages'));
+        $documents = AcademicDocument::where('target_scope', 'unit:lpm')
+            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+            ->orderBy('category_title', 'asc')
+            ->orderBy('year', 'desc')
+            ->orderBy('name', 'asc')
+            ->get();
+        $groupedDocuments = AcademicDocument::groupByCategory($documents, 'Dokumen Penjaminan Mutu');
+
+        return view('frontend.lpm.penjaminan', compact('page', 'title', 'validPages', 'documents', 'groupedDocuments'));
     }
 
     /**
@@ -146,7 +169,12 @@ class LpmSubWebController extends Controller
      */
     public function pengumuman()
     {
-        $announcements = Announcement::where('status', 'publish')->latest()->paginate(6);
+        $announcements = Announcement::published()
+            ->where(function ($q) {
+                $q->where('unit_code', 'lpm')->orWhereNull('unit_code');
+            })
+            ->latestPublished()
+            ->paginate(6);
         return view('frontend.lpm.pengumuman', compact('announcements'));
     }
 
@@ -155,7 +183,7 @@ class LpmSubWebController extends Controller
      */
     public function berita()
     {
-        $news = News::where('status', 'published')->latest()->paginate(6);
+        $news = News::published()->latestPublished()->paginate(6);
         return view('frontend.lpm.berita', compact('news'));
     }
 

@@ -3,26 +3,21 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use App\Models\StudyProgram;
+use App\Models\AcademicDocument;
+use App\Models\Announcement;
 use App\Models\Lecturer;
+use App\Models\News;
+use App\Models\Page;
+use App\Support\CampusScopeResolver;
 
 class ProdiSubWebController extends Controller
 {
     private function getProdiData($prodi)
     {
-        $slugs = [
-            'hki' => 'hukum-keluarga-islam',
-            'hes' => 'hukum-ekonomi-syariah',
-            'mbs' => 'manajemen-bisnis-syariah',
-            'ekos' => 'ekonomi-syariah',
-            'pai' => 'pendidikan-agama'
-        ];
-
-        $slug = $slugs[$prodi] ?? $prodi;
-        $dbProdi = StudyProgram::where('slug', $slug)->first();
+        $dbProdi = CampusScopeResolver::resolvePrimaryStudyProgram($prodi);
 
         // Ambil data halaman dinamis dari tabel pages (diupdate via admin tanpa coding)
-        $page = \App\Models\Page::where('slug', 'portal-prodi-' . $prodi)->first();
+        $page = Page::where('slug', 'portal-prodi-' . $prodi)->first();
         $stored = [];
         if ($page && !empty($page->excerpt)) {
             $decoded = json_decode($page->excerpt, true);
@@ -31,7 +26,7 @@ class ProdiSubWebController extends Controller
             }
         }
 
-        $cleanStr = function($val, $fallback) {
+        $cleanStr = function ($val, $fallback) {
             if (!$val) return $fallback;
             $trimmed = trim(strtolower($val));
             if (strlen($trimmed) < 15 || str_contains($trimmed, 'tidak ada') || str_contains($trimmed, 'mbg') || in_array($trimmed, ['no', 'baik', 'vil', 'none', '-'])) {
@@ -40,7 +35,7 @@ class ProdiSubWebController extends Controller
             return $val;
         };
 
-        $cleanMission = function($val, array $fallback) {
+        $cleanMission = function ($val, array $fallback) {
             if (!$val) return $fallback;
             if (is_array($val)) return $val;
             $lines = array_values(array_filter(array_map('trim', explode("\n", $val))));
@@ -218,10 +213,65 @@ class ProdiSubWebController extends Controller
         return $prodies[$prodi];
     }
 
+    private function buildScopedNewsQuery(string $prodi)
+    {
+        $prodiIds = CampusScopeResolver::resolveStudyProgramIds($prodi);
+        $meta = CampusScopeResolver::prodiMeta()[$prodi] ?? null;
+        $faculty = $meta ? CampusScopeResolver::resolveFaculty($meta['faculty_code']) : null;
+        $facultyId = $faculty?->id;
+
+        return News::published()->where(function ($q) use ($prodiIds, $facultyId) {
+            if (!empty($prodiIds)) {
+                $q->whereIn('study_program_id', $prodiIds);
+            }
+            $q->orWhere(function ($sub) use ($facultyId) {
+                $sub->whereNull('study_program_id');
+                if ($facultyId) {
+                    $sub->where(function ($fq) use ($facultyId) {
+                        $fq->whereNull('faculty_id')
+                           ->orWhere('faculty_id', $facultyId);
+                    });
+                } else {
+                    $sub->whereNull('faculty_id');
+                }
+            });
+        });
+    }
+
+    private function buildScopedAnnouncementQuery(string $prodi)
+    {
+        $prodiIds = CampusScopeResolver::resolveStudyProgramIds($prodi);
+        $meta = CampusScopeResolver::prodiMeta()[$prodi] ?? null;
+        $faculty = $meta ? CampusScopeResolver::resolveFaculty($meta['faculty_code']) : null;
+        $facultyId = $faculty?->id;
+
+        return Announcement::published()->where(function ($q) use ($prodiIds, $facultyId) {
+            if (!empty($prodiIds)) {
+                $q->whereIn('study_program_id', $prodiIds);
+            }
+            $q->orWhere(function ($sub) use ($facultyId) {
+                $sub->whereNull('study_program_id')
+                    ->whereNull('unit_code');
+                if ($facultyId) {
+                    $sub->where(function ($fq) use ($facultyId) {
+                        $fq->whereNull('faculty_id')
+                           ->orWhere('faculty_id', $facultyId);
+                    });
+                } else {
+                    $sub->whereNull('faculty_id');
+                }
+            });
+        });
+    }
+
     public function index($prodi)
     {
         $data = $this->getProdiData($prodi);
-        $news = \App\Models\News::where('status', 'publish')->latest()->take(3)->get();
+        $news = $this->buildScopedNewsQuery($prodi)
+            ->latestPublished()
+            ->take(3)
+            ->get();
+
         return view('frontend.prodi.beranda', compact('data', 'news'));
     }
 
@@ -246,23 +296,15 @@ class ProdiSubWebController extends Controller
     public function dosen($prodi)
     {
         $data = $this->getProdiData($prodi);
+        $prodiIds = CampusScopeResolver::resolveStudyProgramIds($prodi);
 
-        $slugs = [
-            'hki' => 'hukum-keluarga-islam',
-            'hes' => 'hukum-ekonomi-syariah',
-            'mbs' => 'manajemen-bisnis-syariah',
-            'ekos' => 'ekonomi-syariah',
-            'pai' => 'pendidikan-agama'
-        ];
-
-        $slug = $slugs[$prodi] ?? $prodi;
-        $dbProdi = StudyProgram::where('slug', $slug)->first();
-
-        if ($dbProdi) {
-            $lecturers = Lecturer::where('study_program_id', $dbProdi->id)
-                                 ->where('is_active', 1)
-                                 ->orderBy('name', 'asc')
-                                 ->get();
+        if (!empty($prodiIds)) {
+            $lecturers = Lecturer::whereIn('study_program_id', $prodiIds)
+                ->where(function ($q) {
+                    $q->where('is_active', 1)->orWhereNull('is_active');
+                })
+                ->orderBy('name', 'asc')
+                ->get();
         } else {
             $lecturers = collect();
         }
@@ -283,19 +325,44 @@ class ProdiSubWebController extends Controller
             'akreditasi' => 'Sertifikat Akreditasi'
         ];
         $title = $titles[$page] ?? 'Akademik';
-        return view('frontend.prodi.akademik', compact('data', 'page', 'title'));
+
+        $documents = AcademicDocument::where('target_scope', 'prodi:' . $prodi)
+            ->where(function ($q) use ($page) {
+                $q->where('target_section', $page);
+                if ($page === 'dokumen') {
+                    $q->orWhereNull('target_section');
+                }
+            })
+            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+            ->orderBy('category_title', 'asc')
+            ->orderBy('year', 'desc')
+            ->orderBy('name', 'asc')
+            ->get();
+
+        $groupedDocuments = AcademicDocument::groupByCategory($documents, $title);
+
+        return view('frontend.prodi.akademik', compact('data', 'page', 'title', 'documents', 'groupedDocuments'));
     }
 
     public function pengumuman($prodi)
     {
         $data = $this->getProdiData($prodi);
-        return view('frontend.prodi.pengumuman', compact('data'));
+        $announcements = $this->buildScopedAnnouncementQuery($prodi)
+            ->with(['faculty', 'studyProgram'])
+            ->latestPublished()
+            ->paginate(10);
+
+        return view('frontend.prodi.pengumuman', compact('data', 'announcements'));
     }
 
     public function berita($prodi)
     {
         $data = $this->getProdiData($prodi);
-        return view('frontend.prodi.berita', compact('data'));
+        $news = $this->buildScopedNewsQuery($prodi)
+            ->latestPublished()
+            ->paginate(9);
+
+        return view('frontend.prodi.berita', compact('data', 'news'));
     }
 
     public function kontak($prodi)

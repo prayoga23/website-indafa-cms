@@ -39,96 +39,105 @@
         </div>
 
         {{-- ═══════════════════════════════════════════════
-             TABEL DOKUMEN DINAMIS
+             TABEL DOKUMEN DINAMIS (DIKELOMPOKKAN PER KATEGORI)
              ════════════════════════════════════════════════ --}}
-        <div class="bg-white rounded-4 shadow-sm overflow-hidden border border-light-subtle">
-            <div class="table-responsive">
-                <table class="table custom-premium-table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="text-center py-3.5 px-3" style="width: 80px;">No.</th>
-                            <th scope="col" class="py-3.5">Nama Dokumen</th>
-                            <th scope="col" class="text-center py-3.5" style="width: 150px;">Tahun</th>
-                            <th scope="col" class="text-center py-3.5" style="width: 150px;">Unduhan</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if(isset($documents) && $documents->count() > 0)
-                            @foreach($documents as $index => $doc)
-                                @php
-                                    // Set default icon & warna style avatar
-                                    $extension = strtolower($doc->file_extension ?? 'gdrive');
-                                    $iconClass = 'bi-file-earmark-richtext';
-                                    $bgClass = 'bg-primary-subtle text-primary';
+        @if(isset($documents) && $documents->count() > 0)
+            <div class="d-flex flex-column gap-4">
+                @foreach(($groupedDocuments ?? collect(['Dokumen Akademik' => $documents->getCollection()])) as $categoryTitle => $docs)
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                            <h4 class="fw-bold text-dark-green mb-0 d-flex align-items-center gap-2" style="font-size: 1.15rem;">
+                                <span class="badge rounded-pill text-white px-2.5 py-1" style="background-color: #0b5345;">{{ $loop->iteration }}</span>
+                                <span>{{ $categoryTitle }}</span>
+                            </h4>
+                            <span class="badge bg-white text-secondary border small">{{ $docs->count() }} Dokumen</span>
+                        </div>
 
-                                    if ($extension === 'pdf') {
-                                        $iconClass = 'bi-file-earmark-pdf';
-                                        $bgClass = 'bg-danger-subtle text-danger';
-                                    } elseif (in_array($extension, ['docx', 'doc', 'word'])) {
-                                        $iconClass = 'bi-file-earmark-word';
-                                        $bgClass = 'bg-primary-subtle text-primary';
-                                    } elseif (in_array($extension, ['xlsx', 'xls', 'excel', 'sheet', 'sheets'])) {
-                                        $iconClass = 'bi-file-earmark-excel';
-                                        $bgClass = 'bg-success-subtle text-success';
-                                    } elseif (in_array($extension, ['pptx', 'ppt', 'presentation', 'slides'])) {
-                                        $iconClass = 'bi-file-earmark-slides';
-                                        $bgClass = 'bg-warning-subtle text-warning';
-                                    } elseif (in_array($extension, ['gdrive', 'docs', 'google_drive', 'drive'])) {
-                                        $iconClass = 'bi-file-earmark-text';
-                                        $bgClass = 'bg-info-subtle text-info';
-                                    }
+                        <div class="bg-white rounded-4 shadow-sm overflow-hidden border border-light-subtle">
+                            <div class="table-responsive">
+                                <table class="table custom-premium-table table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" class="text-center py-3.5 px-3" style="width: 80px;">No.</th>
+                                            <th scope="col" class="py-3.5">Nama Dokumen</th>
+                                            <th scope="col" class="text-center py-3.5" style="width: 150px;">Tahun</th>
+                                            <th scope="col" class="text-center py-3.5" style="width: 150px;">Unduhan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($docs as $doc)
+                                            @php
+                                                $extension = strtolower($doc->file_extension ?? 'gdrive');
+                                                $iconClass = 'bi-file-earmark-richtext';
+                                                $bgClass = 'bg-primary-subtle text-primary';
 
-                                    // Konfigurasi Link Berkas Unduhan
-                                    $fileUrl = (Str::startsWith($doc->file_path, ['http://', 'https://']))
-                                                ? $doc->file_path
-                                                : asset('storage/' . $doc->file_path);
-                                @endphp
-                                <tr>
-                                    {{-- Kalkulasi Nomor Urut Berkas yang Tepat Meskipun Pindah Halaman --}}
-                                    <td class="text-center fw-medium text-secondary">
-                                        {{ $documents->firstItem() + $index }}
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-3">
-                                            <div class="doc-icon-avatar {{ $bgClass }} rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-                                                <i class="bi {{ $iconClass }} fs-5"></i>
-                                            </div>
-                                            <div>
-                                                <span class="fw-semibold text-dark-green text-document-title d-block">{{ $doc->name }}</span>
-                                                @if(Str::startsWith($doc->file_path, ['http://', 'https://']))
-                                                    <span class="badge bg-light text-secondary border text-xxs font-normal">
-                                                        <i class="bi bi-cloud-check text-success me-1"></i> Google Drive / Cloud
-                                                    </span>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="text-center text-secondary font-monospace fw-medium">{{ $doc->year }}</td>
-                                    <td class="text-center">
-                                        @if(Str::startsWith($doc->file_path, ['http://', 'https://']))
-                                            <a href="{{ $fileUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-dark-green btn-sm rounded-pill px-3 py-1.5 fw-semibold tracking-wide" title="Buka Dokumen">
-                                                <i class="bi bi-box-arrow-up-right me-1 small"></i> Buka Dokumen
-                                            </a>
-                                        @else
-                                            <a href="{{ $fileUrl }}" download target="_blank" class="btn btn-dark-green btn-sm rounded-pill px-4 py-1.5 fw-semibold tracking-wide">
-                                                <i class="bi bi-cloud-arrow-down-fill me-1 small"></i> Unduh
-                                            </a>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        @else
-                            <tr>
-                                <td colspan="4" class="text-center py-5 text-muted">
-                                    <i class="bi bi-folder-x fs-2 d-block mb-2 text-secondary"></i>
-                                    Dokumen tidak ditemukan atau berkas pustaka masih kosong.
-                                </td>
-                            </tr>
-                        @endif
-                    </tbody>
-                </table>
+                                                if ($extension === 'pdf') {
+                                                    $iconClass = 'bi-file-earmark-pdf';
+                                                    $bgClass = 'bg-danger-subtle text-danger';
+                                                } elseif (in_array($extension, ['docx', 'doc', 'word'])) {
+                                                    $iconClass = 'bi-file-earmark-word';
+                                                    $bgClass = 'bg-primary-subtle text-primary';
+                                                } elseif (in_array($extension, ['xlsx', 'xls', 'excel', 'sheet', 'sheets'])) {
+                                                    $iconClass = 'bi-file-earmark-excel';
+                                                    $bgClass = 'bg-success-subtle text-success';
+                                                } elseif (in_array($extension, ['pptx', 'ppt', 'presentation', 'slides'])) {
+                                                    $iconClass = 'bi-file-earmark-slides';
+                                                    $bgClass = 'bg-warning-subtle text-warning';
+                                                } elseif (in_array($extension, ['gdrive', 'docs', 'google_drive', 'drive'])) {
+                                                    $iconClass = 'bi-file-earmark-text';
+                                                    $bgClass = 'bg-info-subtle text-info';
+                                                }
+
+                                                $fileUrl = (Str::startsWith($doc->file_path, ['http://', 'https://']))
+                                                            ? $doc->file_path
+                                                            : asset('storage/' . $doc->file_path);
+                                            @endphp
+                                            <tr>
+                                                <td class="text-center fw-medium text-secondary">
+                                                    {{ $loop->iteration }}
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <div class="doc-icon-avatar {{ $bgClass }} rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                            <i class="bi {{ $iconClass }} fs-5"></i>
+                                                        </div>
+                                                        <div>
+                                                            <span class="fw-semibold text-dark-green text-document-title d-block">{{ $doc->name }}</span>
+                                                            @if(Str::startsWith($doc->file_path, ['http://', 'https://']))
+                                                                <span class="badge bg-light text-secondary border text-xxs font-normal">
+                                                                    <i class="bi bi-cloud-check text-success me-1"></i> Google Drive / Cloud
+                                                                </span>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center text-secondary font-monospace fw-medium">{{ $doc->year }}</td>
+                                                <td class="text-center">
+                                                    @if(Str::startsWith($doc->file_path, ['http://', 'https://']))
+                                                        <a href="{{ $fileUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-dark-green btn-sm rounded-pill px-3 py-1.5 fw-semibold tracking-wide" title="Buka Dokumen">
+                                                            <i class="bi bi-box-arrow-up-right me-1 small"></i> Buka Dokumen
+                                                        </a>
+                                                    @else
+                                                        <a href="{{ $fileUrl }}" download target="_blank" class="btn btn-dark-green btn-sm rounded-pill px-4 py-1.5 fw-semibold tracking-wide">
+                                                            <i class="bi bi-cloud-arrow-down-fill me-1 small"></i> Unduh
+                                                        </a>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
             </div>
-        </div>
+        @else
+            <div class="bg-white rounded-4 shadow-sm overflow-hidden border border-light-subtle text-center py-5 text-muted">
+                <i class="bi bi-folder-x fs-2 d-block mb-2 text-secondary"></i>
+                Dokumen tidak ditemukan atau berkas pustaka masih kosong.
+            </div>
+        @endif
 
         {{-- ═══════════════════════════════════════════════
              PAGINATION PREMIUM (ALIGN RIGHT)

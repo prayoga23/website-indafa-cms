@@ -58,6 +58,37 @@
         </div>
     </div>
 
+    {{-- FILTER BAR --}}
+    <div class="px-3 px-md-4 py-3 bg-light border-bottom">
+        <form action="{{ route('admin.lecturers.index') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control form-control-sm" placeholder="Cari nama dosen, NIDN, atau jabatan...">
+            </div>
+            <div class="col-md-3">
+                <select name="faculty_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">-- Semua Fakultas --</option>
+                    @foreach($faculties ?? [] as $f)
+                        <option value="{{ $f->id }}" {{ request('faculty_id') == $f->id ? 'selected' : '' }}>{{ $f->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="study_program_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">-- Semua Program Studi --</option>
+                    @foreach($studyPrograms ?? [] as $sp)
+                        <option value="{{ $sp->id }}" {{ request('study_program_id') == $sp->id ? 'selected' : '' }}>{{ $sp->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-sm btn-dark mb-0 w-100">Filter</button>
+                @if(request()->hasAny(['search', 'faculty_id', 'study_program_id']))
+                    <a href="{{ route('admin.lecturers.index') }}" class="btn btn-sm btn-outline-secondary mb-0">Reset</a>
+                @endif
+            </div>
+        </form>
+    </div>
+
     {{-- CARD BODY / RESPONSIVE TABLE --}}
     <div class="card-body p-0">
         <div class="table-responsive">

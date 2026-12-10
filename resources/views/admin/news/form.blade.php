@@ -22,7 +22,7 @@
                     <option value="">-- Umum / Seluruh Kampus --</option>
                     @foreach($faculties as $f)
                         <option value="{{ $f->id }}"
-                            {{ old('faculty_id', $news->faculty_id ?? '') == $f->id ? 'selected' : '' }}>
+                            {{ old('faculty_id', $news->faculty_id ?? ($defaultFacultyId ?? '')) == $f->id ? 'selected' : '' }}>
                             {{ $f->name }}
                         </option>
                     @endforeach
@@ -42,7 +42,7 @@
                     <option value="">-- Umum / Semua Prodi --</option>
                     @foreach($studyPrograms as $s)
                         <option value="{{ $s->id }}"
-                            {{ old('study_program_id', $news->study_program_id ?? '') == $s->id ? 'selected' : '' }}>
+                            {{ old('study_program_id', $news->study_program_id ?? ($defaultStudyProgramId ?? '')) == $s->id ? 'selected' : '' }}>
                             {{ $s->name }}
                         </option>
                     @endforeach
@@ -122,7 +122,7 @@
                     <input type="file"
                            name="thumbnail"
                            id="news-thumbnail-input"
-                           accept="image/jpeg,image/png,image/webp,image/jpg"
+                           accept="image/*"
                            data-preview="thumbnail-preview-box">
                     <div class="file-dropzone-icon">
                         <i class="fas fa-cloud-upload-alt"></i>
@@ -185,19 +185,37 @@
         </script>
     </div>
 
-    {{-- SECTION 4: STATUS PUBLIKASI --}}
+    {{-- SECTION 4: TANGGAL & STATUS PUBLIKASI --}}
     <div class="form-section-card mb-0">
         <div class="form-section-header">
             <div class="form-section-icon">
                 <i class="fas fa-toggle-on"></i>
             </div>
             <div>
-                <h5 class="form-section-title">Status Publikasi</h5>
-                <p class="form-section-desc">Pilih status ketersediaan berita bagi pengunjung website umum.</p>
+                <h5 class="form-section-title">Tanggal &amp; Status Publikasi</h5>
+                <p class="form-section-desc">Atur tanggal terbit (termasuk tahun/tanggal lampau) dan status publikasi berita.</p>
             </div>
         </div>
 
         <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label-custom">
+                    <span>Tanggal Upload / Terbit (Custom)</span>
+                    <span class="badge-opt">Opsional (Default Hari Ini)</span>
+                </label>
+                <input type="date"
+                       name="published_at"
+                       class="form-control-custom @error('published_at') border-rose-500 @enderror"
+                       value="{{ old('published_at', isset($news) ? (($news->published_at ?? $news->created_at)?->format('Y-m-d') ?? date('Y-m-d')) : date('Y-m-d')) }}">
+                <div class="form-hint">
+                    <i class="far fa-calendar-alt"></i>
+                    <span>Bisa diisi tanggal atau tahun sebelumnya untuk keperluan arsip berita lama.</span>
+                </div>
+                @error('published_at')
+                    <div class="text-xs text-rose-600 mt-1 font-semibold">{{ $message }}</div>
+                @enderror
+            </div>
+
             <div class="col-md-6">
                 <label class="form-label-custom">
                     <span>Status Berita</span>

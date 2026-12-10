@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Support\CampusScopeResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +17,8 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(): View
     {
-        return view('auth.login');
+        $unitOptions = CampusScopeResolver::loginScopeOptions();
+        return view('auth.login', compact('unitOptions'));
     }
 
     /**
@@ -41,6 +43,27 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
+        // Validasi & pengalihan jika user memilih Fakultas / Prodi / Unit di layar login
+        $selectedScope = trim((string) $request->input('login_scope', ''));
+        if ($user && $selectedScope !== '') {
+            if (!CampusScopeResolver::userCanAccessLoginScope($user, $selectedScope)) {
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')
+                    ->withInput($request->only('email', 'login_scope', 'remember'))
+                    ->withErrors([
+                        'login_scope' => 'Akun yang Anda gunakan tidak memiliki akses ke Fakultas / Prodi / Unit yang dipilih.',
+                    ]);
+            }
+
+            $scopeRoute = CampusScopeResolver::redirectRouteForScope($selectedScope);
+            if ($scopeRoute) {
+                return redirect()->intended($scopeRoute);
+            }
+        }
+
         // Pengalihan cerdas sesuai peran (role & jobdesk)
         if ($user) {
             if ($user->isSuperAdmin()) {
@@ -61,6 +84,12 @@ class AuthenticatedSessionController extends Controller
             }
 
             if ($user->role === 'Admin Lembaga' && $user->unit_code) {
+                if ($user->unit_code === 'lpm') {
+                    return redirect()->intended(route('admin.dashboard.lpm', absolute: false));
+                }
+                if ($user->unit_code === 'lp2m') {
+                    return redirect()->intended(route('admin.dashboard.lp2m', absolute: false));
+                }
                 return redirect()->intended(route('admin.portal.edit', $user->unit_code, absolute: false));
             }
         }

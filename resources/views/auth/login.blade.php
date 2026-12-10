@@ -10,7 +10,7 @@
     @endphp
     <title>Login Admin - {{ $siteName }}</title>
 
-    @if($setting && $setting->favicon)
+    @if(isset($setting) && $setting && $setting->favicon)
         <link rel="icon" type="image/x-icon" href="{{ asset('storage/'.$setting->favicon) }}">
     @endif
 
@@ -315,6 +315,119 @@
             transform: scale(0.99);
         }
 
+        /* Searchable Unit / Fakultas Selector (Mode Searching) */
+        .scope-search-wrap {
+            position: relative;
+        }
+
+        .scope-search-input {
+            padding-left: 42px !important;
+            padding-right: 40px !important;
+        }
+
+        .btn-clear-scope {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            padding: 6px;
+            color: #94a3b8;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+
+        .btn-clear-scope:hover {
+            color: #dc2626;
+        }
+
+        .scope-dropdown {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+            max-height: 245px;
+            overflow-y: auto;
+            z-index: 50;
+            display: none;
+        }
+
+        .scope-dropdown.open {
+            display: block;
+        }
+
+        .scope-dropdown-header {
+            padding: 8px 14px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #64748b;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .scope-option {
+            width: 100%;
+            text-align: left;
+            background: #ffffff;
+            border: none;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 10px 14px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            transition: background 0.15s ease;
+        }
+
+        .scope-option:last-child {
+            border-bottom: none;
+        }
+
+        .scope-option:hover,
+        .scope-option.active {
+            background: #f0fdf4;
+        }
+
+        .scope-option-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .scope-option-meta {
+            font-size: 0.72rem;
+            color: #64748b;
+        }
+
+        .scope-empty {
+            padding: 14px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: #64748b;
+        }
+
+        .scope-selected-pill {
+            margin-top: 6px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #065f46;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 8px;
+            padding: 5px 10px;
+        }
+
         /* Quick Login Demo Cards */
         .demo-roles-box {
             margin-top: 22px;
@@ -459,7 +572,7 @@
             {{-- Brand / Logo --}}
             <div class="brand-header">
                 <div class="logo-wrap">
-                    @if($setting && $setting->logo)
+                    @if(isset($setting) && $setting && $setting->logo)
                         <img src="{{ asset('storage/'.$setting->logo) }}"
                              alt="{{ $siteName }}"
                              class="logo-img">
@@ -500,8 +613,49 @@
             @endif
 
             {{-- Form Login --}}
+            @php
+                $unitOptions = $unitOptions ?? \App\Support\CampusScopeResolver::loginScopeOptions();
+            @endphp
             <form method="POST" action="{{ route('login') }}">
                 @csrf
+
+                {{-- Pilih Fakultas / Prodi / Unit (Mode Searching) --}}
+                <div class="form-group">
+                    <label for="scopeSearchInput" class="form-label">Fakultas / Prodi / Unit</label>
+                    <input type="hidden" name="login_scope" id="login_scope" value="{{ old('login_scope') }}">
+                    <div class="input-wrap scope-search-wrap" id="scopeSearchWrap">
+                        <span class="input-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                        </span>
+                        <input id="scopeSearchInput"
+                               type="text"
+                               autocomplete="off"
+                               placeholder="Cari nama fakultas, prodi, atau unit..."
+                               class="input-field scope-search-input {{ $errors->has('login_scope') ? 'is-invalid' : '' }}" />
+                        <button type="button" id="clearScopeBtn" class="btn-clear-scope" aria-label="Hapus pilihan unit" title="Hapus pilihan">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                        <div class="scope-dropdown" id="scopeDropdown" role="listbox">
+                            <div class="scope-dropdown-header">Silakan Pilih Fakultas / Prodi / Unit</div>
+                            <div id="scopeOptionsList"></div>
+                        </div>
+                    </div>
+                    <div class="scope-selected-pill" id="scopeSelectedPill">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span id="scopeSelectedText"></span>
+                    </div>
+                    @error('login_scope')
+                        <div class="error-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
 
                 {{-- Email --}}
                 <div class="form-group">
@@ -622,6 +776,112 @@
                 pwInput.value = password;
             }
         }
+
+        (function initScopeSearch() {
+            const unitOptions = @json($unitOptions);
+            const wrap = document.getElementById('scopeSearchWrap');
+            const searchInput = document.getElementById('scopeSearchInput');
+            const hiddenInput = document.getElementById('login_scope');
+            const dropdown = document.getElementById('scopeDropdown');
+            const listEl = document.getElementById('scopeOptionsList');
+            const clearBtn = document.getElementById('clearScopeBtn');
+            const selectedPill = document.getElementById('scopeSelectedPill');
+            const selectedText = document.getElementById('scopeSelectedText');
+            const emailInput = document.getElementById('email');
+
+            if (!wrap || !searchInput || !hiddenInput || !dropdown || !listEl) return;
+
+            function selectOption(opt) {
+                hiddenInput.value = opt.key;
+                searchInput.value = opt.label;
+                clearBtn.style.display = 'flex';
+                selectedText.textContent = 'Target: ' + opt.label;
+                selectedPill.style.display = 'inline-flex';
+                if (emailInput && opt.hint && !emailInput.value) {
+                    emailInput.placeholder = opt.hint;
+                }
+                dropdown.classList.remove('open');
+            }
+
+            function clearSelection() {
+                hiddenInput.value = '';
+                searchInput.value = '';
+                clearBtn.style.display = 'none';
+                selectedPill.style.display = 'none';
+                selectedText.textContent = '';
+                if (emailInput) {
+                    emailInput.placeholder = 'email@kampus.com';
+                }
+                renderOptions('');
+            }
+
+            function renderOptions(query) {
+                const q = (query || '').trim().toLowerCase();
+                const filtered = unitOptions.filter(function (opt) {
+                    if (!q) return true;
+                    return opt.label.toLowerCase().includes(q)
+                        || opt.group.toLowerCase().includes(q)
+                        || opt.keywords.toLowerCase().includes(q);
+                });
+
+                listEl.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'scope-empty';
+                    empty.textContent = 'Unit / Fakultas / Prodi tidak ditemukan.';
+                    listEl.appendChild(empty);
+                    return;
+                }
+
+                filtered.forEach(function (opt) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'scope-option' + (hiddenInput.value === opt.key ? ' active' : '');
+                    btn.innerHTML = '<span class="scope-option-title"></span><span class="scope-option-meta"></span>';
+                    btn.querySelector('.scope-option-title').textContent = opt.label;
+                    btn.querySelector('.scope-option-meta').textContent = opt.group + ' • Contoh akun: ' + opt.hint;
+                    btn.addEventListener('click', function () {
+                        selectOption(opt);
+                    });
+                    listEl.appendChild(btn);
+                });
+            }
+
+            // Restore previously selected scope on validation error
+            if (hiddenInput.value) {
+                const existing = unitOptions.find(function (o) { return o.key === hiddenInput.value; });
+                if (existing) {
+                    selectOption(existing);
+                }
+            }
+
+            searchInput.addEventListener('focus', function () {
+                const q = hiddenInput.value ? '' : searchInput.value;
+                renderOptions(q);
+                dropdown.classList.add('open');
+            });
+
+            searchInput.addEventListener('input', function () {
+                hiddenInput.value = '';
+                selectedPill.style.display = 'none';
+                clearBtn.style.display = searchInput.value ? 'flex' : 'none';
+                renderOptions(searchInput.value);
+                dropdown.classList.add('open');
+            });
+
+            clearBtn.addEventListener('click', function () {
+                clearSelection();
+                searchInput.focus();
+                dropdown.classList.add('open');
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    dropdown.classList.remove('open');
+                }
+            });
+        })();
     </script>
 </body>
 </html>

@@ -6,13 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAnnouncementRequest;
 use App\Http\Requests\UpdateAnnouncementRequest;
 use App\Models\Announcement;
+use App\Models\Faculty;
+use App\Models\StudyProgram;
+use App\Support\CampusScopeResolver;
 use Illuminate\Support\Str;
 
 class AnnouncementController extends Controller
 {
     public function index()
     {
-        $announcements = Announcement::latest()->paginate(10);
+        $announcements = Announcement::with(['faculty', 'studyProgram'])
+            ->latestPublished()
+            ->paginate(10);
 
         return view(
             'admin.announcements.index',
@@ -22,24 +27,42 @@ class AnnouncementController extends Controller
 
     public function create()
     {
-        return view('admin.announcements.create');
+        $faculties = Faculty::all();
+        $studyPrograms = StudyProgram::all();
+        $user = auth()->user();
+
+        $defaultFacultyId = null;
+        $defaultStudyProgramId = null;
+        $defaultUnitCode = null;
+
+        if ($user && !$user->isSuperAdmin()) {
+            $defaultFacultyId = $user->faculty_id
+                ?? ($user->faculty_code ? CampusScopeResolver::resolveFaculty($user->faculty_code)?->id : null);
+            $defaultStudyProgramId = $user->study_program_id
+                ?? ($user->prodi_code ? CampusScopeResolver::resolvePrimaryStudyProgram($user->prodi_code)?->id : null);
+            $defaultUnitCode = $user->unit_code ?: null;
+        }
+
+        return view('admin.announcements.create', compact(
+            'faculties',
+            'studyPrograms',
+            'defaultFacultyId',
+            'defaultStudyProgramId',
+            'defaultUnitCode'
+        ));
     }
 
     public function store(StoreAnnouncementRequest $request)
     {
         $validated = $request->validated();
-
-        $validated['slug'] =
-            Str::slug($validated['title']) . '-' . time();
+        $validated['slug'] = Str::slug($validated['title']) . '-' . time();
+        $validated['user_id'] = auth()->id();
 
         Announcement::create($validated);
 
         return redirect()
             ->route('admin.announcements.index')
-            ->with(
-                'success',
-                'Pengumuman berhasil ditambahkan.'
-            );
+            ->with('success', 'Pengumuman berhasil ditambahkan.');
     }
 
     public function show(Announcement $announcement)
@@ -52,9 +75,12 @@ class AnnouncementController extends Controller
 
     public function edit(Announcement $announcement)
     {
+        $faculties = Faculty::all();
+        $studyPrograms = StudyProgram::all();
+
         return view(
             'admin.announcements.edit',
-            compact('announcement')
+            compact('announcement', 'faculties', 'studyPrograms')
         );
     }
 
@@ -64,33 +90,23 @@ class AnnouncementController extends Controller
     ) {
         $validated = $request->validated();
 
-        if (
-            $announcement->title != $validated['title']
-        ) {
-            $validated['slug'] =
-                Str::slug($validated['title']) . '-' . time();
+        if ($announcement->title != $validated['title']) {
+            $validated['slug'] = Str::slug($validated['title']) . '-' . time();
         }
 
         $announcement->update($validated);
 
         return redirect()
             ->route('admin.announcements.index')
-            ->with(
-                'success',
-                'Pengumuman berhasil diperbarui.'
-            );
+            ->with('success', 'Pengumuman berhasil diperbarui.');
     }
 
-    public function destroy(
-        Announcement $announcement
-    ) {
+    public function destroy(Announcement $announcement)
+    {
         $announcement->delete();
 
         return redirect()
             ->route('admin.announcements.index')
-            ->with(
-                'success',
-                'Pengumuman berhasil dihapus.'
-            );
+            ->with('success', 'Pengumuman berhasil dihapus.');
     }
-};
+}

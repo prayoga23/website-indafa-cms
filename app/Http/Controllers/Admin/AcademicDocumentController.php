@@ -7,78 +7,215 @@ use App\Models\AcademicDocument;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AcademicDocumentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Menampilkan daftar dokumen di halaman admin
-        $documents = AcademicDocument::latest()->paginate(10);
-        return view('admin.gallery.document', compact('documents'));
+        $user = auth()->user();
+        $allowedScopes = AcademicDocument::allowedScopesForUser($user);
+        $allowedKeys = array_keys($allowedScopes);
+        $sectionOptions = AcademicDocument::sectionOptions();
+
+        $query = AcademicDocument::query()->latest();
+
+        if ($user && !$user->isSuperAdmin()) {
+            $query->where(function ($q) use ($allowedKeys, $user) {
+                $q->whereIn('target_scope', $allowedKeys)
+                  ->orWhere('user_id', $user->id);
+            });
+        }
+
+        if ($request->filled('scope') && array_key_exists($request->scope, AcademicDocument::scopeOptions())) {
+            $query->where('target_scope', $request->scope);
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('category_title', 'like', "%{$search}%");
+            });
+        }
+
+        $documents = $query->paginate(10)->withQueryString();
+
+        $existingCategories = AcademicDocument::query()
+            ->whereNotNull('category_title')
+            ->where('category_title', '!=', '')
+            ->distinct()
+            ->orderBy('category_title')
+            ->pluck('category_title');
+
+        return view('admin.gallery.document', compact(
+            'documents',
+            'allowedScopes',
+            'sectionOptions',
+            'existingCategories'
+        ));
     }
 
     public function store(Request $request)
     {
-        // Sanitasi link jika user lupa memasukkan http/https
-        $link = trim($request->input('file_path', ''));
-        if (!empty($link) && !Str::startsWith($link, ['http://', 'https://'])) {
-            $link = 'https://' . $link;
+        $user = auth()->user();
+        $allowedScopes = AcademicDocument::allowedScopesForUser($user);
+        $allowedKeys = array_keys($allowedScopes);
+        $sectionKeys = array_keys(AcademicDocument::sectionOptions());
+
+        $link = $this->sanitizeLink($request->input('file_path', ''));
+        if ($link !== '') {
             $request->merge(['file_path' => $link]);
         }
 
         $request->validate([
             'name' => 'required|string|max:255',
+            'category_title' => 'nullable|string|max:255',
             'file_path' => 'required|url|max:2048',
             'year' => 'required|digits:4|integer|min:2000|max:' . (date('Y') + 1),
             'file_extension' => 'nullable|string|max:50',
+            'target_scope' => ['required', 'string', Rule::in($allowedKeys)],
+            'target_section' => ['nullable', 'string', Rule::in($sectionKeys)],
         ], [
             'name.required' => 'Nama / Judul Dokumen wajib diisi.',
             'file_path.required' => 'Link Tautan Dokumen (Google Drive / Docs) wajib diisi.',
             'file_path.url' => 'Format link dokumen tidak valid. Pastikan diawali dengan https://',
             'year.required' => 'Tahun terbit / berlaku dokumen wajib diisi.',
+            'target_scope.required' => 'Silakan pilih halaman/unit tujuan dokumen.',
+            'target_scope.in' => 'Anda tidak memiliki izin menambahkan dokumen pada target halaman tersebut.',
         ]);
 
-        // Deteksi format/ekstensi otomatis jika tidak dipilih secara manual
-        $format = $request->input('file_extension');
-        if (empty($format)) {
-            $lowerLink = strtolower($link);
-            if (str_contains($lowerLink, 'docs.google.com/document')) {
-                $format = 'docs';
-            } elseif (str_contains($lowerLink, 'docs.google.com/spreadsheets')) {
-                $format = 'xlsx';
-            } elseif (str_contains($lowerLink, 'docs.google.com/presentation')) {
-                $format = 'pptx';
-            } elseif (str_contains($lowerLink, 'drive.google.com')) {
-                $format = 'gdrive';
-            } elseif (str_ends_with($lowerLink, '.pdf')) {
-                $format = 'pdf';
-            } elseif (str_ends_with($lowerLink, '.docx') || str_ends_with($lowerLink, '.doc')) {
-                $format = 'docx';
-            } elseif (str_ends_with($lowerLink, '.xlsx') || str_ends_with($lowerLink, '.xls')) {
-                $format = 'xlsx';
-            } else {
-                $format = 'gdrive';
-            }
-        }
+        $format = $this->detectFormat($request->input('file_extension'), $link);
+        $categoryTitle = trim((string) $request->input('category_title', ''));
 
         AcademicDocument::create([
             'name' => $request->name,
+            'category_title' => $categoryTitle !== '' ? $categoryTitle : null,
             'file_path' => $link,
             'file_extension' => strtolower($format),
             'year' => $request->year,
+            'target_scope' => $request->target_scope,
+            'target_section' => $request->input('target_section') ?: 'dokumen',
+            'user_id' => $user?->id,
         ]);
 
-        return redirect()->back()->with('success', 'Tautan dokumen Google Drive berhasil disimpan dan dihubungkan!');
+        return redirect()->back()->with('success', 'Tautan dokumen berhasil disimpan dan langsung ditampilkan di halaman tujuan!');
+    }
+
+    public function update(Request $request, AcademicDocument $document)
+    {
+        $user = auth()->user();
+        $allowedScopes = AcademicDocument::allowedScopesForUser($user);
+        $allowedKeys = array_keys($allowedScopes);
+        $sectionKeys = array_keys(AcademicDocument::sectionOptions());
+
+        if (!$this->canManageDocument($user, $document, $allowedKeys)) {
+            abort(403, 'Anda tidak memiliki izin untuk mengubah dokumen ini.');
+        }
+
+        $link = $this->sanitizeLink($request->input('file_path', ''));
+        if ($link !== '') {
+            $request->merge(['file_path' => $link]);
+        }
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'category_title' => 'nullable|string|max:255',
+            'file_path' => 'required|url|max:2048',
+            'year' => 'required|digits:4|integer|min:2000|max:' . (date('Y') + 1),
+            'file_extension' => 'nullable|string|max:50',
+            'target_scope' => ['required', 'string', Rule::in($allowedKeys)],
+            'target_section' => ['nullable', 'string', Rule::in($sectionKeys)],
+        ], [
+            'name.required' => 'Nama / Judul Dokumen wajib diisi.',
+            'file_path.required' => 'Link Tautan Dokumen (Google Drive / Docs) wajib diisi.',
+            'file_path.url' => 'Format link dokumen tidak valid. Pastikan diawali dengan https://',
+            'year.required' => 'Tahun terbit / berlaku dokumen wajib diisi.',
+            'target_scope.required' => 'Silakan pilih halaman/unit tujuan dokumen.',
+            'target_scope.in' => 'Anda tidak memiliki izin memindahkan dokumen ke target halaman tersebut.',
+        ]);
+
+        $format = $this->detectFormat($request->input('file_extension'), $link);
+        $categoryTitle = trim((string) $request->input('category_title', ''));
+
+        $document->update([
+            'name' => $request->name,
+            'category_title' => $categoryTitle !== '' ? $categoryTitle : null,
+            'file_path' => $link,
+            'file_extension' => strtolower($format),
+            'year' => $request->year,
+            'target_scope' => $request->target_scope,
+            'target_section' => $request->input('target_section') ?: 'dokumen',
+        ]);
+
+        return redirect()->back()->with('success', 'Data dokumen berhasil diperbarui!');
     }
 
     public function destroy(AcademicDocument $document)
     {
-        // Hapus berkas fisik lokal hanya jika dokumen lama tersimpan di disk lokal (bukan link)
+        $user = auth()->user();
+        $allowedKeys = array_keys(AcademicDocument::allowedScopesForUser($user));
+
+        if (!$this->canManageDocument($user, $document, $allowedKeys)) {
+            abort(403, 'Anda tidak memiliki izin untuk menghapus dokumen ini.');
+        }
+
         if (!Str::startsWith($document->file_path, ['http://', 'https://']) && Storage::disk('public')->exists($document->file_path)) {
             Storage::disk('public')->delete($document->file_path);
         }
 
         $document->delete();
         return redirect()->back()->with('success', 'Dokumen berhasil dihapus dari sistem.');
+    }
+
+    private function sanitizeLink(string $link): string
+    {
+        $link = trim($link);
+        if ($link !== '' && !Str::startsWith($link, ['http://', 'https://'])) {
+            $link = 'https://' . $link;
+        }
+        return $link;
+    }
+
+    private function detectFormat(?string $format, string $link): string
+    {
+        if (!empty($format)) {
+            return $format;
+        }
+
+        $lowerLink = strtolower($link);
+        if (str_contains($lowerLink, 'docs.google.com/document')) {
+            return 'docs';
+        }
+        if (str_contains($lowerLink, 'docs.google.com/spreadsheets')) {
+            return 'xlsx';
+        }
+        if (str_contains($lowerLink, 'docs.google.com/presentation')) {
+            return 'pptx';
+        }
+        if (str_contains($lowerLink, 'drive.google.com')) {
+            return 'gdrive';
+        }
+        if (str_ends_with($lowerLink, '.pdf')) {
+            return 'pdf';
+        }
+        if (str_ends_with($lowerLink, '.docx') || str_ends_with($lowerLink, '.doc')) {
+            return 'docx';
+        }
+        if (str_ends_with($lowerLink, '.xlsx') || str_ends_with($lowerLink, '.xls')) {
+            return 'xlsx';
+        }
+
+        return 'gdrive';
+    }
+
+    private function canManageDocument($user, AcademicDocument $document, array $allowedKeys): bool
+    {
+        if (!$user || $user->isSuperAdmin()) {
+            return true;
+        }
+
+        return in_array($document->target_scope, $allowedKeys, true)
+            || ($document->user_id && (int) $document->user_id === (int) $user->id);
     }
 }

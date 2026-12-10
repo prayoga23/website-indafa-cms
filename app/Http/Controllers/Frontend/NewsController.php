@@ -9,8 +9,8 @@ class NewsController extends Controller
 {
     public function index()
     {
-        $news = News::query()
-            ->latest()
+        $news = News::published()
+            ->latestPublished()
             ->paginate(9);
 
         return view(
@@ -21,17 +21,18 @@ class NewsController extends Controller
 
     public function show($slug)
     {
-        $news = News::where('slug',$slug)
+        $news = News::where('slug', $slug)
             ->firstOrFail();
 
-        $latestNews = News::latest()
-            ->where('id','!=',$news->id)
+        $latestNews = News::published()
+            ->latestPublished()
+            ->where('id', '!=', $news->id)
             ->take(5)
             ->get();
 
-        $relatedNews = News::query()
-            ->where('id','!=',$news->id)
-            ->latest()
+        $relatedNews = News::published()
+            ->where('id', '!=', $news->id)
+            ->latestPublished()
             ->take(3)
             ->get();
 

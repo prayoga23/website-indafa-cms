@@ -1,5 +1,62 @@
 <div class="p-3 p-md-4">
 
+    {{-- SECTION 0: KLASIFIKASI & PENEMPATAN PENGUMUMAN --}}
+    <div class="form-section-card">
+        <div class="form-section-header">
+            <div class="form-section-icon">
+                <i class="fas fa-sitemap"></i>
+            </div>
+            <div>
+                <h5 class="form-section-title">Penempatan Pengumuman</h5>
+                <p class="form-section-desc">Pilih apakah pengumuman berlaku umum untuk seluruh kampus atau khusus Fakultas / Prodi / Unit.</p>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label-custom">
+                    <span>Fakultas Terkait</span>
+                    <span class="badge-opt">Opsional</span>
+                </label>
+                <select name="faculty_id" class="form-select-custom">
+                    <option value="">-- Umum / Seluruh Kampus --</option>
+                    @foreach($faculties ?? [] as $f)
+                        <option value="{{ $f->id }}" {{ old('faculty_id', $announcement->faculty_id ?? ($defaultFacultyId ?? '')) == $f->id ? 'selected' : '' }}>
+                            {{ $f->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label-custom">
+                    <span>Program Studi Terkait</span>
+                    <span class="badge-opt">Opsional</span>
+                </label>
+                <select name="study_program_id" class="form-select-custom">
+                    <option value="">-- Umum / Semua Prodi --</option>
+                    @foreach($studyPrograms ?? [] as $s)
+                        <option value="{{ $s->id }}" {{ old('study_program_id', $announcement->study_program_id ?? ($defaultStudyProgramId ?? '')) == $s->id ? 'selected' : '' }}>
+                            {{ $s->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label-custom">
+                    <span>Unit / Lembaga Khusus</span>
+                    <span class="badge-opt">Opsional</span>
+                </label>
+                <select name="unit_code" class="form-select-custom">
+                    <option value="">-- Bukan Khusus Unit --</option>
+                    <option value="lpm" {{ old('unit_code', $announcement->unit_code ?? ($defaultUnitCode ?? '')) == 'lpm' ? 'selected' : '' }}>LPM</option>
+                    <option value="lp2m" {{ old('unit_code', $announcement->unit_code ?? ($defaultUnitCode ?? '')) == 'lp2m' ? 'selected' : '' }}>LP2M</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
     {{-- SECTION 1: INFORMASI UTAMA PENGUMUMAN --}}
     <div class="form-section-card">
         <div class="form-section-header">

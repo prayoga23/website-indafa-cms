@@ -14,16 +14,18 @@ class InformasiController extends Controller
     public function berita(Request $request)
     {
         // Query dasar untuk berita yang aktif/dipublikasikan
-        $query = News::where('status', 'publish')->with('user')->orderBy('created_at', 'desc');
+        $query = News::published()->with('user')->latestPublished();
 
         // Ambil 1 berita paling terbaru untuk dijadikan Berita Utama (Featured)
-        // copy() digunakan agar query dasar tidak terganggu untuk list berita reguler di bawahnya
         $featuredNews = (clone $query)->first();
 
-        // Filter kategori jika dipilih oleh user (Menggunakan pencarian konten/judul sebagai contoh kategori)
-        if ($request->has('category') && $request->category != 'Semua Kategori') {
-            $query->where('content', 'like', '%' . $request->category . '%')
-                  ->orWhere('title', 'like', '%' . $request->category . '%');
+        // Filter kategori jika dipilih oleh user
+        if ($request->filled('category') && $request->category != 'Semua Kategori') {
+            $category = $request->category;
+            $query->where(function ($q) use ($category) {
+                $q->where('content', 'like', '%' . $category . '%')
+                  ->orWhere('title', 'like', '%' . $category . '%');
+            });
         }
 
         // Jika ada berita utama, kecualikan dari list berita reguler agar tidak double
@@ -39,7 +41,7 @@ class InformasiController extends Controller
     public function pengumuman(Request $request)
     {
         // Query dasar untuk pengumuman aktif, diurutkan dari tanggal rilis terbaru
-        $query = Announcement::where('status', 'publish')->orderBy('publish_date', 'desc');
+        $query = Announcement::published()->with(['faculty', 'studyProgram'])->latestPublished();
 
         // 1. Logika Fitur Pencarian (Search)
         if ($request->has('search') && !empty($request->search)) {
@@ -69,7 +71,7 @@ class InformasiController extends Controller
     {
         // Cari pengumuman berdasarkan slug, jika tidak ada tampilkan halaman 404
         $announcement = Announcement::where('slug', $slug)
-                                    ->where('status', 'publish')
+                                    ->published()
                                     ->firstOrFail();
 
         // Tambah jumlah views secara otomatis setiap kali pengumuman dibaca

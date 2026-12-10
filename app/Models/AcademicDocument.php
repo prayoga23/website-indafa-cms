@@ -3,18 +3,132 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class AcademicDocument extends Model
 {
-    protected $fillable = ['name', 'file_path', 'file_extension', 'year'];
+    protected $fillable = [
+        'name',
+        'category_title',
+        'file_path',
+        'file_extension',
+        'year',
+        'target_scope',
+        'target_section',
+        'user_id',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Daftar lokasi/halaman tujuan dokumen di website publik.
+     *
+     * @return array<string, string>
+     */
+    public static function scopeOptions(): array
+    {
+        return [
+            'global' => 'Halaman Dokumen Utama Kampus (/dokumen)',
+            'fakultas:syariah' => "Portal Fakultas Ilmu Syari'ah (FASYA)",
+            'fakultas:ebit' => 'Portal Fakultas Ekonomi Bisnis & Tarbiyah (FEBIT)',
+            'prodi:pai' => 'Prodi Pendidikan Agama Islam (PAI)',
+            'prodi:mbs' => 'Prodi Manajemen Bisnis Syariah (MBS)',
+            'prodi:ekos' => 'Prodi Ekonomi Syariah (EKOS)',
+            'prodi:hki' => 'Prodi Hukum Keluarga Islam (HKI)',
+            'prodi:hes' => 'Prodi Hukum Ekonomi Syariah (HES)',
+            'unit:lpm' => 'Lembaga Penjaminan Mutu (LPM)',
+            'unit:lp2m' => 'Lembaga Penelitian & Pengabdian (LP2M)',
+        ];
+    }
+
+    /**
+     * Bagian / submenu tempat dokumen ditampilkan.
+     *
+     * @return array<string, string>
+     */
+    public static function sectionOptions(): array
+    {
+        return [
+            'dokumen' => 'Dokumen Akademik',
+            'persuratan' => 'Formulir Persuratan',
+            'jadwal' => 'Jadwal Kuliah',
+            'akreditasi' => 'Sertifikat Akreditasi',
+            'kalender' => 'Kalender Akademik',
+        ];
+    }
+
+    /**
+     * Daftar scope tujuan yang diizinkan untuk user login saat ini.
+     *
+     * @return array<string, string>
+     */
+    public static function allowedScopesForUser(?User $user): array
+    {
+        $all = self::scopeOptions();
+
+        if (!$user || $user->isSuperAdmin()) {
+            return $all;
+        }
+
+        $allowed = [];
+
+        // Prioritaskan prodi milik user paling atas agar langsung terpilih sebagai default
+        if (!empty($user->prodi_code) && isset($all['prodi:' . $user->prodi_code])) {
+            $key = 'prodi:' . $user->prodi_code;
+            $allowed[$key] = $all[$key];
+        }
+
+        foreach (['hki', 'hes', 'mbs', 'ekos', 'pai'] as $prodi) {
+            $key = 'prodi:' . $prodi;
+            if (!isset($allowed[$key]) && $user->canAccessProdi($prodi) && isset($all[$key])) {
+                $allowed[$key] = $all[$key];
+            }
+        }
+
+        if ($user->canAccessPortal('syariah')) {
+            $allowed['fakultas:syariah'] = $all['fakultas:syariah'];
+        }
+        if ($user->canAccessPortal('febit')) {
+            $allowed['fakultas:ebit'] = $all['fakultas:ebit'];
+        }
+        if ($user->canAccessPortal('lpm')) {
+            $allowed['unit:lpm'] = $all['unit:lpm'];
+        }
+        if ($user->canAccessPortal('lp2m')) {
+            $allowed['unit:lp2m'] = $all['unit:lp2m'];
+        }
+
+        if (empty($allowed)) {
+            $allowed['global'] = $all['global'];
+        }
+
+        return $allowed;
+    }
+
+    /**
+     * Kelompokkan koleksi dokumen berdasarkan category_title (pemisah tabel).
+     *
+     * @param  Collection<int, AcademicDocument>  $documents
+     * @return Collection<string, Collection<int, AcademicDocument>>
+     */
+    public static function groupByCategory(Collection $documents, string $defaultLabel = 'Dokumen Akademik'): Collection
+    {
+        return $documents->groupBy(function (self $doc) use ($defaultLabel) {
+            $cat = trim((string) $doc->category_title);
+            return $cat !== '' ? $cat : $defaultLabel;
+        });
+    }
 
     /**
      * Cek apakah dokumen ini merupakan tautan eksternal (Google Drive / Docs / URL)
      */
     public function isExternal(): bool
     {
-        return Str::startsWith($this->file_path, ['http://', 'https://']);
+        return Str::startsWith((string) $this->file_path, ['http://', 'https://']);
     }
 
     /**
@@ -43,5 +157,19 @@ class AcademicDocument extends Model
             'gdrive', 'docs', 'google_drive', 'drive' => 'Google Docs',
             default => strtoupper($ext),
         };
+    }
+
+    public function getTargetScopeLabelAttribute(): string
+    {
+        $options = self::scopeOptions();
+        $scope = $this->target_scope ?: 'global';
+        return $options[$scope] ?? strtoupper($scope);
+    }
+
+    public function getTargetSectionLabelAttribute(): string
+    {
+        $sections = self::sectionOptions();
+        $section = $this->target_section ?: 'dokumen';
+        return $sections[$section] ?? ucfirst($section);
     }
 }

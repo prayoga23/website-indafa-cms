@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicDocument;
 use App\Models\Announcement;
 use App\Models\News;
 use App\Models\Agenda;
@@ -61,8 +62,14 @@ class Lp2mSubWebController extends Controller
             'content' => $page ? $page->content : ''
         ];
 
-        $announcements = Announcement::where('status', 'publish')->latest()->take(3)->get();
-        $news = News::where('status', 'published')->latest()->take(3)->get();
+        $announcements = Announcement::published()
+            ->where(function ($q) {
+                $q->where('unit_code', 'lp2m')->orWhereNull('unit_code');
+            })
+            ->latestPublished()
+            ->take(3)
+            ->get();
+        $news = News::published()->latestPublished()->take(3)->get();
         $agendas = Agenda::latest()->take(3)->get();
 
         return view('frontend.lp2m.beranda', compact('page', 'pageData', 'announcements', 'news', 'agendas'));
@@ -86,7 +93,15 @@ class Lp2mSubWebController extends Controller
         }
 
         $title = $validPages[$page];
-        return view('frontend.lp2m.profil', compact('page', 'title', 'validPages'));
+        $documents = AcademicDocument::where('target_scope', 'unit:lp2m')
+            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+            ->orderBy('category_title', 'asc')
+            ->orderBy('year', 'desc')
+            ->orderBy('name', 'asc')
+            ->get();
+        $groupedDocuments = AcademicDocument::groupByCategory($documents, 'Dokumen Resmi LP2M');
+
+        return view('frontend.lp2m.profil', compact('page', 'title', 'validPages', 'documents', 'groupedDocuments'));
     }
 
     /**
@@ -150,7 +165,15 @@ class Lp2mSubWebController extends Controller
         }
 
         $title = $validPages[$page];
-        return view('frontend.lp2m.layanan', compact('page', 'title', 'validPages'));
+        $documents = AcademicDocument::where('target_scope', 'unit:lp2m')
+            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+            ->orderBy('category_title', 'asc')
+            ->orderBy('year', 'desc')
+            ->orderBy('name', 'asc')
+            ->get();
+        $groupedDocuments = AcademicDocument::groupByCategory($documents, 'Dokumen Layanan LP2M');
+
+        return view('frontend.lp2m.layanan', compact('page', 'title', 'validPages', 'documents', 'groupedDocuments'));
     }
 
     /**

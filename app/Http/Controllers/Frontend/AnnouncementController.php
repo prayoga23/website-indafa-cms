@@ -9,8 +9,8 @@ class AnnouncementController extends Controller
 {
     public function index()
     {
-        $announcements = Announcement::query()
-            ->latest()
+        $announcements = Announcement::published()
+            ->latestPublished()
             ->paginate(10);
 
         return view(
@@ -24,9 +24,9 @@ class AnnouncementController extends Controller
         $announcement = Announcement::where('slug', $slug)
             ->firstOrFail();
 
-        $latestAnnouncements = Announcement::query()
+        $latestAnnouncements = Announcement::published()
             ->where('id', '!=', $announcement->id)
-            ->latest()
+            ->latestPublished()
             ->take(5)
             ->get();
 

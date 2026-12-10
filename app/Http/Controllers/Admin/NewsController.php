@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\News;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Storage;
 use App\Http\Requests\NewsRequest;
 use App\Models\Faculty;
+use App\Models\News;
 use App\Models\StudyProgram;
+use App\Support\CampusScopeResolver;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class NewsController extends Controller
 {
     public function index()
     {
-        $news = News::with(['faculty','studyProgram','user'])
-            ->latest()
+        $news = News::with(['faculty', 'studyProgram', 'user'])
+            ->latestPublished()
             ->paginate(10);
 
         return view('admin.news.index', compact('news'));
@@ -27,12 +28,27 @@ class NewsController extends Controller
         $faculties = Faculty::all();
         $studyPrograms = StudyProgram::all();
 
-        return view('admin.news.create', compact('faculties','studyPrograms'));
+        $user = auth()->user();
+        $defaultFacultyId = null;
+        $defaultStudyProgramId = null;
+
+        if ($user && !$user->isSuperAdmin()) {
+            $defaultFacultyId = $user->faculty_id
+                ?? ($user->faculty_code ? CampusScopeResolver::resolveFaculty($user->faculty_code)?->id : null);
+            $defaultStudyProgramId = $user->study_program_id
+                ?? ($user->prodi_code ? CampusScopeResolver::resolvePrimaryStudyProgram($user->prodi_code)?->id : null);
+        }
+
+        return view('admin.news.create', compact(
+            'faculties',
+            'studyPrograms',
+            'defaultFacultyId',
+            'defaultStudyProgramId'
+        ));
     }
 
     public function store(NewsRequest $request)
     {
-        // Validasi jika ada upload error dari PHP (misal upload_max_filesize)
         if ($request->file('thumbnail') && !$request->file('thumbnail')->isValid()) {
             $errorCode = $request->file('thumbnail')->getError();
             $errorMsg = match ($errorCode) {
@@ -46,40 +62,25 @@ class NewsController extends Controller
         $thumbnail = null;
 
         if ($request->hasFile('thumbnail')) {
-            $thumbnail = $request->file('thumbnail')
-                ->store('news', 'public');
-
-            // Pastikan berkas tersalin jika symlink belum aktif sempurna
-            $dest = public_path('storage/' . $thumbnail);
-            if (!file_exists($dest)) {
-                $dir = dirname($dest);
-                if (!is_dir($dir)) {
-                    @mkdir($dir, 0755, true);
-                }
-                @copy(storage_path('app/public/' . $thumbnail), $dest);
-            }
+            $thumbnail = $request->file('thumbnail')->store('news', 'public');
+            $this->mirrorPublicStorageFile($thumbnail);
         }
 
-        // Generate slug unik agar tidak error saat judul sama
-        $slug = Str::slug($request->title);
-        $originalSlug = $slug;
-        $counter = 1;
-        while (News::where('slug', $slug)->exists()) {
-            $slug = $originalSlug . '-' . $counter;
-            $counter++;
-        }
+        $slug = $this->generateUniqueSlug($request->title);
+        $publishedAt = $request->filled('published_at')
+            ? Carbon::parse($request->published_at)->setTimeFrom(now())
+            : now();
 
         News::create([
             'faculty_id' => $request->faculty_id,
             'study_program_id' => $request->study_program_id,
             'user_id' => auth()->id(),
-
             'title' => $request->title,
             'slug' => $slug,
-
             'thumbnail' => $thumbnail,
             'content' => $request->content,
             'status' => $request->status,
+            'published_at' => $publishedAt,
         ]);
 
         return redirect()
@@ -97,7 +98,6 @@ class NewsController extends Controller
 
     public function update(NewsRequest $request, News $news)
     {
-        // Validasi jika ada upload error dari PHP (misal upload_max_filesize)
         if ($request->file('thumbnail') && !$request->file('thumbnail')->isValid()) {
             $errorCode = $request->file('thumbnail')->getError();
             $errorMsg = match ($errorCode) {
@@ -118,44 +118,31 @@ class NewsController extends Controller
                 }
             }
 
-            $thumbnail = $request->file('thumbnail')
-                ->store('news', 'public');
-
-            // Pastikan berkas tersalin jika symlink belum aktif sempurna
-            $dest = public_path('storage/' . $thumbnail);
-            if (!file_exists($dest)) {
-                $dir = dirname($dest);
-                if (!is_dir($dir)) {
-                    @mkdir($dir, 0755, true);
-                }
-                @copy(storage_path('app/public/' . $thumbnail), $dest);
-            }
+            $thumbnail = $request->file('thumbnail')->store('news', 'public');
+            $this->mirrorPublicStorageFile($thumbnail);
         }
 
-        // Generate slug unik saat update
-        $slug = Str::slug($request->title);
-        $originalSlug = $slug;
-        $counter = 1;
-        while (News::where('slug', $slug)->where('id', '!=', $news->id)->exists()) {
-            $slug = $originalSlug . '-' . $counter;
-            $counter++;
-        }
+        $slug = $this->generateUniqueSlug($request->title, $news->id);
+
+        $existingTime = $news->published_at ?? $news->created_at ?? now();
+        $publishedAt = $request->filled('published_at')
+            ? Carbon::parse($request->published_at)->setTimeFrom($existingTime)
+            : $existingTime;
 
         $news->update([
             'faculty_id' => $request->faculty_id,
             'study_program_id' => $request->study_program_id,
-
             'title' => $request->title,
             'slug' => $slug,
-
             'thumbnail' => $thumbnail,
             'content' => $request->content,
             'status' => $request->status,
+            'published_at' => $publishedAt,
         ]);
 
         return redirect()
             ->route('admin.news.index')
-            ->with('success','Berita berhasil diupdate');
+            ->with('success', 'Berita berhasil diupdate');
     }
 
     public function destroy(News $news)
@@ -166,12 +153,43 @@ class NewsController extends Controller
 
         $news->delete();
 
-        return back()->with('success','Berita berhasil dihapus');
+        return back()->with('success', 'Berita berhasil dihapus');
     }
-    public function show($id)
-{
-    $news = News::findOrFail($id);
 
-    return view('admin.news.show', compact('news'));
-}
+    public function show($id)
+    {
+        $news = News::findOrFail($id);
+
+        return view('admin.news.show', compact('news'));
+    }
+
+    private function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $slug = Str::slug($title);
+        $originalSlug = $slug;
+        $counter = 1;
+
+        while (
+            News::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = $originalSlug . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+    private function mirrorPublicStorageFile(string $relativePath): void
+    {
+        $dest = public_path('storage/' . $relativePath);
+        if (!file_exists($dest)) {
+            $dir = dirname($dest);
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            @copy(storage_path('app/public/' . $relativePath), $dest);
+        }
+    }
 }

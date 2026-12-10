@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use App\Models\Faculty;
-use App\Models\Announcement;
-use App\Models\News;
+use App\Models\AcademicDocument;
 use App\Models\Agenda;
-use App\Models\StudyProgram;
+use App\Models\Announcement;
+use App\Models\Faculty;
 use App\Models\Lecturer;
+use App\Models\News;
 use App\Models\Page;
+use App\Models\StudyProgram;
+use App\Support\CampusScopeResolver;
 
 class FacultySubWebController extends Controller
 {
@@ -177,8 +179,8 @@ class FacultySubWebController extends Controller
         $pageSlug = $faculty === 'syariah' ? 'fakultas-syariah' : 'fakultas-ebit';
         $page = Page::where('slug', $pageSlug)->first();
 
-        $announcements = Announcement::where('status', 'publish')->latest()->take(3)->get();
-        $news = News::where('status', 'published')->latest()->take(3)->get();
+        $announcements = $this->scopedAnnouncementQuery($faculty)->latestPublished()->take(3)->get();
+        $news = $this->scopedNewsQuery($faculty)->latestPublished()->take(3)->get();
         $agendas = Agenda::latest()->take(3)->get();
 
         if ($faculty === 'syariah') {
@@ -237,7 +239,23 @@ class FacultySubWebController extends Controller
             'akreditasi' => 'Sertifikat Akreditasi'
         ];
         $title = $titles[$page] ?? 'Akademik';
-        return view('frontend.fakultas.akademik', compact('data', 'page', 'title'));
+
+        $facultyKey = $faculty === 'syariah' ? 'fakultas:syariah' : 'fakultas:ebit';
+        $documents = AcademicDocument::where('target_scope', $facultyKey)
+            ->where(function ($q) use ($page) {
+                $q->where('target_section', $page);
+                if ($page === 'dokumen') {
+                    $q->orWhereNull('target_section');
+                }
+            })
+            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+            ->orderBy('category_title', 'asc')
+            ->orderBy('year', 'desc')
+            ->orderBy('name', 'asc')
+            ->get();
+        $groupedDocuments = AcademicDocument::groupByCategory($documents, $title);
+
+        return view('frontend.fakultas.akademik', compact('data', 'page', 'title', 'documents', 'groupedDocuments'));
     }
 
     public function pengumuman($faculty)
@@ -247,7 +265,12 @@ class FacultySubWebController extends Controller
         }
 
         $data = $this->getFacultyData($faculty);
-        return view('frontend.fakultas.pengumuman', compact('data'));
+        $announcements = $this->scopedAnnouncementQuery($faculty)
+            ->with(['faculty', 'studyProgram'])
+            ->latestPublished()
+            ->paginate(10);
+
+        return view('frontend.fakultas.pengumuman', compact('data', 'announcements'));
     }
 
     public function berita($faculty)
@@ -257,7 +280,49 @@ class FacultySubWebController extends Controller
         }
 
         $data = $this->getFacultyData($faculty);
-        return view('frontend.fakultas.berita', compact('data'));
+        $news = $this->scopedNewsQuery($faculty)
+            ->latestPublished()
+            ->paginate(9);
+
+        return view('frontend.fakultas.berita', compact('data', 'news'));
+    }
+
+    private function scopedNewsQuery(string $faculty)
+    {
+        $dbFaculty = CampusScopeResolver::resolveFaculty($faculty);
+        $prodiIds = CampusScopeResolver::resolveFacultyStudyProgramIds($faculty);
+
+        return News::published()->where(function ($q) use ($dbFaculty, $prodiIds) {
+            if ($dbFaculty) {
+                $q->where('faculty_id', $dbFaculty->id);
+            }
+            if (!empty($prodiIds)) {
+                $q->orWhereIn('study_program_id', $prodiIds);
+            }
+            $q->orWhere(function ($sub) {
+                $sub->whereNull('faculty_id')->whereNull('study_program_id');
+            });
+        });
+    }
+
+    private function scopedAnnouncementQuery(string $faculty)
+    {
+        $dbFaculty = CampusScopeResolver::resolveFaculty($faculty);
+        $prodiIds = CampusScopeResolver::resolveFacultyStudyProgramIds($faculty);
+
+        return Announcement::published()->where(function ($q) use ($dbFaculty, $prodiIds) {
+            if ($dbFaculty) {
+                $q->where('faculty_id', $dbFaculty->id);
+            }
+            if (!empty($prodiIds)) {
+                $q->orWhereIn('study_program_id', $prodiIds);
+            }
+            $q->orWhere(function ($sub) {
+                $sub->whereNull('faculty_id')
+                    ->whereNull('study_program_id')
+                    ->whereNull('unit_code');
+            });
+        });
     }
 
     public function kontak($faculty)

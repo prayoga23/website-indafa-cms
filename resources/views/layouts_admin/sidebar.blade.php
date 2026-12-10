@@ -468,7 +468,7 @@
 
             {{-- AKADEMIK COLLAPSE --}}
             @php
-                $akademikActive = request()->routeIs('admin.curriculum.*', 'admin.cpl.*', 'admin.calendar.*', 'admin.guide.*', 'admin.schedule.*') || request()->is('admin/pages/edit-by-slug/pmb') || request()->is('admin/pages/edit-by-slug/penelitian') || request()->is('admin/pages/edit-by-slug/gallery-indafa');
+                $akademikActive = request()->routeIs('admin.curriculum.*', 'admin.cpl.*', 'admin.calendar.*', 'admin.guide.*', 'admin.schedule.*', 'admin.document.*') || request()->is('admin/pages/edit-by-slug/pmb') || request()->is('admin/pages/edit-by-slug/penelitian') || request()->is('admin/pages/edit-by-slug/gallery-indafa');
             @endphp
             <li class="nav-item">
                 <a class="nav-link justify-content-between {{ $akademikActive ? 'active-parent' : '' }}"
@@ -515,6 +515,12 @@
                             <a class="nav-link {{ request()->routeIs('admin.schedule.*') ? 'active-sub' : '' }}" href="{{ route('admin.schedule.index') }}">
                                 <span class="sub-dot"></span>
                                 <span class="sidenav-normal">Jadwal Kuliah</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.document.*') ? 'active-sub' : '' }}" href="{{ route('admin.document.index') }}">
+                                <span class="sub-dot"></span>
+                                <span class="sidenav-normal">Dokumen &amp; Tautan</span>
                             </a>
                         </li>
                         <li class="nav-item">

@@ -268,7 +268,8 @@ class DashboardController extends Controller
         }
 
         try {
-            $documents = AcademicDocument::where('name', 'like', '%mutu%')
+            $documents = AcademicDocument::where('target_scope', 'unit:lpm')
+                ->orWhere('name', 'like', '%mutu%')
                 ->orWhere('name', 'like', '%spmi%')
                 ->orWhere('name', 'like', '%standar%')
                 ->orWhere('name', 'like', '%audit%')
@@ -276,7 +277,7 @@ class DashboardController extends Controller
                 ->take(10)
                 ->get();
 
-            $announcements = Announcement::latest()->take(5)->get();
+            $announcements = Announcement::latestPublished()->take(5)->get();
             $countProdi = StudyProgram::count();
         } catch (\Throwable $e) {
             $documents = collect();
@@ -297,7 +298,8 @@ class DashboardController extends Controller
         }
 
         try {
-            $documents = AcademicDocument::where('name', 'like', '%penelitian%')
+            $documents = AcademicDocument::where('target_scope', 'unit:lp2m')
+                ->orWhere('name', 'like', '%penelitian%')
                 ->orWhere('name', 'like', '%pengabdian%')
                 ->orWhere('name', 'like', '%kkn%')
                 ->orWhere('name', 'like', '%jurnal%')

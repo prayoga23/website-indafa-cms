@@ -458,8 +458,9 @@ Route::prefix('admin')
         Route::delete('/galeri/video/{video}', [VideoGalleryController::class, 'destroy'])->name('gallery.video.destroy');
 
         Route::get('/dokumen', [AcademicDocumentController::class, 'index'])->name('document.index');
-    Route::post('/dokumen', [AcademicDocumentController::class, 'store'])->name('document.store');
-    Route::delete('/dokumen/{document}', [AcademicDocumentController::class, 'destroy'])->name('document.destroy');
+        Route::post('/dokumen', [AcademicDocumentController::class, 'store'])->name('document.store');
+        Route::put('/dokumen/{document}', [AcademicDocumentController::class, 'update'])->name('document.update');
+        Route::delete('/dokumen/{document}', [AcademicDocumentController::class, 'destroy'])->name('document.destroy');
     });
 
 // Fallback Route untuk Berkas Storage Publik jika Symlink Hosting Mengalami Kendala

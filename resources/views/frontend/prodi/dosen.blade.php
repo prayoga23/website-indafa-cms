@@ -117,8 +117,14 @@
                 <div class="col-sm-6 col-md-6 col-lg-4 col-xl-3">
                     <div class="dosen-prodi-card shadow-sm">
                         <div class="dosen-img-wrapper">
-                            <img src="{{ $lecturer->photo ? asset('storage/' . $lecturer->photo) : asset('assets/img/user.png') }}"
-                                 alt="{{ $lecturer->name }}">
+                            @if($lecturer->photo)
+                                <img src="{{ asset('storage/' . $lecturer->photo) }}"
+                                     alt="{{ $lecturer->name }}"
+                                     onerror="this.onerror=null;this.src='{{ asset('assets/img/volunteers-1.jpg') }}';">
+                            @else
+                                <img src="{{ asset('assets/img/volunteers-1.jpg') }}"
+                                     alt="{{ $lecturer->name }}">
+                            @endif
                             @if($lecturer->position)
                                 <div class="dosen-badge-position">{{ $lecturer->position }}</div>
                             @else

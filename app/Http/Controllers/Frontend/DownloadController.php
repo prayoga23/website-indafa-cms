@@ -3,27 +3,37 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\AcademicDocument;
+use Illuminate\Http\Request;
 
 class DownloadController extends Controller
 {
     /**
-     * Menampilkan daftar dokumen akademik dengan fitur pencarian
+     * Menampilkan daftar dokumen akademik dengan pengelompokan kategori & fitur pencarian
      */
     public function index(Request $request)
     {
-        $query = AcademicDocument::query()->orderBy('year', 'desc')->orderBy('name', 'asc');
+        $query = AcademicDocument::query()
+            ->where(function ($q) {
+                $q->where('target_scope', 'global')
+                  ->orWhereNull('target_scope');
+            })
+            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+            ->orderBy('category_title', 'asc')
+            ->orderBy('year', 'desc')
+            ->orderBy('name', 'asc');
 
-        // Fitur Pencarian Berdasarkan Nama Dokumen
         $search = $request->get('search');
         if (!empty($search)) {
-            $query->where('name', 'like', '%' . $search . '%');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('category_title', 'like', '%' . $search . '%');
+            });
         }
 
-        // Ambil data dengan pagination (10 item per halaman agar pas untuk struktur tabel)
-        $documents = $query->paginate(10)->withQueryString();
+        $documents = $query->paginate(20)->withQueryString();
+        $groupedDocuments = AcademicDocument::groupByCategory($documents->getCollection(), 'Dokumen Akademik');
 
-        return view('frontend.dokumen.index', compact('documents', 'search'));
+        return view('frontend.dokumen.index', compact('documents', 'groupedDocuments', 'search'));
     }
 }

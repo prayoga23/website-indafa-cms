@@ -34,6 +34,7 @@
             <tr>
                 <th width="50">No</th>
                 <th>Judul</th>
+                <th>Target</th>
                 <th>Tanggal Publish</th>
                 <th>Status</th>
                 <th>Views</th>
@@ -57,7 +58,11 @@
                     </td>
 
                     <td>
-                        {{ $item->publish_date }}
+                        <span class="badge badge-info text-xxs">{{ $item->scope_badge_label }}</span>
+                    </td>
+
+                    <td>
+                        {{ $item->publish_date ? $item->publish_date->format('Y-m-d') : ($item->created_at ? $item->created_at->format('Y-m-d') : '-') }}
                     </td>
 
                     <td>
@@ -124,7 +129,7 @@
             @empty
 
                 <tr>
-                    <td colspan="6" class="text-center">
+                    <td colspan="7" class="text-center">
                         Data kosong
                     </td>
                 </tr>

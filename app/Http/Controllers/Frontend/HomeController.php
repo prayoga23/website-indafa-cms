@@ -3,14 +3,12 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-
-// Import Model sesuai dengan database Anda
-use App\Models\Banner;
-use App\Models\WelcomeMessage;
-use App\Models\News;
 use App\Models\Agenda;
+use App\Models\Announcement;
+use App\Models\Banner;
 use App\Models\CampusStatistic;
+use App\Models\News;
+use App\Models\WelcomeMessage;
 
 class HomeController extends Controller
 {
@@ -18,29 +16,36 @@ class HomeController extends Controller
     {
         $banners = Banner::latest()->get();
 
-        // 1. Ambil data sambutan ketua prodi
+        // 1. Ambil data sambutan ketua prodi / rektor
         $sambutan = WelcomeMessage::first();
 
-        // 2. Ambil 1 berita utama terbaru yang berstatus 'published' (atau aktif)
-        $featuredNews = News::where('status', 'publish') // sesuaikan string status di DB Anda (e.g., 'published' / 1)
-                            ->latest()
-                            ->first();
+        // 2. Ambil 1 berita utama terbaru yang berstatus publish
+        $featuredNews = News::published()
+            ->latestPublished()
+            ->first();
 
         // 3. Ambil 4 berita terbaru lainnya (kecuali berita utama)
         $featuredId = $featuredNews ? $featuredNews->id : null;
-        $news = News::where('status', 'publish')
-                    ->where('id', '!=', $featuredId)
-                    ->latest()
-                    ->take(4)
-                    ->get();
+        $news = News::published()
+            ->when($featuredId, fn ($q) => $q->where('id', '!=', $featuredId))
+            ->latestPublished()
+            ->take(4)
+            ->get();
 
         // 4. Ambil 6 agenda terdekat berdasarkan kolom 'event_date'
         $agendas = Agenda::where('event_date', '>=', now()->toDateString())
-                         ->orderBy('event_date', 'asc')
-                         ->take(6)
-                         ->get();
+            ->orderBy('event_date', 'asc')
+            ->take(6)
+            ->get();
 
-        // 5. Ambil data statistik kampus
+        // 5. Ambil 4 pengumuman terbaru
+        $announcements = Announcement::published()
+            ->with(['faculty', 'studyProgram'])
+            ->latestPublished()
+            ->take(4)
+            ->get();
+
+        // 6. Ambil data statistik kampus
         $stats = CampusStatistic::first();
 
         return view('frontend.home.index', compact(
@@ -49,6 +54,7 @@ class HomeController extends Controller
             'featuredNews',
             'news',
             'agendas',
+            'announcements',
             'stats'
         ));
     }
