@@ -161,14 +161,14 @@
             <div class="col-lg-5 reveal reveal-delay-1">
                 <div class="news-card h-100">
                     <div class="news-thumb news-thumb-featured">
-                        <img src="{{ $featuredNews->thumbnail_url ?: asset('assets/img/blog-1.jpg') }}"
+                        <img src="{{ $featuredNews->effective_thumbnail_url ?: asset('assets/img/blog-1.jpg') }}"
                              alt="{{ $featuredNews->title }}" loading="lazy"
                              onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
                         <span class="news-cat news-cat-primary">Terbaru</span>
                     </div>
                     <div class="news-body">
                         <div class="news-date">
-                            <i class="bi bi-calendar3"></i> {{ $featuredNews->created_at->translatedFormat('d F Y') }}
+                            <i class="bi bi-calendar3"></i> {{ ($featuredNews->display_date ?? $featuredNews->created_at)->translatedFormat('d F Y') }}
                         </div>
                         <h3 class="news-title news-title-featured">
                             <a href="{{ url('berita/'.$featuredNews->slug) }}">
@@ -194,13 +194,13 @@
                         <div class="col-sm-6 reveal reveal-delay-{{ $loop->iteration }}">
                             <div class="news-card h-100">
                                 <div class="news-thumb news-thumb-small">
-                                    <img src="{{ $item->thumbnail_url ?: asset('assets/img/blog-' . (($loop->iteration % 4) + 1) . '.jpg') }}"
+                                    <img src="{{ $item->effective_thumbnail_url ?: asset('assets/img/blog-' . (($loop->iteration % 4) + 1) . '.jpg') }}"
                                          alt="{{ $item->title }}" loading="lazy"
                                          onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-' . (($loop->iteration % 4) + 1) . '.jpg') }}';">
                                     <span class="news-cat news-cat-gold">Berita</span>
                                 </div>
                                 <div class="news-body">
-                                    <div class="news-date"><i class="bi bi-calendar3"></i> {{ $item->created_at->translatedFormat('d F Y') }}</div>
+                                    <div class="news-date"><i class="bi bi-calendar3"></i> {{ ($item->display_date ?? $item->created_at)->translatedFormat('d F Y') }}</div>
                                     <h3 class="news-title news-title-small">
                                         <a href="{{ url('berita/'.$item->slug) }}">{{ $item->title }}</a>
                                     </h3>
@@ -498,81 +498,36 @@
                 <h2 class="section-title mb-1">Pengumuman</h2>
                 <div class="section-divider mt-2"></div>
             </div>
-            <a href="#" class="btn btn-outline-brand rounded-pill px-4 reveal">
+            <a href="{{ route('frontend.informasi.pengumuman') }}" class="btn btn-outline-brand rounded-pill px-4 reveal">
                 Semua Pengumuman &nbsp;<i class="bi bi-arrow-right"></i>
             </a>
         </div>
 
         <div class="row g-4">
-
-            {{-- Pengumuman 1 --}}
-            <div class="col-md-6 reveal reveal-delay-1">
-                <a href="#" class="pengumuman-card">
-                    <div class="pengumuman-icon-box">
-                        <i class="bi bi-megaphone"></i>
-                    </div>
-                    <div class="pengumuman-content">
-                        <p class="pengumuman-title">Jadwal Ujian Akhir Semester Genap Tahun Akademik 2025/2026</p>
-                        <div class="pengumuman-meta">
-                            <span><i class="bi bi-calendar3 me-1"></i>10 Juli 2026</span>
-                            <span><i class="bi bi-building me-1"></i>Akademik</span>
+            @forelse($announcements ?? collect() as $ann)
+                <div class="col-md-6 reveal reveal-delay-{{ $loop->iteration }}">
+                    <a href="{{ route('frontend.informasi.pengumuman.detail', $ann->slug) }}" class="pengumuman-card">
+                        <div class="pengumuman-icon-box">
+                            <i class="bi bi-megaphone"></i>
                         </div>
-                        <span class="pengumuman-badge pengumuman-badge-penting">Penting</span>
-                    </div>
-                </a>
-            </div>
-
-            {{-- Pengumuman 2 --}}
-            <div class="col-md-6 reveal reveal-delay-2">
-                <a href="#" class="pengumuman-card">
-                    <div class="pengumuman-icon-box">
-                        <i class="bi bi-megaphone"></i>
-                    </div>
-                    <div class="pengumuman-content">
-                        <p class="pengumuman-title">Pendaftaran Mahasiswa Baru Gelombang II Tahun Akademik 2026/2027</p>
-                        <div class="pengumuman-meta">
-                            <span><i class="bi bi-calendar3 me-1"></i>05 Juli 2026</span>
-                            <span><i class="bi bi-building me-1"></i>PMB</span>
+                        <div class="pengumuman-content">
+                            <p class="pengumuman-title">{{ $ann->title }}</p>
+                            <div class="pengumuman-meta">
+                                <span><i class="bi bi-calendar3 me-1"></i>{{ ($ann->display_date ?? $ann->created_at)->translatedFormat('d F Y') }}</span>
+                                <span><i class="bi bi-building me-1"></i>{{ $ann->scope_badge_label ?? 'Kampus' }}</span>
+                            </div>
+                            <span class="pengumuman-badge pengumuman-badge-penting">Resmi</span>
                         </div>
-                        <span class="pengumuman-badge">PMB</span>
+                    </a>
+                </div>
+            @empty
+                <div class="col-12">
+                    <div class="p-4 bg-light rounded-4 text-center text-muted">
+                        <i class="bi bi-megaphone fs-2 d-block mb-2 opacity-50"></i>
+                        <p class="mb-0">Belum ada pengumuman terbaru saat ini.</p>
                     </div>
-                </a>
-            </div>
-
-            {{-- Pengumuman 3 --}}
-            <div class="col-md-6 reveal reveal-delay-3">
-                <a href="#" class="pengumuman-card">
-                    <div class="pengumuman-icon-box">
-                        <i class="bi bi-megaphone"></i>
-                    </div>
-                    <div class="pengumuman-content">
-                        <p class="pengumuman-title">Pengumuman Hasil Seleksi Beasiswa Prestasi Akademik 2026</p>
-                        <div class="pengumuman-meta">
-                            <span><i class="bi bi-calendar3 me-1"></i>01 Juli 2026</span>
-                            <span><i class="bi bi-building me-1"></i>Kemahasiswaan</span>
-                        </div>
-                        <span class="pengumuman-badge">Beasiswa</span>
-                    </div>
-                </a>
-            </div>
-
-            {{-- Pengumuman 4 --}}
-            <div class="col-md-6 reveal reveal-delay-4">
-                <a href="#" class="pengumuman-card">
-                    <div class="pengumuman-icon-box">
-                        <i class="bi bi-megaphone"></i>
-                    </div>
-                    <div class="pengumuman-content">
-                        <p class="pengumuman-title">Jadwal Pelaksanaan KKN Semester Genap 2025/2026</p>
-                        <div class="pengumuman-meta">
-                            <span><i class="bi bi-calendar3 me-1"></i>25 Juni 2026</span>
-                            <span><i class="bi bi-building me-1"></i>LP2M</span>
-                        </div>
-                        <span class="pengumuman-badge">Kegiatan</span>
-                    </div>
-                </a>
-            </div>
-
+                </div>
+            @endforelse
         </div>
     </div>
 </section>

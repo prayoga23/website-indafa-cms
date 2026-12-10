@@ -347,6 +347,16 @@
                         </div>
                     @endif
 
+                    @if(isset($groupedDocuments) && $groupedDocuments->isNotEmpty())
+                        <div class="mt-5 pt-4 border-top">
+                            <h4 class="fw-bold text-dark-green mb-3">Dokumen Penjaminan Mutu LPM</h4>
+                            @include('frontend.components.grouped_documents', [
+                                'groupedDocuments' => $groupedDocuments,
+                                'headerBg' => '#14532d',
+                            ])
+                        </div>
+                    @endif
+
                 </div>
             </div>
         </div>

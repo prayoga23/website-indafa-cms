@@ -19,15 +19,15 @@
             @forelse($news as $item)
                 <div class="col-md-6 col-lg-4">
                     <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-lift">
-                        @if($item->image)
-                            <img src="{{ asset('storage/' . $item->image) }}" class="card-img-top" alt="{{ $item->title }}" style="height: 200px; object-fit: cover;">
+                        @if($item->effective_thumbnail_url)
+                            <img src="{{ $item->effective_thumbnail_url }}" class="card-img-top" alt="{{ $item->title }}" style="height: 200px; object-fit: cover;">
                         @else
-                            <img src="{{ asset('assets/img/carousel-3.jpg') }}" class="card-img-top" alt="News Image" style="height: 200px; object-fit: cover;">
+                            <img src="{{ asset('assets/img/blog-1.jpg') }}" class="card-img-top" alt="News Image" style="height: 200px; object-fit: cover;">
                         @endif
                         <div class="card-body p-4 d-flex flex-column">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <span class="badge bg-warning-subtle text-dark px-3 py-1 rounded-pill small">Berita LPM</span>
-                                <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>{{ $item->created_at ? $item->created_at->format('d M Y') : 'Terbaru' }}</small>
+                                <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>{{ ($item->display_date ?? $item->created_at) ? ($item->display_date ?? $item->created_at)->translatedFormat('d M Y') : 'Terbaru' }}</small>
                             </div>
                             <h5 class="fw-bold text-dark mb-2">
                                 <a href="{{ route('news.show', $item->slug ?? '#') }}" class="text-dark text-decoration-none hover-primary">{{ $item->title }}</a>

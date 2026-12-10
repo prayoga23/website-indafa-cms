@@ -53,15 +53,15 @@
 
                             {{-- THUMBNAIL BERITA --}}
                             <div class="causes-img position-relative overflow-hidden">
-                                @if($item->thumbnail_url)
-                                    <img src="{{ $item->thumbnail_url }}" class="img-fluid w-100" alt="{{ $item->title }}" style="height: 240px; object-fit: cover;" onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
+                                @if($item->effective_thumbnail_url)
+                                    <img src="{{ $item->effective_thumbnail_url }}" class="img-fluid w-100" alt="{{ $item->title }}" style="height: 240px; object-fit: cover;" onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
                                 @else
                                     <img src="{{ asset('assets/img/blog-1.jpg') }}" class="img-fluid w-100" alt="No Image" style="height: 240px; object-fit: cover;">
                                 @endif
 
                                 <div class="causes-link pb-2 px-3">
                                     <small class="text-white">
-                                        <i class="fa fa-calendar-alt text-primary me-2"></i>{{ $item->created_at->format('d M Y') }}
+                                        <i class="fa fa-calendar-alt text-primary me-2"></i>{{ ($item->display_date ?? $item->created_at)->translatedFormat('d M Y') }}
                                     </small>
                                 </div>
                             </div>

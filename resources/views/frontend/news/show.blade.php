@@ -10,7 +10,7 @@
         <div class="container text-center py-5" style="max-width: 900px;">
             <h3 class="text-white mb-4" style="font-size: 3rem; font-weight: 700;">{{ $news->title }}</h3>
             <p class="fs-5 text-white mb-4">
-                <i class="bi bi-calendar me-2"></i> {{ $news->created_at->format('d F Y') }}
+                <i class="bi bi-calendar me-2"></i> {{ ($news->display_date ?? $news->created_at)->translatedFormat('d F Y') }}
             </p>
         </div>
     </div>
@@ -21,9 +21,9 @@
                 {{-- KONTEN UTAMA BERITA (Kiri) --}}
                 <div class="col-lg-8">
                     <article class="news-detail-wrapper">
-                        @if($news->thumbnail_url)
+                        @if($news->effective_thumbnail_url)
                             <div class="main-news-img mb-4">
-                                <img src="{{ $news->thumbnail_url }}" class="img-fluid w-100 rounded" alt="{{ $news->title }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
+                                <img src="{{ $news->effective_thumbnail_url }}" class="img-fluid w-100 rounded" alt="{{ $news->title }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
                             </div>
                         @endif
 
@@ -43,8 +43,8 @@
                                 <div class="col-md-6 col-xl-4">
                                     <div class="causes-item card h-100 border-0 shadow-sm">
                                         <div class="causes-img position-relative overflow-hidden">
-                                            @if($item->thumbnail_url)
-                                                <img src="{{ $item->thumbnail_url }}" class="img-fluid w-100" alt="{{ $item->title }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
+                                            @if($item->effective_thumbnail_url)
+                                                <img src="{{ $item->effective_thumbnail_url }}" class="img-fluid w-100" alt="{{ $item->title }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
                                             @else
                                                 <img src="{{ asset('assets/img/blog-1.jpg') }}" class="img-fluid w-100" alt="No Image">
                                             @endif
@@ -54,7 +54,7 @@
                                                 {{ $item->title }}
                                             </h5>
                                             <p class="mb-3 small text-muted">
-                                                {{ $item->created_at->format('d M Y') }}
+                                                {{ ($item->display_date ?? $item->created_at)->translatedFormat('d M Y') }}
                                             </p>
                                             <a class="btn-hover-bg btn btn-primary text-white py-2 px-3" href="{{ route('news.show', $item->slug) }}">
                                                 Baca Selengkapnya

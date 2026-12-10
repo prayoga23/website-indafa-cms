@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Faculty;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Support\CampusScopeResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -163,21 +164,9 @@ class UserController extends Controller
             $facultyId = $faculty?->id;
         }
 
-        $studyProgramId = null;
-        if ($prodiCode) {
-            $prodiMap = [
-                'hki'  => 'hukum-keluarga-islam',
-                'hes'  => 'hukum-ekonomi-syariah',
-                'mbs'  => 'manajemen-bisnis-syariah',
-                'ekos' => 'ekonomi-syariah',
-                'pai'  => 'pendidikan-agama',
-            ];
-            $prodiSlug = $prodiMap[$prodiCode] ?? $prodiCode;
-            $sp = StudyProgram::where('slug', $prodiSlug)
-                ->orWhere('slug', 'like', "%{$prodiCode}%")
-                ->first();
-            $studyProgramId = $sp?->id;
-        }
+        $studyProgramId = $prodiCode
+            ? CampusScopeResolver::resolvePrimaryStudyProgram($prodiCode)?->id
+            : null;
 
         $user = User::create([
             'name'             => $request->name,
@@ -290,21 +279,9 @@ class UserController extends Controller
             $facultyId = $faculty?->id;
         }
 
-        $studyProgramId = null;
-        if ($prodiCode) {
-            $prodiMap = [
-                'hki'  => 'hukum-keluarga-islam',
-                'hes'  => 'hukum-ekonomi-syariah',
-                'mbs'  => 'manajemen-bisnis-syariah',
-                'ekos' => 'ekonomi-syariah',
-                'pai'  => 'pendidikan-agama',
-            ];
-            $prodiSlug = $prodiMap[$prodiCode] ?? $prodiCode;
-            $sp = StudyProgram::where('slug', $prodiSlug)
-                ->orWhere('slug', 'like', "%{$prodiCode}%")
-                ->first();
-            $studyProgramId = $sp?->id;
-        }
+        $studyProgramId = $prodiCode
+            ? CampusScopeResolver::resolvePrimaryStudyProgram($prodiCode)?->id
+            : null;
 
         $user->name = $request->name;
         $user->email = $request->email;

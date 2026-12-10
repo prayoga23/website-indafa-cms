@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class News extends Model
 {
@@ -39,6 +40,31 @@ class News extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @var array<string, bool> */
+    protected static array $columnExistsCache = [];
+
+    public static function hasColumnCached(string $column): bool
+    {
+        $table = (new static())->getTable();
+        $key = $table . '.' . $column;
+
+        if (!app()->runningUnitTests() && array_key_exists($key, static::$columnExistsCache)) {
+            return static::$columnExistsCache[$key];
+        }
+
+        try {
+            $exists = Schema::hasColumn($table, $column);
+        } catch (\Throwable) {
+            $exists = false;
+        }
+
+        if (!app()->runningUnitTests()) {
+            static::$columnExistsCache[$key] = $exists;
+        }
+
+        return $exists;
+    }
+
     public function scopePublished($query)
     {
         return $query->whereIn('status', ['publish', 'published']);
@@ -46,7 +72,12 @@ class News extends Model
 
     public function scopeLatestPublished($query)
     {
-        return $query->orderByRaw('COALESCE(published_at, created_at) DESC')
+        if (static::hasColumnCached('published_at')) {
+            return $query->orderByRaw('COALESCE(published_at, created_at) DESC')
+                ->orderByDesc('id');
+        }
+
+        return $query->orderByDesc('created_at')
             ->orderByDesc('id');
     }
 

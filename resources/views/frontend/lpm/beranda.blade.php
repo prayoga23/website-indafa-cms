@@ -682,13 +682,13 @@
                     @forelse($announcements as $ann)
                     <div class="p-3 bg-white rounded-3 border shadow-xs d-flex align-items-start gap-3">
                         <div class="p-2.5 rounded-3 text-white text-center" style="background: var(--lpm-primary); min-width: 50px;">
-                            <span class="d-block fw-bold fs-6">{{ $ann->created_at->format('d') }}</span>
-                            <span class="d-block text-xxs text-uppercase">{{ $ann->created_at->format('M') }}</span>
+                            <span class="d-block fw-bold fs-6">{{ ($ann->display_date ?? $ann->created_at)->format('d') }}</span>
+                            <span class="d-block text-xxs text-uppercase">{{ ($ann->display_date ?? $ann->created_at)->format('M') }}</span>
                         </div>
                         <div>
-                            <span class="badge bg-success-subtle text-success text-xxs mb-1">Pengumuman Mutu</span>
+                            <span class="badge bg-success-subtle text-success text-xxs mb-1">{{ $ann->scope_badge_label ?? 'Pengumuman Mutu' }}</span>
                             <h6 class="fw-bold mb-1 text-dark">
-                                <a href="{{ route('announcements.show', $ann->slug) }}" class="text-dark text-decoration-none">
+                                <a href="{{ route('frontend.informasi.pengumuman.detail', $ann->slug) }}" class="text-dark text-decoration-none">
                                     {{ Str::limit($ann->title, 65) }}
                                 </a>
                             </h6>
@@ -722,15 +722,15 @@
                     @forelse($news as $item)
                     <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
                         <div class="row g-0 align-items-center">
-                            @if($item->image)
+                            @if($item->effective_thumbnail_url)
                             <div class="col-4">
-                                <img src="{{ asset('storage/' . $item->image) }}" class="img-fluid h-100 object-fit-cover" alt="{{ $item->title }}" style="min-height: 110px;">
+                                <img src="{{ $item->effective_thumbnail_url }}" class="img-fluid h-100 object-fit-cover" alt="{{ $item->title }}" style="min-height: 110px;">
                             </div>
                             @endif
-                            <div class="{{ $item->image ? 'col-8' : 'col-12' }}">
+                            <div class="{{ $item->effective_thumbnail_url ? 'col-8' : 'col-12' }}">
                                 <div class="card-body p-3">
                                     <span class="badge bg-light text-dark border text-xxs mb-1">
-                                        {{ $item->created_at->format('d M Y') }}
+                                        {{ ($item->display_date ?? $item->created_at)->translatedFormat('d M Y') }}
                                     </span>
                                     <h6 class="fw-bold mb-1 text-dark">
                                         <a href="{{ route('news.show', $item->slug) }}" class="text-dark text-decoration-none">

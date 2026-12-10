@@ -21,17 +21,17 @@
                     <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-lift">
                         <div class="card-body p-4 d-flex flex-column">
                             <div class="d-flex align-items-center justify-content-between mb-3">
-                                <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">Pengumuman</span>
-                                <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>{{ $item->created_at ? $item->created_at->format('d M Y') : 'Terbaru' }}</small>
+                                <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">{{ $item->scope_badge_label ?? 'Pengumuman' }}</span>
+                                <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>{{ ($item->display_date ?? $item->created_at) ? ($item->display_date ?? $item->created_at)->translatedFormat('d M Y') : 'Terbaru' }}</small>
                             </div>
                             <h5 class="fw-bold text-dark mb-2">
-                                <a href="{{ route('announcements.show', $item->slug ?? '#') }}" class="text-dark text-decoration-none hover-primary">{{ $item->title }}</a>
+                                <a href="{{ $item->slug ? route('frontend.informasi.pengumuman.detail', $item->slug) : '#' }}" class="text-dark text-decoration-none hover-primary">{{ $item->title }}</a>
                             </h5>
                             <p class="text-secondary small mb-4 flex-grow-1" style="line-height:1.7;">
                                 {!! Str::limit(strip_tags($item->content), 120) !!}
                             </p>
                             <div>
-                                <a href="{{ route('announcements.show', $item->slug ?? '#') }}" class="btn btn-sm btn-outline-success rounded-pill px-3 w-100">
+                                <a href="{{ $item->slug ? route('frontend.informasi.pengumuman.detail', $item->slug) : '#' }}" class="btn btn-sm btn-outline-success rounded-pill px-3 w-100">
                                     Baca Selengkapnya <i class="bi bi-arrow-right ms-1"></i>
                                 </a>
                             </div>

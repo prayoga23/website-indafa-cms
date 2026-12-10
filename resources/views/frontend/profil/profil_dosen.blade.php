@@ -1,6 +1,6 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'Profil Dosen - Prodi Hukum Keluarga Islam')
+@section('title', 'Profil Dosen - IAI Darul Falah')
 
 @section('content')
 <section class="dosen-hero d-flex align-items-center">
@@ -17,7 +17,8 @@
                 <div class="col-sm-6 col-md-6 col-lg-4 col-xl-3">
                     <div class="dosen-card shadow-sm">
                         <div class="dosen-img-box">
-                            <img src="{{ $lecturer->photo ? asset('storage/' . $lecturer->photo) : 'https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=400&auto=format&fit=crop' }}"
+                            <img src="{{ $lecturer->photo ? asset('storage/' . $lecturer->photo) : asset('assets/img/volunteers-1.jpg') }}"
+                                 onerror="this.onerror=null;this.src='{{ asset('assets/img/volunteers-1.jpg') }}';"
                                  alt="{{ $lecturer->name }}"
                                  class="dosen-img">
 
@@ -32,8 +33,12 @@
                             {{-- Menggunakan kolom education/bio sebagai penanda fokus bidang keahlian --}}
                             <span class="dosen-expert">{{ $lecturer->education ?? 'Dosen Tetap' }}</span>
 
+                            @if($lecturer->studyProgram || $lecturer->faculty)
+                                <p class="small text-muted mb-1">{{ $lecturer->studyProgram->name ?? $lecturer->faculty->name }}</p>
+                            @endif
+
                             @if($lecturer->nidn)
-                                <p class="dosen-nidn text-muted mb-3">NUPTK. {{ $lecturer->nidn }}</p>
+                                <p class="dosen-nidn text-muted mb-3">NUPTK / NIDN. {{ $lecturer->nidn }}</p>
                             @else
                                 <p class="dosen-nidn text-muted mb-3">-</p>
                             @endif

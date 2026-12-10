@@ -30,36 +30,11 @@
 
             <div class="row justify-content-center">
                 <div class="col-lg-10">
-                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-dark" style="background: var(--fac-color) !important;">
-                                    <tr>
-                                        <th scope="col" class="py-3 px-4">Nama Dokumen</th>
-                                        <th scope="col" class="py-3">Kategori</th>
-                                        <th scope="col" class="py-3 text-center">Tindakan</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td class="py-3 px-4 fw-semibold text-dark-green"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>Panduan Akademik Fakultas PDF</td>
-                                        <td>Buku Panduan</td>
-                                        <td class="text-center"><a href="#" class="btn btn-sm text-white" style="background:var(--fac-color); border-radius:50px;"><i class="bi bi-download"></i> Unduh</a></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="py-3 px-4 fw-semibold text-dark-green"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>Formulir Pengajuan Judul Skripsi</td>
-                                        <td>Formulir</td>
-                                        <td class="text-center"><a href="#" class="btn btn-sm text-white" style="background:var(--fac-color); border-radius:50px;"><i class="bi bi-download"></i> Unduh</a></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="py-3 px-4 fw-semibold text-dark-green"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>Kalender Kegiatan Akademik Tahun Ini</td>
-                                        <td>Kalender</td>
-                                        <td class="text-center"><a href="#" class="btn btn-sm text-white" style="background:var(--fac-color); border-radius:50px;"><i class="bi bi-download"></i> Unduh</a></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                    @include('frontend.components.grouped_documents', [
+                        'groupedDocuments' => $groupedDocuments ?? collect(),
+                        'headerBg' => 'var(--fac-color)',
+                        'emptyMessage' => 'Belum ada dokumen akademik fakultas yang diunggah.',
+                    ])
                 </div>
             </div>
 

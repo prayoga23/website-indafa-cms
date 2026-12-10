@@ -9,43 +9,60 @@
     }
 </style>
 
-<section class="page-hero" style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.85)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200&auto=format&fit=crop') no-repeat center center; background-size: cover;">
-    <div class="container text-center text-white mt-5">
-        <h5 class="text-gold text-uppercase fw-semibold tracking-wider">Papan Informasi</h5>
-        <h1 class="display-4 fw-bold text-uppercase">Pengumuman</h1>
-        <div class="page-hero-divider mx-auto" style="background-color: var(--fac-color)"></div>
+<!-- Page Header -->
+<section class="page-header-banner" style="background: linear-gradient(135deg, {{ $data['color'] }}, #0f172a);">
+    <div class="container text-center text-white">
+        <span class="badge rounded-pill px-3 py-1 mb-3 text-uppercase fw-bold" style="background: rgba(255,255,255,0.2); letter-spacing: 0.1em;">Informasi Akademik</span>
+        <h1 class="display-5 fw-bold mb-2">Pengumuman {{ $data['short_name'] }}</h1>
+        <p class="lead opacity-75 mb-0 mx-auto" style="max-width: 600px;">Pemberitahuan resmi terkait jadwal akademik, registrasi, dan kebijakan {{ $data['name'] }}.</p>
     </div>
 </section>
 
+<!-- Pengumuman List -->
 <section class="py-5 bg-premium-light">
     <div class="container py-3">
-        <div class="row g-4">
-            <!-- Card 1 -->
-            <div class="col-md-6">
-                <div class="info-card p-4 border-0 shadow-sm" style="border-left: 5px solid var(--fac-color) !important;">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="badge bg-gold rounded-pill px-3 py-1.5 small" style="background-color:#cca43b !important;"><i class="bi bi-calendar3"></i> 10 Juli 2026</span>
-                        <span class="text-muted small fw-bold text-uppercase">{{ $data['short_name'] }}</span>
+        @if(isset($announcements) && $announcements->count() > 0)
+            <div class="row g-4">
+                @foreach($announcements as $ann)
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-4 border-start border-4" style="border-color: {{ $data['color'] }} !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                            <span class="badge rounded-pill px-3 py-2 text-white" style="background: var(--fac-color);">
+                                <i class="bi bi-megaphone-fill me-1"></i> {{ $ann->scope_badge_label ?? $data['short_name'] }}
+                            </span>
+                            <span class="text-muted small"><i class="bi bi-calendar-event me-1"></i>{{ ($ann->display_date ?? $ann->created_at)->translatedFormat('d M Y') }}</span>
+                        </div>
+                        <h5 class="fw-bold mb-2">
+                            <a href="{{ route('frontend.informasi.pengumuman.detail', $ann->slug) }}" class="text-dark text-decoration-none">
+                                {{ $ann->title }}
+                            </a>
+                        </h5>
+                        <p class="text-muted small mb-4">
+                            {{ Str::limit(strip_tags($ann->excerpt ?: $ann->content), 150) }}
+                        </p>
+                        <div class="mt-auto">
+                            <a href="{{ route('frontend.informasi.pengumuman.detail', $ann->slug) }}" class="btn btn-sm btn-outline-primary rounded-pill px-4">
+                                Baca Pengumuman <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
                     </div>
-                    <h5 class="fw-bold mb-2 text-dark-green">Pelaksanaan Ujian Skripsi Gelombang I Tahun Akademik 2026/2027</h5>
-                    <p class="text-secondary small mb-3">Diberitahukan kepada seluruh mahasiswa semester akhir {{ $data['name'] }} bahwa pendaftaran ujian skripsi gelombang I telah dibuka...</p>
-                    <a href="#" class="btn btn-sm text-white px-3" style="background-color: var(--fac-color); border-radius:50px;"><i class="bi bi-download me-1"></i> Download Pengumuman Lengkap</a>
                 </div>
+                @endforeach
             </div>
 
-            <!-- Card 2 -->
-            <div class="col-md-6">
-                <div class="info-card p-4 border-0 shadow-sm" style="border-left: 5px solid var(--fac-color) !important;">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="badge bg-gold rounded-pill px-3 py-1.5 small" style="background-color:#cca43b !important;"><i class="bi bi-calendar3"></i> 05 Juli 2026</span>
-                        <span class="text-muted small fw-bold text-uppercase">{{ $data['short_name'] }}</span>
-                    </div>
-                    <h5 class="fw-bold mb-2 text-dark-green">Jadwal Pengisian Kartu Rencana Studi (KRS) Semester Ganjil</h5>
-                    <p class="text-secondary small mb-3">Pengisian KRS mahasiswa semester ganjil {{ $data['name'] }} akan dimulai secara daring melalui portal akademik SIAKAD...</p>
-                    <a href="#" class="btn btn-sm text-white px-3" style="background-color: var(--fac-color); border-radius:50px;"><i class="bi bi-download me-1"></i> Download Pengumuman Lengkap</a>
+            @if(method_exists($announcements, 'links'))
+                <div class="mt-5 d-flex justify-content-center">
+                    {{ $announcements->links() }}
                 </div>
+            @endif
+        @else
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+                <i class="bi bi-bell-slash fs-1 d-block mb-3 opacity-50"></i>
+                <h5 class="fw-bold text-dark">Belum Ada Pengumuman</h5>
+                <p class="mb-0 small">Belum ada pengumuman resmi untuk {{ $data['name'] }} saat ini.</p>
             </div>
-        </div>
+        @endif
     </div>
 </section>
+
 @endsection

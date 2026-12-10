@@ -58,9 +58,9 @@
 
                     @php
                         // Mengambil 4 pengumuman terbaru lainnya untuk diletakkan di sidebar
-                        $latestAnnouncements = \App\Models\Announcement::where('status', 'published')
+                        $latestAnnouncements = \App\Models\Announcement::published()
                                                 ->where('id', '!=', $announcement->id)
-                                                ->orderBy('publish_date', 'desc')
+                                                ->latestPublished()
                                                 ->take(4)
                                                 ->get();
                     @endphp

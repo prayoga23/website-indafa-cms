@@ -747,8 +747,8 @@
                     @forelse($news as $item)
                     <div class="col-md-6">
                         <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                            @if($item->image)
-                                <img src="{{ asset('storage/' . $item->image) }}" class="card-img-top" alt="{{ $item->title }}" style="height: 180px; object-fit: cover;">
+                            @if($item->effective_thumbnail_url)
+                                <img src="{{ $item->effective_thumbnail_url }}" class="card-img-top" alt="{{ $item->title }}" style="height: 180px; object-fit: cover;">
                             @else
                                 <div class="d-flex align-items-center justify-content-center bg-light" style="height: 180px;">
                                     <i class="bi bi-newspaper fs-1 text-muted"></i>
@@ -756,7 +756,7 @@
                             @endif
                             <div class="card-body p-3 d-flex flex-column">
                                 <span class="badge mb-2 text-xxs align-self-start" style="background: var(--syariah-gold-soft); color: var(--syariah-gold);">
-                                    {{ $item->category->name ?? 'Akademik Syariah' }}
+                                    {{ $item->studyProgram->name ?? 'Akademik Syariah' }}
                                 </span>
                                 <h6 class="fw-bold mb-2">
                                     <a href="{{ route('news.show', $item->slug) }}" class="text-dark text-decoration-none">
@@ -767,7 +767,7 @@
                                     {{ Str::limit(strip_tags($item->content), 80) }}
                                 </p>
                                 <div class="text-xs text-muted border-top pt-2 d-flex justify-content-between">
-                                    <span><i class="bi bi-calendar3 me-1"></i>{{ $item->published_at ? \Carbon\Carbon::parse($item->published_at)->isoFormat('D MMMM Y') : $item->created_at->isoFormat('D MMMM Y') }}</span>
+                                    <span><i class="bi bi-calendar3 me-1"></i>{{ ($item->display_date ?? $item->created_at)->isoFormat('D MMMM Y') }}</span>
                                     <a href="{{ route('news.show', $item->slug) }}" class="fw-bold" style="color: var(--syariah-primary);">Baca</a>
                                 </div>
                             </div>
@@ -800,13 +800,13 @@
                     @forelse($announcements as $ann)
                     <div class="p-3 bg-white rounded-3 border shadow-xs d-flex align-items-start gap-3">
                         <div class="p-2.5 rounded-3 text-white text-center" style="background: var(--syariah-primary); min-width: 50px;">
-                            <span class="d-block fw-bold fs-6">{{ $ann->created_at->format('d') }}</span>
-                            <span class="d-block text-xxs text-uppercase">{{ $ann->created_at->format('M') }}</span>
+                            <span class="d-block fw-bold fs-6">{{ ($ann->display_date ?? $ann->created_at)->format('d') }}</span>
+                            <span class="d-block text-xxs text-uppercase">{{ ($ann->display_date ?? $ann->created_at)->format('M') }}</span>
                         </div>
                         <div>
-                            <span class="badge bg-light text-danger text-xxs mb-1 border">Pengumuman Penting</span>
+                            <span class="badge bg-light text-danger text-xxs mb-1 border">{{ $ann->scope_badge_label ?? 'Pengumuman Penting' }}</span>
                             <h6 class="fw-bold mb-1 text-dark">
-                                <a href="{{ route('announcements.show', $ann->slug) }}" class="text-dark text-decoration-none">
+                                <a href="{{ route('frontend.informasi.pengumuman.detail', $ann->slug) }}" class="text-dark text-decoration-none">
                                     {{ Str::limit($ann->title, 60) }}
                                 </a>
                             </h6>

@@ -41,23 +41,25 @@ class StudyProgramController extends Controller
     }
 
     // 3. FIX BERITA: Ambil berita khusus prodi ini terlebih dahulu
-    // (Asumsi: di tabel news ada kolom program_studi_id)
-    $news = News::where('study_program_id', $program->id)
-        ->latest()
+    $news = News::published()
+        ->where('study_program_id', $program->id)
+        ->latestPublished()
         ->limit(6)
         ->get();
 
     // FALLBACK: Jika berita khusus prodi belum diinput/kosong,
     // ambil berita umum kampus agar halaman tidak kelihatan melompong
     if ($news->isEmpty()) {
-        $news = News::whereNull('study_program_id') // atau sesuaikan filter berita umum kamu
-            ->latest()
+        $news = News::published()
+            ->whereNull('study_program_id')
+            ->latestPublished()
             ->limit(6)
             ->get();
     }
 
     // 4. Ambil Pengumuman Global Kampus
-    $announcements = Announcement::latest()
+    $announcements = Announcement::published()
+        ->latestPublished()
         ->limit(3)
         ->get();
 
