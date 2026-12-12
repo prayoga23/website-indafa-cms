@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Hero Section -->
-<section class="page-hero" style="background: linear-gradient(rgba(11, 83, 69, 0.92), rgba(0, 0, 0, 0.88)), url('{{ asset('storage/banners/otoYXSrIydgSL8DpfylH0mSQJD7CGa5MsaMOuPpK.png') }}') no-repeat center center; background-size: cover; padding-top: 150px; padding-bottom: 70px;">
+<section class="page-hero" style="background: linear-gradient(rgba(11, 83, 69, 0.92), rgba(0, 0, 0, 0.88)), url('{{ asset('assets/img/background website indafa.png') }}') no-repeat center center; background-size: cover; padding-top: 150px; padding-bottom: 70px;">
     <div class="container text-center text-white">
 
         <h5 class="text-gold text-uppercase fw-bold" style="font-size:1.1rem; color: #ffc107 !important;">Lembaga Penjaminan Mutu</h5>
@@ -77,7 +77,7 @@
                         </p>
 
                         <div class="text-center p-4 bg-light rounded-4 mb-4">
-                            <img src="{{ asset('assets/img/carousel-3.jpg') }}" alt="Struktur Organisasi LPM" class="img-fluid rounded shadow-sm max-h-400" style="max-height:400px; object-fit:cover;">
+                            <img src="{{ asset('assets/img/12.jpeg') }}" alt="Struktur Organisasi LPM" class="img-fluid rounded shadow-sm max-h-400" style="max-height:400px; object-fit:cover;">
                         </div>
 
                         <div class="row g-3">

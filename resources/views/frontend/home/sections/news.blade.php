@@ -16,16 +16,12 @@
 
                         {{-- THUMBNAIL BERITA --}}
                         <div class="causes-img position-relative overflow-hidden">
-                            @if($item->thumbnail)
-                                <img src="{{ asset('storage/'.$item->thumbnail) }}" class="img-fluid w-100" alt="{{ $item->title }}" style="height: 220px; object-fit: cover;" onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
-                            @else
-                                <img src="{{ asset('assets/img/blog-1.jpg') }}" class="img-fluid w-100" alt="No Image" style="height: 220px; object-fit: cover;">
-                            @endif
+                            <img src="{{ $item->display_thumbnail_url }}" class="img-fluid w-100" alt="{{ $item->title }}" style="height: 220px; object-fit: cover;" onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
 
                             {{-- METADATA TANGGAL DI ATAS GAMBAR (Gaya Khas Tema) --}}
                             <div class="causes-link pb-2 px-3">
                                 <small class="text-white">
-                                    <i class="fa fa-calendar-alt text-primary me-2"></i>{{ $item->created_at->format('d M Y') }}
+                                    <i class="fa fa-calendar-alt text-primary me-2"></i>{{ ($item->display_date ?? $item->created_at)->translatedFormat('d M Y') }}
                                 </small>
                             </div>
                         </div>
@@ -46,7 +42,7 @@
 
                             {{-- TOMBOL BACA --}}
                             <div class="mt-auto">
-                                <a class="btn-hover-bg btn btn-primary text-white py-2 px-3 w-100 text-center" href="{{ route('news.show', $item->slug) }}">
+                                <a class="btn-hover-bg btn btn-primary text-white py-2 px-3 w-100 text-center" href="{{ $item->frontend_url }}">
                                     Baca Selengkapnya
                                 </a>
                             </div>

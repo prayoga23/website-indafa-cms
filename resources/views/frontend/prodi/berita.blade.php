@@ -52,13 +52,9 @@
                                 <span class="badge position-absolute top-0 start-0 m-3 rounded-pill px-3 py-1 small text-white" style="background-color: var(--pro-color); z-index: 2;">
                                     {{ $item->studyProgram->name ?? 'Info Prodi' }}
                                 </span>
-                                @if($item->effective_thumbnail_url)
-                                    <img src="{{ $item->effective_thumbnail_url }}"
-                                         alt="{{ $item->title }}"
-                                         onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
-                                @else
-                                    <img src="{{ asset('assets/img/blog-1.jpg') }}" alt="{{ $item->title }}">
-                                @endif
+                                <img src="{{ $item->display_thumbnail_url }}"
+                                     alt="{{ $item->title }}"
+                                     onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
                             </div>
                             <div class="d-flex flex-column p-4 flex-grow-1">
                                 <span class="text-muted small mb-2">
@@ -69,7 +65,7 @@
                                 <p class="text-secondary small mb-4 flex-grow-1">
                                     {{ Str::limit(strip_tags($item->content), 120) }}
                                 </p>
-                                <a href="{{ route('news.show', $item->slug) }}"
+                                <a href="{{ route('frontend.prodi.berita.detail', [$data['id'], $item->slug]) }}"
                                    class="btn btn-sm text-white mt-auto w-100 fw-semibold py-2"
                                    style="background-color: var(--pro-color); border-radius: 50px;">
                                     Baca Selengkapnya <i class="bi bi-arrow-right ms-1"></i>

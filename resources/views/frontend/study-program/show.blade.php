@@ -314,7 +314,7 @@
             @endforeach
         @else
             <div class="carousel-item active">
-                <div class="prodi-hero-item" style="background-image: url('{{ asset('storage/banners/otoYXSrIydgSL8DpfylH0mSQJD7CGa5MsaMOuPpK.png') }}');">
+                <div class="prodi-hero-item" style="background-image: url('{{ asset('assets/img/background website indafa.png') }}');">
                     <div class="container position-relative text-white" style="z-index: 2;">
                         <div class="row">
                             <div class="col-lg-8 text-center text-md-start">
@@ -391,17 +391,11 @@
                         <div class="news-card d-flex flex-column h-100">
                             <div class="news-thumb text-zoom-wrap position-relative" style="height: 200px; overflow: hidden;">
                                 <span class="badge position-absolute top-0 start-0 m-3 badge-brand rounded-pill px-2 py-1 small" style="z-index:2;">Info Prodi</span>
-                                @if($item->thumbnail)
-                                    <img src="{{ asset('storage/'.$item->thumbnail) }}" alt="{{ $item->title }}" class="w-100 h-100 object-fit-cover">
-                                @else
-                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary bg-opacity-10 text-muted">
-                                        <i class="bi bi-image fs-2 text-muted"></i>
-                                    </div>
-                                @endif
+                                <img src="{{ $item->display_thumbnail_url }}" alt="{{ $item->title }}" class="w-100 h-100 object-fit-cover" onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
                             </div>
                             <div class="news-body p-3 d-flex flex-column flex-grow-1">
                                 <span class="text-muted small mb-2 d-block">
-                                    <i class="bi bi-calendar3 me-1"></i> {{ $item->created_at->format('d M Y') }}
+                                    <i class="bi bi-calendar3 me-1"></i> {{ ($item->display_date ?? $item->created_at)->translatedFormat('d M Y') }}
                                 </span>
                                 <h5 class="news-title line-clamp-2 fw-bold" style="font-size:1.05rem; color: var(--color-primary);">
                                     {{ $item->title }}
@@ -409,7 +403,7 @@
                                 <p class="news-excerpt line-clamp-3 text-muted small lh-base">
                                     {{ Str::limit(strip_tags($item->content), 100) }}
                                 </p>
-                                <a href="{{ route('news.show', $item->slug) }}" class="news-readmore mt-auto text-decoration-none pt-2">
+                                <a href="{{ $item->frontend_url }}" class="news-readmore mt-auto text-decoration-none pt-2">
                                     Baca Selengkapnya <i class="bi bi-arrow-right"></i>
                                 </a>
                             </div>

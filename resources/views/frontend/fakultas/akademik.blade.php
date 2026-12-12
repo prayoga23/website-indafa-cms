@@ -32,7 +32,7 @@
                 <div class="col-lg-10">
                     @include('frontend.components.grouped_documents', [
                         'groupedDocuments' => $groupedDocuments ?? collect(),
-                        'headerBg' => 'var(--fac-color)',
+                        'accentColor' => $data['color'],
                         'emptyMessage' => 'Belum ada dokumen akademik fakultas yang diunggah.',
                     ])
                 </div>

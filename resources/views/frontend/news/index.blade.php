@@ -53,11 +53,7 @@
 
                             {{-- THUMBNAIL BERITA --}}
                             <div class="causes-img position-relative overflow-hidden">
-                                @if($item->effective_thumbnail_url)
-                                    <img src="{{ $item->effective_thumbnail_url }}" class="img-fluid w-100" alt="{{ $item->title }}" style="height: 240px; object-fit: cover;" onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
-                                @else
-                                    <img src="{{ asset('assets/img/blog-1.jpg') }}" class="img-fluid w-100" alt="No Image" style="height: 240px; object-fit: cover;">
-                                @endif
+                                <img src="{{ $item->display_thumbnail_url }}" class="img-fluid w-100" alt="{{ $item->title }}" style="height: 240px; object-fit: cover;" onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
 
                                 <div class="causes-link pb-2 px-3">
                                     <small class="text-white">
@@ -79,7 +75,7 @@
                                 </div>
 
                                 <div class="mt-auto">
-                                    <a class="btn-hover-bg btn btn-primary text-white py-2 px-3 w-100 text-center fw-medium" style="border-radius: 8px;" href="{{ route('news.show', $item->slug) }}">
+                                    <a class="btn-hover-bg btn btn-primary text-white py-2 px-3 w-100 text-center fw-medium" style="border-radius: 8px;" href="{{ $item->frontend_url }}">
                                         Baca Selengkapnya
                                     </a>
                                 </div>

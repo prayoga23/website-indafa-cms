@@ -24,7 +24,7 @@
     .lp2m-hero {
         position: relative;
         background: linear-gradient(135deg, rgba(7, 30, 51, 0.95) 0%, rgba(16, 59, 96, 0.90) 100%),
-                    url('{{ asset('storage/banners/otoYXSrIydgSL8DpfylH0mSQJD7CGa5MsaMOuPpK.png') }}') center/cover no-repeat;
+                    url('{{ asset('assets/img/background website indafa.png') }}') center/cover no-repeat;
         min-height: 560px;
         display: flex;
         align-items: center;

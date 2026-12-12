@@ -22,7 +22,7 @@
                     <option value="">-- Pilih Fakultas --</option>
                     @foreach($faculties as $f)
                         <option value="{{ $f->id }}"
-                            {{ old('faculty_id', $lecturer->faculty_id ?? '') == $f->id ? 'selected' : '' }}>
+                            {{ old('faculty_id', $lecturer->faculty_id ?? ($defaultFacultyId ?? '')) == $f->id ? 'selected' : '' }}>
                             {{ $f->name }}
                         </option>
                     @endforeach
@@ -45,7 +45,7 @@
                     <option value="">-- Pilih Program Studi --</option>
                     @foreach($studyPrograms as $s)
                         <option value="{{ $s->id }}"
-                            {{ old('study_program_id', $lecturer->study_program_id ?? '') == $s->id ? 'selected' : '' }}>
+                            {{ old('study_program_id', $lecturer->study_program_id ?? ($defaultStudyProgramId ?? '')) == $s->id ? 'selected' : '' }}>
                             {{ $s->name }}
                         </option>
                     @endforeach

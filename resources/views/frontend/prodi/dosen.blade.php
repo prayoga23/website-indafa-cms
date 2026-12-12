@@ -120,9 +120,9 @@
                             @if($lecturer->photo)
                                 <img src="{{ asset('storage/' . $lecturer->photo) }}"
                                      alt="{{ $lecturer->name }}"
-                                     onerror="this.onerror=null;this.src='{{ asset('assets/img/volunteers-1.jpg') }}';">
+                                     onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}';">
                             @else
-                                <img src="{{ asset('assets/img/volunteers-1.jpg') }}"
+                                <img src="{{ asset('assets/img/profile-placeholder.svg') }}"
                                      alt="{{ $lecturer->name }}">
                             @endif
                             @if($lecturer->position)

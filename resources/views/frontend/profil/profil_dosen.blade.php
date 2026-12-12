@@ -17,8 +17,8 @@
                 <div class="col-sm-6 col-md-6 col-lg-4 col-xl-3">
                     <div class="dosen-card shadow-sm">
                         <div class="dosen-img-box">
-                            <img src="{{ $lecturer->photo ? asset('storage/' . $lecturer->photo) : asset('assets/img/volunteers-1.jpg') }}"
-                                 onerror="this.onerror=null;this.src='{{ asset('assets/img/volunteers-1.jpg') }}';"
+                            <img src="{{ $lecturer->photo ? asset('storage/' . $lecturer->photo) : asset('assets/img/profile-placeholder.svg') }}"
+                                 onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}';"
                                  alt="{{ $lecturer->name }}"
                                  class="dosen-img">
 

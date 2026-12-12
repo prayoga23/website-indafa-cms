@@ -7,6 +7,7 @@ use App\Http\Requests\LecturerRequest;
 use App\Models\Faculty;
 use App\Models\Lecturer;
 use App\Models\StudyProgram;
+use App\Support\CampusScopeResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -45,7 +46,23 @@ class LecturerController extends Controller
         $faculties = Faculty::all();
         $studyPrograms = StudyProgram::all();
 
-        return view('admin.lecturers.create', compact('faculties', 'studyPrograms'));
+        $user = auth()->user();
+        $defaultFacultyId = null;
+        $defaultStudyProgramId = null;
+
+        if ($user && !$user->isSuperAdmin()) {
+            $defaultFacultyId = $user->faculty_id
+                ?? ($user->faculty_code ? CampusScopeResolver::resolveFaculty($user->faculty_code)?->id : null);
+            $defaultStudyProgramId = $user->study_program_id
+                ?? ($user->prodi_code ? CampusScopeResolver::resolvePrimaryStudyProgram($user->prodi_code)?->id : null);
+        }
+
+        return view('admin.lecturers.create', compact(
+            'faculties',
+            'studyPrograms',
+            'defaultFacultyId',
+            'defaultStudyProgramId'
+        ));
     }
 
     public function store(LecturerRequest $request)

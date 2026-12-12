@@ -309,4 +309,120 @@ class CustomerFixesTest extends TestCase
             ->assertStatus(200)
             ->assertSee('/profil-dosen', false);
     }
+
+    public function test_prodi_news_stays_on_prodi_page_and_detail_shows_placeholder_image_when_no_photo_uploaded(): void
+    {
+        $this->actingAs($this->dosenPai)
+            ->post(route('admin.news.store'), [
+                'title' => 'Arsip Kegiatan PAI 2022',
+                'faculty_id' => $this->febit->id,
+                'study_program_id' => $this->pai->id,
+                'published_at' => '2022-05-10',
+                'status' => 'publish',
+                'content' => '<p>Dokumentasi kegiatan prodi PAI tahun 2022 tanpa foto.</p>',
+            ])
+            ->assertRedirect(route('admin.news.index'));
+
+        $news = News::where('title', 'Arsip Kegiatan PAI 2022')->firstOrFail();
+        $this->assertEquals('2022-05-10', $news->published_at->format('Y-m-d'));
+
+        $expectedProdiDetailUrl = route('frontend.prodi.berita.detail', ['pai', $news->slug]);
+
+        // Prodi Beranda and Prodi Berita link to prodi detail URL and use clean empty placeholder
+        $this->get('/prodi-pai')
+            ->assertStatus(200)
+            ->assertSee($expectedProdiDetailUrl, false)
+            ->assertSee('assets/img/news-placeholder.svg', false)
+            ->assertDontSee('assets/img/blog-1.jpg', false);
+
+        $this->get('/prodi-pai/berita')
+            ->assertStatus(200)
+            ->assertSee($expectedProdiDetailUrl, false)
+            ->assertSee('assets/img/news-placeholder.svg', false);
+
+        // Indafa Home & Informasi Berita also route prodi-owned news to prodi detail page
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee($expectedProdiDetailUrl, false)
+            ->assertSee('assets/img/news-placeholder.svg', false)
+            ->assertDontSee('assets/img/blog-1.jpg', false);
+
+        // Prodi detail page keeps PRODI PAI navbar and renders image placeholder
+        $this->get($expectedProdiDetailUrl)
+            ->assertStatus(200)
+            ->assertSee('PRODI PAI')
+            ->assertSee('Arsip Kegiatan PAI 2022')
+            ->assertSee('assets/img/news-placeholder.svg', false)
+            ->assertSee('2022');
+
+        // Main news detail route also renders placeholder image
+        $this->get(route('news.show', $news->slug))
+            ->assertStatus(200)
+            ->assertSee('assets/img/news-placeholder.svg', false);
+    }
+
+    public function test_prodi_and_fakultas_announcements_and_news_details_keep_subweb_context(): void
+    {
+        $this->actingAs($this->dosenPai)
+            ->post(route('admin.announcements.store'), [
+                'title' => 'Jadwal Yudisium Prodi PAI',
+                'faculty_id' => $this->febit->id,
+                'study_program_id' => $this->pai->id,
+                'publish_date' => '2026-12-09',
+                'status' => 'publish',
+                'content' => '<p>Pengumuman resmi yudisium Prodi PAI.</p>',
+            ])
+            ->assertRedirect(route('admin.announcements.index'));
+
+        $announcement = Announcement::where('title', 'Jadwal Yudisium Prodi PAI')->firstOrFail();
+        $prodiAnnUrl = route('frontend.prodi.pengumuman.detail', ['pai', $announcement->slug]);
+        $fakultasAnnUrl = route('frontend.fakultas.pengumuman.detail', ['ebit', $announcement->slug]);
+
+        $this->get('/prodi-pai/pengumuman')
+            ->assertStatus(200)
+            ->assertSee($prodiAnnUrl, false);
+
+        $this->get($prodiAnnUrl)
+            ->assertStatus(200)
+            ->assertSee('PRODI PAI')
+            ->assertSee('Jadwal Yudisium Prodi PAI');
+
+        $this->get('/fakultas-ebit/pengumuman')
+            ->assertStatus(200)
+            ->assertSee($fakultasAnnUrl, false);
+
+        $this->get($fakultasAnnUrl)
+            ->assertStatus(200)
+            ->assertSee('FAKULTAS EKONOMI BISNIS DAN TARBIYAH (FEBIT)')
+            ->assertSee('Jadwal Yudisium Prodi PAI');
+    }
+
+    public function test_lecturers_use_clean_profile_placeholder_and_prodi_defaults(): void
+    {
+        $this->actingAs($this->dosenPai)
+            ->get(route('admin.lecturers.create'))
+            ->assertStatus(200);
+
+        Lecturer::create([
+            'faculty_id' => $this->febit->id,
+            'study_program_id' => $this->pai->id,
+            'name' => 'Ustadzah Siti Aminah, M.Pd.',
+            'nidn' => '2109088899',
+            'position' => 'Dosen Tetap PAI',
+            'education' => 'S2 PAI',
+            'is_active' => true,
+        ]);
+
+        $this->get('/prodi-pai/dosen')
+            ->assertStatus(200)
+            ->assertSee('Ustadzah Siti Aminah, M.Pd.')
+            ->assertSee('assets/img/profile-placeholder.svg', false)
+            ->assertDontSee('volunteers-1.jpg', false);
+
+        $this->get('/profil-dosen')
+            ->assertStatus(200)
+            ->assertSee('Ustadzah Siti Aminah, M.Pd.')
+            ->assertSee('assets/img/profile-placeholder.svg', false)
+            ->assertDontSee('volunteers-1.jpg', false);
+    }
 }

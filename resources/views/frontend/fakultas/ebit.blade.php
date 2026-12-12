@@ -740,19 +740,17 @@
                     @forelse($news as $item)
                     <div class="col-md-6">
                         <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                            @if($item->effective_thumbnail_url)
-                                <img src="{{ $item->effective_thumbnail_url }}" class="card-img-top" alt="{{ $item->title }}" style="height: 180px; object-fit: cover;">
-                            @else
-                                <div class="d-flex align-items-center justify-content-center bg-light" style="height: 180px;">
-                                    <i class="bi bi-newspaper fs-1 text-muted"></i>
-                                </div>
-                            @endif
+                            <img src="{{ $item->display_thumbnail_url }}"
+                                 class="card-img-top"
+                                 alt="{{ $item->title }}"
+                                 style="height: 180px; object-fit: cover;"
+                                 onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
                             <div class="card-body p-3 d-flex flex-column">
                                 <span class="badge mb-2 text-xxs align-self-start" style="background: var(--febit-gold-soft); color: var(--febit-gold);">
                                     {{ $item->studyProgram->name ?? 'Ekonomi & Tarbiyah' }}
                                 </span>
                                 <h6 class="fw-bold mb-2">
-                                    <a href="{{ route('news.show', $item->slug) }}" class="text-dark text-decoration-none">
+                                    <a href="{{ route('frontend.fakultas.berita.detail', ['ebit', $item->slug]) }}" class="text-dark text-decoration-none">
                                         {{ Str::limit($item->title, 55) }}
                                     </a>
                                 </h6>
@@ -761,7 +759,7 @@
                                 </p>
                                 <div class="text-xs text-muted border-top pt-2 d-flex justify-content-between">
                                     <span><i class="bi bi-calendar3 me-1"></i>{{ ($item->display_date ?? $item->created_at)->isoFormat('D MMMM Y') }}</span>
-                                    <a href="{{ route('news.show', $item->slug) }}" class="fw-bold" style="color: var(--febit-primary);">Baca</a>
+                                    <a href="{{ route('frontend.fakultas.berita.detail', ['ebit', $item->slug]) }}" class="fw-bold" style="color: var(--febit-primary);">Baca</a>
                                 </div>
                             </div>
                         </div>
@@ -799,7 +797,7 @@
                         <div>
                             <span class="badge bg-light text-primary text-xxs mb-1 border">{{ $ann->scope_badge_label ?? 'Pengumuman FEBIT' }}</span>
                             <h6 class="fw-bold mb-1 text-dark">
-                                <a href="{{ route('frontend.informasi.pengumuman.detail', $ann->slug) }}" class="text-dark text-decoration-none">
+                                <a href="{{ route('frontend.fakultas.pengumuman.detail', ['ebit', $ann->slug]) }}" class="text-dark text-decoration-none">
                                     {{ Str::limit($ann->title, 60) }}
                                 </a>
                             </h6>

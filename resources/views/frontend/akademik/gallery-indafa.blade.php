@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Hero Section -->
-<section class="page-hero" style="background: linear-gradient(rgba(11, 83, 69, 0.85), rgba(0, 0, 0, 0.75)), url('{{ (isset($page) && $page->featured_image) ? asset('storage/' . $page->featured_image) : asset('assets/img/carousel-3.jpg') }}') no-repeat center center; background-size: cover;">
+<section class="page-hero" style="background: linear-gradient(rgba(11, 83, 69, 0.85), rgba(0, 0, 0, 0.75)), url('{{ (isset($page) && $page->featured_image) ? asset('storage/' . $page->featured_image) : asset('assets/img/background website indafa.png') }}') no-repeat center center; background-size: cover;">
     <div class="container text-center text-white mt-5">
         <h5 class="text-gold text-uppercase fw-semibold tracking-wider">Dokumentasi</h5>
         <h1 class="display-4 fw-bold text-uppercase">{{ isset($page) ? $page->title : 'Gallery INDAFA' }}</h1>
@@ -48,7 +48,7 @@
                 <div class="gallery-hover"><i class="bi bi-zoom-in"></i></div>
             </div>
             <div class="page-gallery-item">
-                <img src="{{ asset('assets/img/carousel-3.jpg') }}" alt="Fasilitas Kampus" loading="lazy">
+                <img src="{{ asset('assets/img/12.jpeg') }}" alt="Fasilitas Kampus" loading="lazy">
                 <div class="gallery-hover"><i class="bi bi-zoom-in"></i></div>
             </div>
         </div>

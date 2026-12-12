@@ -24,7 +24,7 @@
                     <div class="d-flex align-items-center gap-3 text-muted small mb-3 flex-wrap border-bottom pb-3">
                         <span>
                             <i class="bi bi-calendar3 text-gold me-1"></i>
-                            {{ \Carbon\Carbon::parse($announcement->publish_date)->translatedFormat('d F Y') }}
+                            {{ \Carbon\Carbon::parse($announcement->display_date ?? $announcement->created_at)->translatedFormat('d F Y') }}
                         </span>
                         <span>
                             <i class="bi bi-eye text-gold me-1"></i>
@@ -72,7 +72,7 @@
                                     <div class="p-2 rounded-3 hover-bg-light transition-all">
                                         <div class="text-muted small mb-1" style="font-size: 0.75rem;">
                                             <i class="bi bi-calendar3 text-gold me-1"></i>
-                                            {{ \Carbon\Carbon::parse($latest->publish_date)->translatedFormat('d M Y') }}
+                                            {{ \Carbon\Carbon::parse($latest->display_date ?? $latest->created_at)->translatedFormat('d M Y') }}
                                         </div>
                                         <h6 class="fw-bold text-dark-green mb-0 small text-clamp-2 text-justify line-clamp">
                                             {{ $latest->title }}

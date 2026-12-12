@@ -90,9 +90,15 @@ class NewsController extends Controller
 
         if (News::hasColumnCached('published_at')) {
             $payload['published_at'] = $publishedAt;
+            News::create($payload);
+        } else {
+            $news = new News($payload);
+            if ($request->filled('published_at')) {
+                $news->created_at = $publishedAt;
+                $news->updated_at = now();
+            }
+            $news->save();
         }
-
-        News::create($payload);
 
         return redirect()
             ->route('admin.news.index')
@@ -160,9 +166,14 @@ class NewsController extends Controller
 
         if (News::hasColumnCached('published_at')) {
             $payload['published_at'] = $publishedAt;
+            $news->update($payload);
+        } else {
+            $news->fill($payload);
+            if ($request->filled('published_at')) {
+                $news->created_at = $publishedAt;
+            }
+            $news->save();
         }
-
-        $news->update($payload);
 
         return redirect()
             ->route('admin.news.index')

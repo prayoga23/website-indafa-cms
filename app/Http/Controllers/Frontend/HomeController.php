@@ -21,12 +21,14 @@ class HomeController extends Controller
 
         // 2. Ambil 1 berita utama terbaru yang berstatus publish
         $featuredNews = News::published()
+            ->with(['faculty', 'studyProgram'])
             ->latestPublished()
             ->first();
 
         // 3. Ambil 4 berita terbaru lainnya (kecuali berita utama)
         $featuredId = $featuredNews ? $featuredNews->id : null;
         $news = News::published()
+            ->with(['faculty', 'studyProgram'])
             ->when($featuredId, fn ($q) => $q->where('id', '!=', $featuredId))
             ->latestPublished()
             ->take(4)

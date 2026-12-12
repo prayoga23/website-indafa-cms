@@ -3,7 +3,7 @@
 @section('title', 'Berita LPM - INDAFA Bondowoso')
 
 @section('content')
-<section class="page-hero" style="background: linear-gradient(rgba(11, 83, 69, 0.92), rgba(0, 0, 0, 0.88)), url('{{ asset('storage/banners/otoYXSrIydgSL8DpfylH0mSQJD7CGa5MsaMOuPpK.png') }}') no-repeat center center; background-size: cover; padding-top: 150px; padding-bottom: 70px;">
+<section class="page-hero" style="background: linear-gradient(rgba(11, 83, 69, 0.92), rgba(0, 0, 0, 0.88)), url('{{ asset('assets/img/background website indafa.png') }}') no-repeat center center; background-size: cover; padding-top: 150px; padding-bottom: 70px;">
     <div class="container text-center text-white">
 
         <h5 class="text-gold text-uppercase fw-bold" style="font-size:1.1rem; color: #ffc107 !important;">Lembaga Penjaminan Mutu</h5>
@@ -19,11 +19,7 @@
             @forelse($news as $item)
                 <div class="col-md-6 col-lg-4">
                     <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-lift">
-                        @if($item->effective_thumbnail_url)
-                            <img src="{{ $item->effective_thumbnail_url }}" class="card-img-top" alt="{{ $item->title }}" style="height: 200px; object-fit: cover;">
-                        @else
-                            <img src="{{ asset('assets/img/blog-1.jpg') }}" class="card-img-top" alt="News Image" style="height: 200px; object-fit: cover;">
-                        @endif
+                        <img src="{{ $item->display_thumbnail_url }}" class="card-img-top" alt="{{ $item->title }}" style="height: 200px; object-fit: cover;" onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
                         <div class="card-body p-4 d-flex flex-column">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <span class="badge bg-warning-subtle text-dark px-3 py-1 rounded-pill small">Berita LPM</span>

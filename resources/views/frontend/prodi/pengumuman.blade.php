@@ -35,7 +35,7 @@
                                 {{ $item->excerpt ?: Str::limit(strip_tags($item->content), 140) }}
                             </p>
                             <div class="mt-auto">
-                                <a href="{{ route('frontend.informasi.pengumuman.detail', $item->slug) }}"
+                                <a href="{{ route('frontend.prodi.pengumuman.detail', [$data['id'], $item->slug]) }}"
                                    class="btn btn-sm text-white px-3 py-2 fw-semibold"
                                    style="background-color: var(--pro-color); border-radius:50px;">
                                     <i class="bi bi-file-text me-1"></i> Lihat Pengumuman Lengkap

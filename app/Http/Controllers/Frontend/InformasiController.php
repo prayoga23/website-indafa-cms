@@ -14,7 +14,7 @@ class InformasiController extends Controller
     public function berita(Request $request)
     {
         // Query dasar untuk berita yang aktif/dipublikasikan
-        $query = News::published()->with('user')->latestPublished();
+        $query = News::published()->with(['user', 'faculty', 'studyProgram'])->latestPublished();
 
         // Ambil 1 berita paling terbaru untuk dijadikan Berita Utama (Featured)
         $featuredNews = (clone $query)->first();

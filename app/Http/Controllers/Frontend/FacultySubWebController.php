@@ -241,15 +241,23 @@ class FacultySubWebController extends Controller
         $title = $titles[$page] ?? 'Akademik';
 
         $facultyKey = $faculty === 'syariah' ? 'fakultas:syariah' : 'fakultas:ebit';
-        $documents = AcademicDocument::where('target_scope', $facultyKey)
-            ->where(function ($q) use ($page) {
+        $docQuery = AcademicDocument::query();
+        if (AcademicDocument::hasColumnCached('target_scope')) {
+            $docQuery->where('target_scope', $facultyKey);
+        }
+        if (AcademicDocument::hasColumnCached('target_section')) {
+            $docQuery->where(function ($q) use ($page) {
                 $q->where('target_section', $page);
                 if ($page === 'dokumen') {
                     $q->orWhereNull('target_section');
                 }
-            })
-            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
-            ->orderBy('category_title', 'asc')
+            });
+        }
+        if (AcademicDocument::hasColumnCached('category_title')) {
+            $docQuery->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+                ->orderBy('category_title', 'asc');
+        }
+        $documents = $docQuery
             ->orderBy('year', 'desc')
             ->orderBy('name', 'asc')
             ->get();
@@ -266,11 +274,33 @@ class FacultySubWebController extends Controller
 
         $data = $this->getFacultyData($faculty);
         $announcements = $this->scopedAnnouncementQuery($faculty)
-            ->with(['faculty', 'studyProgram'])
             ->latestPublished()
             ->paginate(10);
 
         return view('frontend.fakultas.pengumuman', compact('data', 'announcements'));
+    }
+
+    public function detailPengumuman($faculty, $slug)
+    {
+        if ($faculty !== 'syariah' && $faculty !== 'ebit') {
+            abort(404);
+        }
+
+        $data = $this->getFacultyData($faculty);
+        $announcement = Announcement::published()
+            ->with(['faculty', 'studyProgram'])
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $announcement->increment('views');
+
+        $latestAnnouncements = $this->scopedAnnouncementQuery($faculty)
+            ->where('id', '!=', $announcement->id)
+            ->latestPublished()
+            ->take(4)
+            ->get();
+
+        return view('frontend.fakultas.pengumuman-detail', compact('data', 'announcement', 'latestAnnouncements'));
     }
 
     public function berita($faculty)
@@ -287,40 +317,72 @@ class FacultySubWebController extends Controller
         return view('frontend.fakultas.berita', compact('data', 'news'));
     }
 
+    public function detailBerita($faculty, $slug)
+    {
+        if ($faculty !== 'syariah' && $faculty !== 'ebit') {
+            abort(404);
+        }
+
+        $data = $this->getFacultyData($faculty);
+        $news = News::published()
+            ->with(['faculty', 'studyProgram', 'user'])
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $relatedNews = $this->scopedNewsQuery($faculty)
+            ->where('id', '!=', $news->id)
+            ->latestPublished()
+            ->take(3)
+            ->get();
+
+        return view('frontend.fakultas.berita-detail', compact('data', 'news', 'relatedNews'));
+    }
+
     private function scopedNewsQuery(string $faculty)
     {
         $dbFaculty = CampusScopeResolver::resolveFaculty($faculty);
         $prodiIds = CampusScopeResolver::resolveFacultyStudyProgramIds($faculty);
 
-        return News::published()->where(function ($q) use ($dbFaculty, $prodiIds) {
-            if ($dbFaculty) {
-                $q->where('faculty_id', $dbFaculty->id);
-            }
-            if (!empty($prodiIds)) {
-                $q->orWhereIn('study_program_id', $prodiIds);
-            }
-            $q->orWhere(function ($sub) {
-                $sub->whereNull('faculty_id')->whereNull('study_program_id');
+        return News::published()
+            ->with(['faculty', 'studyProgram'])
+            ->where(function ($q) use ($dbFaculty, $prodiIds) {
+                if ($dbFaculty) {
+                    $q->where('faculty_id', $dbFaculty->id);
+                }
+                if (!empty($prodiIds)) {
+                    $q->orWhereIn('study_program_id', $prodiIds);
+                }
+                $q->orWhere(function ($sub) {
+                    $sub->whereNull('faculty_id')->whereNull('study_program_id');
+                });
             });
-        });
     }
 
     private function scopedAnnouncementQuery(string $faculty)
     {
+        $query = Announcement::published()->with(['faculty', 'studyProgram']);
+
+        if (!Announcement::hasColumnCached('faculty_id') || !Announcement::hasColumnCached('study_program_id')) {
+            return $query;
+        }
+
         $dbFaculty = CampusScopeResolver::resolveFaculty($faculty);
         $prodiIds = CampusScopeResolver::resolveFacultyStudyProgramIds($faculty);
+        $hasUnitCode = Announcement::hasColumnCached('unit_code');
 
-        return Announcement::published()->where(function ($q) use ($dbFaculty, $prodiIds) {
+        return $query->where(function ($q) use ($dbFaculty, $prodiIds, $hasUnitCode) {
             if ($dbFaculty) {
                 $q->where('faculty_id', $dbFaculty->id);
             }
             if (!empty($prodiIds)) {
                 $q->orWhereIn('study_program_id', $prodiIds);
             }
-            $q->orWhere(function ($sub) {
+            $q->orWhere(function ($sub) use ($hasUnitCode) {
                 $sub->whereNull('faculty_id')
-                    ->whereNull('study_program_id')
-                    ->whereNull('unit_code');
+                    ->whereNull('study_program_id');
+                if ($hasUnitCode) {
+                    $sub->whereNull('unit_code');
+                }
             });
         });
     }

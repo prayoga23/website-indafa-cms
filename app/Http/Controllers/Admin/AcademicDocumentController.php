@@ -18,35 +18,45 @@ class AcademicDocumentController extends Controller
         $allowedKeys = array_keys($allowedScopes);
         $sectionOptions = AcademicDocument::sectionOptions();
 
+        $hasTargetScope = AcademicDocument::hasColumnCached('target_scope');
+        $hasCategoryTitle = AcademicDocument::hasColumnCached('category_title');
+        $hasUserId = AcademicDocument::hasColumnCached('user_id');
+
         $query = AcademicDocument::query()->latest();
 
-        if ($user && !$user->isSuperAdmin()) {
-            $query->where(function ($q) use ($allowedKeys, $user) {
-                $q->whereIn('target_scope', $allowedKeys)
-                  ->orWhere('user_id', $user->id);
+        if ($user && !$user->isSuperAdmin() && $hasTargetScope) {
+            $query->where(function ($q) use ($allowedKeys, $user, $hasUserId) {
+                $q->whereIn('target_scope', $allowedKeys);
+                if ($hasUserId) {
+                    $q->orWhere('user_id', $user->id);
+                }
             });
         }
 
-        if ($request->filled('scope') && array_key_exists($request->scope, AcademicDocument::scopeOptions())) {
+        if ($hasTargetScope && $request->filled('scope') && array_key_exists($request->scope, AcademicDocument::scopeOptions())) {
             $query->where('target_scope', $request->scope);
         }
 
         if ($request->filled('search')) {
             $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('category_title', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search, $hasCategoryTitle) {
+                $q->where('name', 'like', "%{$search}%");
+                if ($hasCategoryTitle) {
+                    $q->orWhere('category_title', 'like', "%{$search}%");
+                }
             });
         }
 
         $documents = $query->paginate(10)->withQueryString();
 
-        $existingCategories = AcademicDocument::query()
-            ->whereNotNull('category_title')
-            ->where('category_title', '!=', '')
-            ->distinct()
-            ->orderBy('category_title')
-            ->pluck('category_title');
+        $existingCategories = $hasCategoryTitle
+            ? AcademicDocument::query()
+                ->whereNotNull('category_title')
+                ->where('category_title', '!=', '')
+                ->distinct()
+                ->orderBy('category_title')
+                ->pluck('category_title')
+            : collect();
 
         return view('admin.gallery.document', compact(
             'documents',
@@ -88,16 +98,26 @@ class AcademicDocumentController extends Controller
         $format = $this->detectFormat($request->input('file_extension'), $link);
         $categoryTitle = trim((string) $request->input('category_title', ''));
 
-        AcademicDocument::create([
+        $payload = [
             'name' => $request->name,
-            'category_title' => $categoryTitle !== '' ? $categoryTitle : null,
             'file_path' => $link,
             'file_extension' => strtolower($format),
             'year' => $request->year,
-            'target_scope' => $request->target_scope,
-            'target_section' => $request->input('target_section') ?: 'dokumen',
-            'user_id' => $user?->id,
-        ]);
+        ];
+        if (AcademicDocument::hasColumnCached('category_title')) {
+            $payload['category_title'] = $categoryTitle !== '' ? $categoryTitle : null;
+        }
+        if (AcademicDocument::hasColumnCached('target_scope')) {
+            $payload['target_scope'] = $request->target_scope;
+        }
+        if (AcademicDocument::hasColumnCached('target_section')) {
+            $payload['target_section'] = $request->input('target_section') ?: 'dokumen';
+        }
+        if (AcademicDocument::hasColumnCached('user_id')) {
+            $payload['user_id'] = $user?->id;
+        }
+
+        AcademicDocument::create($payload);
 
         return redirect()->back()->with('success', 'Tautan dokumen berhasil disimpan dan langsung ditampilkan di halaman tujuan!');
     }
@@ -138,15 +158,23 @@ class AcademicDocumentController extends Controller
         $format = $this->detectFormat($request->input('file_extension'), $link);
         $categoryTitle = trim((string) $request->input('category_title', ''));
 
-        $document->update([
+        $payload = [
             'name' => $request->name,
-            'category_title' => $categoryTitle !== '' ? $categoryTitle : null,
             'file_path' => $link,
             'file_extension' => strtolower($format),
             'year' => $request->year,
-            'target_scope' => $request->target_scope,
-            'target_section' => $request->input('target_section') ?: 'dokumen',
-        ]);
+        ];
+        if (AcademicDocument::hasColumnCached('category_title')) {
+            $payload['category_title'] = $categoryTitle !== '' ? $categoryTitle : null;
+        }
+        if (AcademicDocument::hasColumnCached('target_scope')) {
+            $payload['target_scope'] = $request->target_scope;
+        }
+        if (AcademicDocument::hasColumnCached('target_section')) {
+            $payload['target_section'] = $request->input('target_section') ?: 'dokumen';
+        }
+
+        $document->update($payload);
 
         return redirect()->back()->with('success', 'Data dokumen berhasil diperbarui!');
     }

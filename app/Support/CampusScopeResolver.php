@@ -44,8 +44,8 @@ class CampusScopeResolver
                 'code' => 'ekos',
                 'label' => 'Prodi Ekonomi Syariah (EKOS)',
                 'faculty_code' => 'febit',
-                'slugs' => ['ekonomi-syariah', 'ekos'],
-                'name_keywords' => ['Ekonomi Syariah', 'EKOS'],
+                'slugs' => ['ekonomi-syariah', 'ekos', 'eko'],
+                'name_keywords' => ['Ekonomi Syariah', 'Ekonomi Islam', 'EKOS'],
                 'exclude_keywords' => ['Hukum'],
             ],
             'pai' => [
@@ -118,6 +118,45 @@ class CampusScopeResolver
             ->map(fn ($id) => (int) $id)
             ->values()
             ->all();
+    }
+
+    /**
+     * Resolve canonical prodi code ('hki', 'hes', 'mbs', 'ekos', 'pai') for a StudyProgram model.
+     */
+    public static function resolveProdiCodeForStudyProgram(?StudyProgram $studyProgram): ?string
+    {
+        if (!$studyProgram) {
+            return null;
+        }
+
+        $slug = strtolower(trim((string) $studyProgram->slug));
+        $name = strtolower(trim((string) $studyProgram->name));
+
+        foreach (self::prodiMeta() as $code => $meta) {
+            if (in_array($slug, $meta['slugs'], true)) {
+                return $code;
+            }
+        }
+
+        foreach (self::prodiMeta() as $code => $meta) {
+            $excluded = false;
+            foreach ($meta['exclude_keywords'] as $ex) {
+                if (str_contains($name, strtolower($ex))) {
+                    $excluded = true;
+                    break;
+                }
+            }
+            if ($excluded) {
+                continue;
+            }
+            foreach ($meta['name_keywords'] as $kw) {
+                if (str_contains($name, strtolower($kw))) {
+                    return $code;
+                }
+            }
+        }
+
+        return null;
     }
 
     public static function resolveFaculty(string $facultyCode): ?Faculty

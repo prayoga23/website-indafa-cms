@@ -89,7 +89,9 @@ Route::prefix('fakultas-{faculty}')->group(function () {
     Route::get('/pimpinan', [FacultySubWebController::class, 'pimpinan'])->name('frontend.fakultas.pimpinan');
     Route::get('/akademik/{page}', [FacultySubWebController::class, 'akademik'])->name('frontend.fakultas.akademik');
     Route::get('/pengumuman', [FacultySubWebController::class, 'pengumuman'])->name('frontend.fakultas.pengumuman');
+    Route::get('/pengumuman/{slug}', [FacultySubWebController::class, 'detailPengumuman'])->name('frontend.fakultas.pengumuman.detail');
     Route::get('/berita', [FacultySubWebController::class, 'berita'])->name('frontend.fakultas.berita');
+    Route::get('/berita/{slug}', [FacultySubWebController::class, 'detailBerita'])->name('frontend.fakultas.berita.detail');
     Route::get('/kontak', [FacultySubWebController::class, 'kontak'])->name('frontend.fakultas.kontak');
 });
 
@@ -110,7 +112,9 @@ Route::prefix('prodi-{prodi}')->group(function () {
     Route::get('/dosen', [ProdiSubWebController::class, 'dosen'])->name('frontend.prodi.dosen');
     Route::get('/akademik/{page}', [ProdiSubWebController::class, 'akademik'])->name('frontend.prodi.akademik');
     Route::get('/pengumuman', [ProdiSubWebController::class, 'pengumuman'])->name('frontend.prodi.pengumuman');
+    Route::get('/pengumuman/{slug}', [ProdiSubWebController::class, 'detailPengumuman'])->name('frontend.prodi.pengumuman.detail');
     Route::get('/berita', [ProdiSubWebController::class, 'berita'])->name('frontend.prodi.berita');
+    Route::get('/berita/{slug}', [ProdiSubWebController::class, 'detailBerita'])->name('frontend.prodi.berita.detail');
     Route::get('/kontak', [ProdiSubWebController::class, 'kontak'])->name('frontend.prodi.kontak');
 });
 

@@ -10,6 +10,7 @@ class NewsController extends Controller
     public function index()
     {
         $news = News::published()
+            ->with(['faculty', 'studyProgram'])
             ->latestPublished()
             ->paginate(9);
 
@@ -21,16 +22,19 @@ class NewsController extends Controller
 
     public function show($slug)
     {
-        $news = News::where('slug', $slug)
+        $news = News::with(['faculty', 'studyProgram', 'user'])
+            ->where('slug', $slug)
             ->firstOrFail();
 
         $latestNews = News::published()
+            ->with(['faculty', 'studyProgram'])
             ->latestPublished()
             ->where('id', '!=', $news->id)
             ->take(5)
             ->get();
 
         $relatedNews = News::published()
+            ->with(['faculty', 'studyProgram'])
             ->where('id', '!=', $news->id)
             ->latestPublished()
             ->take(3)

@@ -26,13 +26,11 @@
                 @foreach($news as $item)
                 <div class="col-md-6 col-lg-4">
                     <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
-                        @if($item->effective_thumbnail_url)
-                            <img src="{{ $item->effective_thumbnail_url }}" class="card-img-top" alt="{{ $item->title }}" style="height: 220px; object-fit: cover;">
-                        @else
-                            <div class="d-flex align-items-center justify-content-center bg-light" style="height: 220px;">
-                                <i class="bi bi-newspaper fs-1 text-muted"></i>
-                            </div>
-                        @endif
+                        <img src="{{ $item->display_thumbnail_url }}"
+                             class="card-img-top"
+                             alt="{{ $item->title }}"
+                             style="height: 220px; object-fit: cover;"
+                             onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
                         <div class="card-body p-4 d-flex flex-column">
                             <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                                 <span class="badge rounded-pill px-3 py-1 text-white" style="background: var(--fac-color); font-size: 0.72rem;">
@@ -41,14 +39,14 @@
                                 <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>{{ ($item->display_date ?? $item->created_at)->translatedFormat('d M Y') }}</small>
                             </div>
                             <h5 class="fw-bold mb-2">
-                                <a href="{{ route('news.show', $item->slug) }}" class="text-dark text-decoration-none">
+                                <a href="{{ route('frontend.fakultas.berita.detail', [$data['id'], $item->slug]) }}" class="text-dark text-decoration-none">
                                     {{ Str::limit($item->title, 70) }}
                                 </a>
                             </h5>
                             <p class="text-muted small mb-3 flex-grow-1">
                                 {{ Str::limit(strip_tags($item->content), 110) }}
                             </p>
-                            <a href="{{ route('news.show', $item->slug) }}" class="fw-bold text-decoration-none mt-auto" style="color: var(--fac-color);">
+                            <a href="{{ route('frontend.fakultas.berita.detail', [$data['id'], $item->slug]) }}" class="fw-bold text-decoration-none mt-auto" style="color: var(--fac-color);">
                                 Baca Selengkapnya <i class="bi bi-arrow-right ms-1"></i>
                             </a>
                         </div>

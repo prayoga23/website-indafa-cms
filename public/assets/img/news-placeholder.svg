@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Gambar Berita Kosong">
+  <defs>
+    <linearGradient id="newsBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#newsBg)"/>
+  <g transform="translate(400 225)" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-76" y="-56" width="152" height="112" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="4"/>
+    <circle cx="-32" cy="-20" r="12" fill="#cbd5e1" stroke="none"/>
+    <path d="M-58 38 L-18 -4 L12 24 L32 6 L58 38 Z" fill="#cbd5e1" stroke="none"/>
+  </g>
+</svg>

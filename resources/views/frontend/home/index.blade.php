@@ -10,7 +10,7 @@
 <div class="container-fluid carousel-header px-0">
     <div class="carousel-inner h-100">
         <div class="carousel-item active">
-            <img src="{{ asset('storage/gallery/2.png') }}"
+            <img src="{{ asset('assets/img/background website indafa.png') }}"
                  alt="IAI Darul Falah Bondowoso"
                  loading="eager">
             <div class="carousel-caption">
@@ -161,9 +161,9 @@
             <div class="col-lg-5 reveal reveal-delay-1">
                 <div class="news-card h-100">
                     <div class="news-thumb news-thumb-featured">
-                        <img src="{{ $featuredNews->effective_thumbnail_url ?: asset('assets/img/blog-1.jpg') }}"
+                        <img src="{{ $featuredNews->display_thumbnail_url }}"
                              alt="{{ $featuredNews->title }}" loading="lazy"
-                             onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
+                             onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
                         <span class="news-cat news-cat-primary">Terbaru</span>
                     </div>
                     <div class="news-body">
@@ -171,14 +171,14 @@
                             <i class="bi bi-calendar3"></i> {{ ($featuredNews->display_date ?? $featuredNews->created_at)->translatedFormat('d F Y') }}
                         </div>
                         <h3 class="news-title news-title-featured">
-                            <a href="{{ url('berita/'.$featuredNews->slug) }}">
+                            <a href="{{ $featuredNews->frontend_url }}">
                                 {{ $featuredNews->title }}
                             </a>
                         </h3>
                         <p class="news-excerpt">
                             {{ Str::limit(strip_tags($featuredNews->content), 180) }}
                         </p>
-                        <a href="{{ url('berita/'.$featuredNews->slug) }}" class="news-readmore">
+                        <a href="{{ $featuredNews->frontend_url }}" class="news-readmore">
                             Baca Selengkapnya <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>
@@ -194,17 +194,17 @@
                         <div class="col-sm-6 reveal reveal-delay-{{ $loop->iteration }}">
                             <div class="news-card h-100">
                                 <div class="news-thumb news-thumb-small">
-                                    <img src="{{ $item->effective_thumbnail_url ?: asset('assets/img/blog-' . (($loop->iteration % 4) + 1) . '.jpg') }}"
+                                    <img src="{{ $item->display_thumbnail_url }}"
                                          alt="{{ $item->title }}" loading="lazy"
-                                         onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-' . (($loop->iteration % 4) + 1) . '.jpg') }}';">
+                                         onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
                                     <span class="news-cat news-cat-gold">Berita</span>
                                 </div>
                                 <div class="news-body">
                                     <div class="news-date"><i class="bi bi-calendar3"></i> {{ ($item->display_date ?? $item->created_at)->translatedFormat('d F Y') }}</div>
                                     <h3 class="news-title news-title-small">
-                                        <a href="{{ url('berita/'.$item->slug) }}">{{ $item->title }}</a>
+                                        <a href="{{ $item->frontend_url }}">{{ $item->title }}</a>
                                     </h3>
-                                    <a href="{{ url('berita/'.$item->slug) }}" class="news-readmore mt-auto">Baca <i class="bi bi-arrow-right"></i></a>
+                                    <a href="{{ $item->frontend_url }}" class="news-readmore mt-auto">Baca <i class="bi bi-arrow-right"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -361,7 +361,7 @@
             <div class="col-md-6 col-lg-4 reveal reveal-delay-1">
                 <div class="fakultas-card">
                     <div class="fakultas-card-img">
-                        <img src="{{ asset('storage/gallery/1.png') }}"
+                        <img src="{{ asset('assets/img/1.png') }}"
                              alt="Fakultas Syariah" loading="lazy">
                         <div class="fakultas-overlay"></div>
                         <span class="fakultas-prodi-count">
@@ -382,7 +382,7 @@
             <div class="col-md-6 col-lg-4 reveal reveal-delay-2">
                 <div class="fakultas-card">
                     <div class="fakultas-card-img">
-                        <img src="{{ asset('storage/gallery/2.png') }}"
+                        <img src="{{ asset('assets/img/background website indafa.png') }}"
                              alt="Fakultas Ekonomi Bisnis Islam & Tarbiyah" loading="lazy">
                         <div class="fakultas-overlay"></div>
                         <span class="fakultas-prodi-count">
@@ -556,7 +556,7 @@
             <div class="col-md-6 col-lg-4 reveal reveal-delay-1">
                 <div class="prestasi-card">
                     <div class="prestasi-thumb">
-                        <img src="{{ asset('storage/gallery/3.jpg') }}"
+                        <img src="{{ asset('assets/img/3.jpg') }}"
                              alt="Lomba Debat" loading="lazy">
                         <span class="prestasi-badge prestasi-badge-gold">
                             <i class="bi bi-trophy-fill"></i> Juara 1
@@ -576,7 +576,7 @@
             <div class="col-md-6 col-lg-4 reveal reveal-delay-2">
                 <div class="prestasi-card">
                     <div class="prestasi-thumb">
-                        <img src="{{ asset('storage/gallery/4.png') }}"
+                        <img src="{{ asset('assets/img/4.png') }}"
                              alt="Paper Competition" loading="lazy">
                         <span class="prestasi-badge prestasi-badge-silver">
                             <i class="bi bi-trophy-fill"></i> Juara 2
@@ -596,7 +596,7 @@
             <div class="col-md-6 col-lg-4 reveal reveal-delay-3">
                 <div class="prestasi-card">
                     <div class="prestasi-thumb">
-                        <img src="{{ asset('storage/gallery/5. foto.jpeg') }}"
+                        <img src="{{ asset('assets/img/5. foto.jpeg') }}"
                              alt="MTQ Nasional" loading="lazy">
                         <span class="prestasi-badge prestasi-badge-bronze">
                             <i class="bi bi-trophy-fill"></i> Juara 3
@@ -637,7 +637,7 @@
         <div class="gallery-grid reveal">
 
             <div class="gallery-item gallery-tall">
-                <img src="{{ asset('storage/gallery/6.jpeg') }}"
+                <img src="{{ asset('assets/img/6.jpeg') }}"
                      alt="Gedung Kampus" loading="lazy">
                 <div class="gallery-overlay">
                     <span class="gallery-label">Gedung Kampus INDAFA</span>
@@ -646,7 +646,7 @@
             </div>
 
             <div class="gallery-item">
-                <img src="{{ asset('storage/gallery/11.jpg') }}"
+                <img src="{{ asset('assets/img/11.jpg') }}"
                      alt="Kegiatan Akademik" loading="lazy">
                 <div class="gallery-overlay">
                     <span class="gallery-label">Kegiatan Akademik</span>
@@ -655,7 +655,7 @@
             </div>
 
             <div class="gallery-item">
-                <img src="{{ asset('storage/gallery/8.jpg') }}"
+                <img src="{{ asset('assets/img/8.jpg') }}"
                      alt="Wisuda" loading="lazy">
                 <div class="gallery-overlay">
                     <span class="gallery-label">Wisuda</span>
@@ -664,7 +664,7 @@
             </div>
 
             <div class="gallery-item">
-                <img src="{{ asset('storage/gallery/9. foto.jpg') }}"
+                <img src="{{ asset('assets/img/9. foto.jpg') }}"
                      alt="Kegiatan Mahasiswa" loading="lazy">
                 <div class="gallery-overlay">
                     <span class="gallery-label">Kegiatan Mahasiswa</span>
@@ -673,7 +673,7 @@
             </div>
 
             <div class="gallery-item">
-                <img src="{{ asset('storage/gallery/10.jpg') }}"
+                <img src="{{ asset('assets/img/10.jpg') }}"
                      alt="Seminar" loading="lazy">
                 <div class="gallery-overlay">
                     <span class="gallery-label">Seminar Nasional</span>

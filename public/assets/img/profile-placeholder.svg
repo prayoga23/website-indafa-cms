@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 450" role="img" aria-label="Foto Profil Kosong">
+  <defs>
+    <linearGradient id="profileBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="450" fill="url(#profileBg)"/>
+  <circle cx="200" cy="155" r="62" fill="#94a3b8"/>
+  <path d="M88 370 C88 292 138 250 200 250 C262 250 312 292 312 370 Z" fill="#94a3b8"/>
+</svg>

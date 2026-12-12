@@ -220,38 +220,49 @@ class ProdiSubWebController extends Controller
         $faculty = $meta ? CampusScopeResolver::resolveFaculty($meta['faculty_code']) : null;
         $facultyId = $faculty?->id;
 
-        return News::published()->where(function ($q) use ($prodiIds, $facultyId) {
-            if (!empty($prodiIds)) {
-                $q->whereIn('study_program_id', $prodiIds);
-            }
-            $q->orWhere(function ($sub) use ($facultyId) {
-                $sub->whereNull('study_program_id');
-                if ($facultyId) {
-                    $sub->where(function ($fq) use ($facultyId) {
-                        $fq->whereNull('faculty_id')
-                           ->orWhere('faculty_id', $facultyId);
-                    });
-                } else {
-                    $sub->whereNull('faculty_id');
+        return News::published()
+            ->with(['faculty', 'studyProgram'])
+            ->where(function ($q) use ($prodiIds, $facultyId) {
+                if (!empty($prodiIds)) {
+                    $q->whereIn('study_program_id', $prodiIds);
                 }
+                $q->orWhere(function ($sub) use ($facultyId) {
+                    $sub->whereNull('study_program_id');
+                    if ($facultyId) {
+                        $sub->where(function ($fq) use ($facultyId) {
+                            $fq->whereNull('faculty_id')
+                               ->orWhere('faculty_id', $facultyId);
+                        });
+                    } else {
+                        $sub->whereNull('faculty_id');
+                    }
+                });
             });
-        });
     }
 
     private function buildScopedAnnouncementQuery(string $prodi)
     {
+        $query = Announcement::published()->with(['faculty', 'studyProgram']);
+
+        if (!Announcement::hasColumnCached('study_program_id') || !Announcement::hasColumnCached('faculty_id')) {
+            return $query;
+        }
+
         $prodiIds = CampusScopeResolver::resolveStudyProgramIds($prodi);
         $meta = CampusScopeResolver::prodiMeta()[$prodi] ?? null;
         $faculty = $meta ? CampusScopeResolver::resolveFaculty($meta['faculty_code']) : null;
         $facultyId = $faculty?->id;
+        $hasUnitCode = Announcement::hasColumnCached('unit_code');
 
-        return Announcement::published()->where(function ($q) use ($prodiIds, $facultyId) {
+        return $query->where(function ($q) use ($prodiIds, $facultyId, $hasUnitCode) {
             if (!empty($prodiIds)) {
                 $q->whereIn('study_program_id', $prodiIds);
             }
-            $q->orWhere(function ($sub) use ($facultyId) {
-                $sub->whereNull('study_program_id')
-                    ->whereNull('unit_code');
+            $q->orWhere(function ($sub) use ($facultyId, $hasUnitCode) {
+                $sub->whereNull('study_program_id');
+                if ($hasUnitCode) {
+                    $sub->whereNull('unit_code');
+                }
                 if ($facultyId) {
                     $sub->where(function ($fq) use ($facultyId) {
                         $fq->whereNull('faculty_id')
@@ -326,15 +337,23 @@ class ProdiSubWebController extends Controller
         ];
         $title = $titles[$page] ?? 'Akademik';
 
-        $documents = AcademicDocument::where('target_scope', 'prodi:' . $prodi)
-            ->where(function ($q) use ($page) {
+        $docQuery = AcademicDocument::query();
+        if (AcademicDocument::hasColumnCached('target_scope')) {
+            $docQuery->where('target_scope', 'prodi:' . $prodi);
+        }
+        if (AcademicDocument::hasColumnCached('target_section')) {
+            $docQuery->where(function ($q) use ($page) {
                 $q->where('target_section', $page);
                 if ($page === 'dokumen') {
                     $q->orWhereNull('target_section');
                 }
-            })
-            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
-            ->orderBy('category_title', 'asc')
+            });
+        }
+        if (AcademicDocument::hasColumnCached('category_title')) {
+            $docQuery->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+                ->orderBy('category_title', 'asc');
+        }
+        $documents = $docQuery
             ->orderBy('year', 'desc')
             ->orderBy('name', 'asc')
             ->get();
@@ -348,11 +367,29 @@ class ProdiSubWebController extends Controller
     {
         $data = $this->getProdiData($prodi);
         $announcements = $this->buildScopedAnnouncementQuery($prodi)
-            ->with(['faculty', 'studyProgram'])
             ->latestPublished()
             ->paginate(10);
 
         return view('frontend.prodi.pengumuman', compact('data', 'announcements'));
+    }
+
+    public function detailPengumuman($prodi, $slug)
+    {
+        $data = $this->getProdiData($prodi);
+        $announcement = Announcement::published()
+            ->with(['faculty', 'studyProgram'])
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $announcement->increment('views');
+
+        $latestAnnouncements = $this->buildScopedAnnouncementQuery($prodi)
+            ->where('id', '!=', $announcement->id)
+            ->latestPublished()
+            ->take(4)
+            ->get();
+
+        return view('frontend.prodi.pengumuman-detail', compact('data', 'announcement', 'latestAnnouncements'));
     }
 
     public function berita($prodi)
@@ -363,6 +400,23 @@ class ProdiSubWebController extends Controller
             ->paginate(9);
 
         return view('frontend.prodi.berita', compact('data', 'news'));
+    }
+
+    public function detailBerita($prodi, $slug)
+    {
+        $data = $this->getProdiData($prodi);
+        $news = News::published()
+            ->with(['faculty', 'studyProgram', 'user'])
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $relatedNews = $this->buildScopedNewsQuery($prodi)
+            ->where('id', '!=', $news->id)
+            ->latestPublished()
+            ->take(3)
+            ->get();
+
+        return view('frontend.prodi.berita-detail', compact('data', 'news', 'relatedNews'));
     }
 
     public function kontak($prodi)

@@ -33,7 +33,7 @@
                             <span class="text-muted small"><i class="bi bi-calendar-event me-1"></i>{{ ($ann->display_date ?? $ann->created_at)->translatedFormat('d M Y') }}</span>
                         </div>
                         <h5 class="fw-bold mb-2">
-                            <a href="{{ route('frontend.informasi.pengumuman.detail', $ann->slug) }}" class="text-dark text-decoration-none">
+                            <a href="{{ route('frontend.fakultas.pengumuman.detail', [$data['id'], $ann->slug]) }}" class="text-dark text-decoration-none">
                                 {{ $ann->title }}
                             </a>
                         </h5>
@@ -41,7 +41,7 @@
                             {{ Str::limit(strip_tags($ann->excerpt ?: $ann->content), 150) }}
                         </p>
                         <div class="mt-auto">
-                            <a href="{{ route('frontend.informasi.pengumuman.detail', $ann->slug) }}" class="btn btn-sm btn-outline-primary rounded-pill px-4">
+                            <a href="{{ route('frontend.fakultas.pengumuman.detail', [$data['id'], $ann->slug]) }}" class="btn btn-sm btn-outline-primary rounded-pill px-4">
                                 Baca Pengumuman <i class="bi bi-arrow-right ms-1"></i>
                             </a>
                         </div>

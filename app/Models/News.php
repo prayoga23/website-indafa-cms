@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Support\CampusScopeResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 
 class News extends Model
 {
+    public const PLACEHOLDER_IMAGE = 'assets/img/news-placeholder.svg';
     protected $fillable = [
         'faculty_id',
         'study_program_id',
@@ -120,5 +122,29 @@ class News extends Model
     public function getEffectiveThumbnailUrlAttribute(): ?string
     {
         return $this->thumbnail_url ?: $this->first_content_image_url;
+    }
+
+    public function getDisplayThumbnailUrlAttribute(): string
+    {
+        return $this->effective_thumbnail_url ?: asset(self::PLACEHOLDER_IMAGE);
+    }
+
+    public function resolveProdiCode(): ?string
+    {
+        if (empty($this->study_program_id)) {
+            return null;
+        }
+
+        return CampusScopeResolver::resolveProdiCodeForStudyProgram($this->studyProgram);
+    }
+
+    public function getFrontendUrlAttribute(): string
+    {
+        $prodiCode = $this->resolveProdiCode();
+        if ($prodiCode) {
+            return route('frontend.prodi.berita.detail', [$prodiCode, $this->slug]);
+        }
+
+        return route('news.show', $this->slug);
     }
 }

@@ -147,7 +147,7 @@
                              alt="Thumbnail Saat Ini"
                              class="rounded-lg shadow-sm border border-slate-200 w-100"
                              style="max-height: 140px; object-fit: cover;"
-                             onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
+                             onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
                         <span class="text-xxs text-slate-400 d-block mt-2">Pilih gambar baru jika ingin mengganti</span>
                     </div>
                 @else

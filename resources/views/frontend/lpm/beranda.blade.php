@@ -23,7 +23,7 @@
     .lpm-hero {
         position: relative;
         background: linear-gradient(135deg, rgba(2, 44, 34, 0.95) 0%, rgba(6, 78, 59, 0.90) 100%),
-                    url('{{ asset('storage/banners/otoYXSrIydgSL8DpfylH0mSQJD7CGa5MsaMOuPpK.png') }}') center/cover no-repeat;
+                    url('{{ asset('assets/img/background website indafa.png') }}') center/cover no-repeat;
         min-height: 560px;
         display: flex;
         align-items: center;

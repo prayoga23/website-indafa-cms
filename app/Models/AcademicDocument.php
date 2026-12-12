@@ -4,10 +4,35 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class AcademicDocument extends Model
 {
+    /** @var array<string, bool> */
+    protected static array $columnExistsCache = [];
+
+    public static function hasColumnCached(string $column): bool
+    {
+        $table = (new static())->getTable();
+        $key = $table . '.' . $column;
+
+        if (!app()->runningUnitTests() && array_key_exists($key, static::$columnExistsCache)) {
+            return static::$columnExistsCache[$key];
+        }
+
+        try {
+            $exists = Schema::hasColumn($table, $column);
+        } catch (\Throwable) {
+            $exists = false;
+        }
+
+        if (!app()->runningUnitTests()) {
+            static::$columnExistsCache[$key] = $exists;
+        }
+
+        return $exists;
+    }
     protected $fillable = [
         'name',
         'category_title',

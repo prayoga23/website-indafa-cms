@@ -397,7 +397,7 @@
 @php
     $heroBg = !empty($data['hero_image'])
         ? (\Illuminate\Support\Str::startsWith($data['hero_image'], ['http://', 'https://']) ? $data['hero_image'] : asset('storage/' . $data['hero_image']))
-        : asset('storage/banners/otoYXSrIydgSL8DpfylH0mSQJD7CGa5MsaMOuPpK.png');
+        : asset('assets/img/background website indafa.png');
 
     $headPhoto = !empty($data['head_photo'])
         ? (\Illuminate\Support\Str::startsWith($data['head_photo'], ['http://', 'https://']) ? $data['head_photo'] : asset('storage/' . $data['head_photo']))
@@ -463,7 +463,7 @@
                         <img src="{{ $headPhoto }}"
                              alt="{{ $data['head'] }}"
                              loading="lazy"
-                             onerror="this.onerror=null;this.src='{{ asset('assets/img/volunteers-1.jpg') }}'">
+                             onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     </div>
                     <h5 class="fw-bold mb-1" style="color:var(--color-primary);">{{ $data['head'] }}</h5>
                     <p class="text-muted small fw-semibold text-uppercase mb-0" style="letter-spacing:1px;">
@@ -540,16 +540,10 @@
                         <div class="news-card d-flex flex-column h-100">
                             <div class="news-thumb text-zoom-wrap position-relative" style="height: 200px; overflow: hidden;">
                                 <span class="badge position-absolute top-0 start-0 m-3 badge-brand rounded-pill px-2 py-1 small" style="z-index:2;">Info Prodi</span>
-                                @if($item->effective_thumbnail_url)
-                                    <img src="{{ $item->effective_thumbnail_url }}"
-                                         alt="{{ $item->title }}"
-                                         class="w-100 h-100 object-fit-cover"
-                                         onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
-                                @else
-                                    <img src="{{ asset('assets/img/blog-1.jpg') }}"
-                                         alt="{{ $item->title }}"
-                                         class="w-100 h-100 object-fit-cover">
-                                @endif
+                                <img src="{{ $item->display_thumbnail_url }}"
+                                     alt="{{ $item->title }}"
+                                     class="w-100 h-100 object-fit-cover"
+                                     onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
                             </div>
                             <div class="news-body p-3 d-flex flex-column flex-grow-1">
                                 <span class="text-muted small mb-2 d-block">
@@ -561,7 +555,7 @@
                                 <p class="news-excerpt line-clamp-3 text-muted small lh-base">
                                     {{ Str::limit(strip_tags($item->content), 100) }}
                                 </p>
-                                <a href="{{ route('news.show', $item->slug) }}" class="news-readmore mt-auto text-decoration-none pt-2">
+                                <a href="{{ route('frontend.prodi.berita.detail', [$data['id'], $item->slug]) }}" class="news-readmore mt-auto text-decoration-none pt-2">
                                     Baca Selengkapnya <i class="bi bi-arrow-right"></i>
                                 </a>
                             </div>

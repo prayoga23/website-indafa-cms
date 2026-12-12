@@ -21,11 +21,9 @@
                 {{-- KONTEN UTAMA BERITA (Kiri) --}}
                 <div class="col-lg-8">
                     <article class="news-detail-wrapper">
-                        @if($news->effective_thumbnail_url)
-                            <div class="main-news-img mb-4">
-                                <img src="{{ $news->effective_thumbnail_url }}" class="img-fluid w-100 rounded" alt="{{ $news->title }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
-                            </div>
-                        @endif
+                        <div class="main-news-img mb-4">
+                            <img src="{{ $news->display_thumbnail_url }}" class="img-fluid w-100 rounded" style="max-height: 480px; object-fit: cover;" alt="{{ $news->title }}" onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
+                        </div>
 
                         <div class="news-content entry-content fs-5 lh-lg">
                             {!! $news->content !!}
@@ -43,11 +41,7 @@
                                 <div class="col-md-6 col-xl-4">
                                     <div class="causes-item card h-100 border-0 shadow-sm">
                                         <div class="causes-img position-relative overflow-hidden">
-                                            @if($item->effective_thumbnail_url)
-                                                <img src="{{ $item->effective_thumbnail_url }}" class="img-fluid w-100" alt="{{ $item->title }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/blog-1.jpg') }}';">
-                                            @else
-                                                <img src="{{ asset('assets/img/blog-1.jpg') }}" class="img-fluid w-100" alt="No Image">
-                                            @endif
+                                            <img src="{{ $item->display_thumbnail_url }}" class="img-fluid w-100" style="height: 180px; object-fit: cover;" alt="{{ $item->title }}" onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
                                         </div>
                                         <div class="causes-content p-4">
                                             <h5 class="mb-3 line-clamp-2">
@@ -56,7 +50,7 @@
                                             <p class="mb-3 small text-muted">
                                                 {{ ($item->display_date ?? $item->created_at)->translatedFormat('d M Y') }}
                                             </p>
-                                            <a class="btn-hover-bg btn btn-primary text-white py-2 px-3" href="{{ route('news.show', $item->slug) }}">
+                                            <a class="btn-hover-bg btn btn-primary text-white py-2 px-3" href="{{ $item->frontend_url }}">
                                                 Baca Selengkapnya
                                             </a>
                                         </div>
