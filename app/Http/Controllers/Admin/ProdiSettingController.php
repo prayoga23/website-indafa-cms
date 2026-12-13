@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Models\StudyProgram;
 use App\Support\CampusScopeResolver;
+use App\Support\PublicStorageHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProdiSettingController extends Controller
@@ -280,6 +280,18 @@ class ProdiSettingController extends Controller
             abort(404, 'Program studi tidak ditemukan.');
         }
 
+        $fileChecks = [
+            'hero_image' => 'Foto Sampul Hero',
+            'head_photo' => 'Foto Ketua Prodi',
+            'secretary_photo' => 'Foto Sekretaris Prodi',
+            'history_image' => 'Foto Sejarah / Aktivitas',
+        ];
+        foreach ($fileChecks as $field => $label) {
+            if ($err = PublicStorageHelper::validateUploadedFile($request, $field, $label, 10)) {
+                return back()->withInput()->withErrors([$field => $err]);
+            }
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'degree' => 'nullable|string|max:20',
@@ -296,12 +308,23 @@ class ProdiSettingController extends Controller
             'office_address' => 'nullable|string|max:255',
             'email' => 'nullable|string|max:150',
             'whatsapp' => 'nullable|string|max:100',
-            'hero_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
-            'head_photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
-            'secretary_photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
-            'history_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'hero_image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'head_photo' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'secretary_photo' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'history_image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
             'content' => 'nullable|string',
-        ]);
+        ], array_merge(
+            PublicStorageHelper::validationMessages([
+                'hero_image' => ['label' => 'Foto Sampul Hero', 'max_mb' => 10],
+                'head_photo' => ['label' => 'Foto Ketua Prodi', 'max_mb' => 10],
+                'secretary_photo' => ['label' => 'Foto Sekretaris Prodi', 'max_mb' => 10],
+                'history_image' => ['label' => 'Foto Sejarah / Aktivitas', 'max_mb' => 10],
+            ]),
+            [
+                'name.required' => 'Nama Program Studi wajib diisi.',
+                'head_name.required' => 'Nama Ketua Program Studi wajib diisi.',
+            ]
+        ));
 
         $page = Page::firstOrCreate(
             ['slug' => 'portal-prodi-' . $prodi],
@@ -324,41 +347,65 @@ class ProdiSettingController extends Controller
         // Upload Foto Kaprodi
         $headPhotoPath = $oldStored['head_photo'] ?? null;
         if ($request->hasFile('head_photo')) {
-            if ($headPhotoPath && Storage::disk('public')->exists($headPhotoPath)) {
-                Storage::disk('public')->delete($headPhotoPath);
+            try {
+                $headPhotoPath = PublicStorageHelper::replacePublic(
+                    $request->file('head_photo'),
+                    'portals/prodi',
+                    $headPhotoPath,
+                    'Foto Ketua Prodi',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['head_photo' => $e->getMessage()]);
             }
-            $headPhotoPath = $request->file('head_photo')->store('portals/prodi', 'public');
-            $this->mirrorPublicStorageFile($headPhotoPath);
         }
 
         // Upload Foto Sekprodi
         $secPhotoPath = $oldStored['secretary_photo'] ?? null;
         if ($request->hasFile('secretary_photo')) {
-            if ($secPhotoPath && Storage::disk('public')->exists($secPhotoPath)) {
-                Storage::disk('public')->delete($secPhotoPath);
+            try {
+                $secPhotoPath = PublicStorageHelper::replacePublic(
+                    $request->file('secretary_photo'),
+                    'portals/prodi',
+                    $secPhotoPath,
+                    'Foto Sekretaris Prodi',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['secretary_photo' => $e->getMessage()]);
             }
-            $secPhotoPath = $request->file('secretary_photo')->store('portals/prodi', 'public');
-            $this->mirrorPublicStorageFile($secPhotoPath);
         }
 
         // Upload Foto Sejarah
         $historyImagePath = $oldStored['history_image'] ?? null;
         if ($request->hasFile('history_image')) {
-            if ($historyImagePath && Storage::disk('public')->exists($historyImagePath)) {
-                Storage::disk('public')->delete($historyImagePath);
+            try {
+                $historyImagePath = PublicStorageHelper::replacePublic(
+                    $request->file('history_image'),
+                    'portals/prodi',
+                    $historyImagePath,
+                    'Foto Sejarah / Aktivitas',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['history_image' => $e->getMessage()]);
             }
-            $historyImagePath = $request->file('history_image')->store('portals/prodi', 'public');
-            $this->mirrorPublicStorageFile($historyImagePath);
         }
 
         // Upload Hero Banner
         $heroImagePath = $page->featured_image;
         if ($request->hasFile('hero_image')) {
-            if ($heroImagePath && Storage::disk('public')->exists($heroImagePath)) {
-                Storage::disk('public')->delete($heroImagePath);
+            try {
+                $heroImagePath = PublicStorageHelper::replacePublic(
+                    $request->file('hero_image'),
+                    'portals/prodi',
+                    $heroImagePath,
+                    'Foto Sampul Hero',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['hero_image' => $e->getMessage()]);
             }
-            $heroImagePath = $request->file('hero_image')->store('portals/prodi', 'public');
-            $this->mirrorPublicStorageFile($heroImagePath);
         }
 
         // Susun payload JSON excerpt
@@ -387,7 +434,11 @@ class ProdiSettingController extends Controller
         $page->title = 'Website Prodi ' . $request->name;
         $page->featured_image = $heroImagePath;
         $page->content = $request->content ?? '';
-        $page->excerpt = json_encode($excerptData, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        $encodedExcerpt = json_encode($excerptData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRETTY_PRINT);
+        if ($encodedExcerpt === false) {
+            return back()->withInput()->withErrors(['mission' => 'Gagal memproses data profil prodi untuk disimpan. Pastikan karakter teks valid.']);
+        }
+        $page->excerpt = $encodedExcerpt;
         $page->status = 'publish';
 
         // Hubungkan foreign key study_program_id jika record ada
@@ -415,21 +466,5 @@ class ProdiSettingController extends Controller
         return redirect()
             ->route('admin.portal-prodi.edit', $prodi)
             ->with('success', 'Konten Website Program Studi ' . $request->name . ' berhasil disimpan dan langsung tayang!');
-    }
-
-    private function mirrorPublicStorageFile(?string $relativePath): void
-    {
-        if (empty($relativePath)) {
-            return;
-        }
-        $src = storage_path('app/public/' . $relativePath);
-        $dest = public_path('storage/' . $relativePath);
-        if (file_exists($src) && !file_exists($dest)) {
-            $dir = dirname($dest);
-            if (!is_dir($dir)) {
-                @mkdir($dir, 0755, true);
-            }
-            @copy($src, $dest);
-        }
     }
 }

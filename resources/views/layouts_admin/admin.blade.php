@@ -793,36 +793,134 @@
                     }
                 });
 
-                // Live preview upon selecting a file
+                // Live preview upon selecting a file (supports images, PDFs, and multi-file inputs)
                 input.addEventListener('change', function () {
-                    const file = this.files[0];
+                    const files = Array.from(this.files || []);
                     const previewId = this.getAttribute('data-preview');
                     const targetEl = previewId ? document.getElementById(previewId) : wrapper.parentElement.querySelector('.live-preview-box');
 
-                    if (file && targetEl) {
-                        if (file.type.startsWith('image/')) {
-                            const reader = new FileReader();
-                            reader.onload = function (e) {
-                                targetEl.innerHTML = `
-                                    <div class="file-preview-card">
-                                        <img src="${e.target.result}" class="file-preview-thumb" alt="Preview">
-                                        <div class="text-start">
-                                            <div class="text-xs font-semibold text-slate-800 text-truncate" style="max-width: 180px;">${file.name}</div>
-                                            <div class="text-xxs text-emerald-600 font-bold">${(file.size / 1024).toFixed(1)} KB &bull; Siap diupload</div>
-                                        </div>
-                                    </div>
-                                `;
-                                targetEl.style.display = 'block';
-                            };
-                            reader.readAsDataURL(file);
+                    if (!files.length || !targetEl) {
+                        return;
+                    }
+
+                    const firstFile = files[0];
+                    const totalKb = files.reduce((sum, f) => sum + f.size, 0) / 1024;
+
+                    const renderCard = (thumbSrc, isImage) => {
+                        const card = document.createElement('div');
+                        card.className = 'file-preview-card';
+
+                        if (isImage && thumbSrc) {
+                            const img = document.createElement('img');
+                            img.src = thumbSrc;
+                            img.className = 'file-preview-thumb';
+                            img.alt = 'Preview';
+                            card.appendChild(img);
+                        } else {
+                            const iconWrap = document.createElement('div');
+                            iconWrap.className = 'file-preview-thumb d-flex align-items-center justify-content-center bg-light text-secondary';
+                            iconWrap.innerHTML = '<i class="fas fa-file-alt fa-lg"></i>';
+                            card.appendChild(iconWrap);
                         }
+
+                        const info = document.createElement('div');
+                        info.className = 'text-start';
+
+                        const nameEl = document.createElement('div');
+                        nameEl.className = 'text-xs font-semibold text-slate-800 text-truncate';
+                        nameEl.style.maxWidth = '200px';
+                        nameEl.textContent = files.length > 1
+                            ? `${files.length} file dipilih (${firstFile.name}, ...)`
+                            : firstFile.name;
+
+                        const metaEl = document.createElement('div');
+                        metaEl.className = 'text-xxs text-emerald-600 font-bold';
+                        const sizeLabel = totalKb >= 1024 ? `${(totalKb / 1024).toFixed(2)} MB` : `${totalKb.toFixed(1)} KB`;
+                        metaEl.textContent = `${sizeLabel} • Siap diupload`;
+
+                        info.appendChild(nameEl);
+                        info.appendChild(metaEl);
+                        card.appendChild(info);
+
+                        targetEl.innerHTML = '';
+                        targetEl.appendChild(card);
+                        targetEl.style.display = 'block';
+                    };
+
+                    if (firstFile.type && firstFile.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function (e) {
+                            renderCard(e.target.result, true);
+                        };
+                        reader.readAsDataURL(firstFile);
+                    } else {
+                        renderCard(null, false);
                     }
                 });
             });
         });
 
-        // Auto-compress large image uploads (> 750 KB) on the client to prevent 413 Request Entity Too Large
-        document.addEventListener('change', function (e) {
+        // Reusable client-side image compressor (> 750 KB) to prevent PHP/nginx size limits
+        window.compressImageFile = function (file, maxDim = 1600, quality = 0.82) {
+            return new Promise((resolve) => {
+                const compressibleTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                if (!file || !compressibleTypes.includes(file.type) || file.size <= 750 * 1024) {
+                    resolve(file);
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onerror = () => resolve(file);
+                reader.onload = function (ev) {
+                    const img = new Image();
+                    img.onerror = () => resolve(file);
+                    img.onload = function () {
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxDim || height > maxDim) {
+                            if (width >= height) {
+                                height = Math.round((height * maxDim) / width);
+                                width = maxDim;
+                            } else {
+                                width = Math.round((width * maxDim) / height);
+                                height = maxDim;
+                            }
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) {
+                            resolve(file);
+                            return;
+                        }
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        const outputType = file.type === 'image/png' ? 'image/jpeg' : file.type;
+                        canvas.toBlob(function (blob) {
+                            if (!blob || blob.size >= file.size) {
+                                resolve(file);
+                                return;
+                            }
+                            try {
+                                const actualType = blob.type || outputType;
+                                const ext = actualType === 'image/webp' ? '.webp' : (actualType === 'image/png' ? '.png' : '.jpg');
+                                const outName = file.name.replace(/\.(png|jpe?g|webp)$/i, '') + ext;
+                                resolve(new File([blob], outName, { type: actualType, lastModified: Date.now() }));
+                            } catch (err) {
+                                resolve(file);
+                            }
+                        }, outputType, quality);
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        };
+
+        // Auto-compress large image uploads (> 750 KB) on the client without dropping multi-file selections
+        document.addEventListener('change', async function (e) {
             const input = e.target;
             if (!input || input.tagName !== 'INPUT' || input.type !== 'file' || !input.files || input.files.length === 0) {
                 return;
@@ -832,58 +930,28 @@
                 return;
             }
 
-            const file = input.files[0];
+            const files = Array.from(input.files);
             const compressibleTypes = ['image/jpeg', 'image/png', 'image/webp'];
-            if (!file || !compressibleTypes.includes(file.type) || file.size <= 750 * 1024) {
+            const hasCompressible = files.some(f => compressibleTypes.includes(f.type) && f.size > 750 * 1024);
+            if (!hasCompressible) {
                 return;
             }
 
-            const reader = new FileReader();
-            reader.onload = function (ev) {
-                const img = new Image();
-                img.onload = function () {
-                    const maxDim = 1600;
-                    let width = img.width;
-                    let height = img.height;
-                    if (width > maxDim || height > maxDim) {
-                        if (width >= height) {
-                            height = Math.round((height * maxDim) / width);
-                            width = maxDim;
-                        } else {
-                            width = Math.round((width * maxDim) / height);
-                            height = maxDim;
-                        }
-                    }
+            try {
+                const processed = await Promise.all(files.map(f => window.compressImageFile(f)));
+                const changed = processed.some((f, idx) => f !== files[idx]);
+                if (!changed) {
+                    return;
+                }
 
-                    const canvas = document.createElement('canvas');
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) return;
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    const outputType = file.type === 'image/png' ? 'image/jpeg' : file.type;
-
-                    canvas.toBlob(function (blob) {
-                        if (!blob || blob.size >= file.size) return;
-                        try {
-                            const actualType = blob.type || outputType;
-                            const ext = actualType === 'image/webp' ? '.webp' : (actualType === 'image/png' ? '.png' : '.jpg');
-                            const outName = file.name.replace(/\.(png|jpe?g|webp)$/i, '') + ext;
-                            const compressedFile = new File([blob], outName, { type: actualType, lastModified: Date.now() });
-                            const dt = new DataTransfer();
-                            dt.items.add(compressedFile);
-                            input.dataset.skipCompress = '1';
-                            input.files = dt.files;
-                            input.dispatchEvent(new Event('change', { bubbles: true }));
-                        } catch (err) {
-                            // Fallback: keep original file if DataTransfer is unsupported
-                        }
-                    }, outputType, 0.82);
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
+                const dt = new DataTransfer();
+                processed.forEach(f => dt.items.add(f));
+                input.dataset.skipCompress = '1';
+                input.files = dt.files;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            } catch (err) {
+                // Keep original files if DataTransfer/canvas fails
+            }
         }, true);
     </script>
 

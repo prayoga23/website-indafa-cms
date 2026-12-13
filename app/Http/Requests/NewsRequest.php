@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PublicStorageHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
 class NewsRequest extends FormRequest
@@ -26,10 +27,13 @@ class NewsRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
-            'thumbnail.image' => 'File thumbnail harus berupa gambar yang valid.',
-            'thumbnail.mimes' => 'Format gambar thumbnail harus JPG, JPEG, PNG, WEBP, SVG, atau GIF.',
-            'thumbnail.max' => 'Ukuran gambar thumbnail maksimal 10 MB.',
-        ];
+        return array_merge(
+            PublicStorageHelper::validationMessages([
+                'thumbnail' => ['label' => 'Thumbnail berita', 'max_mb' => 10],
+            ]),
+            [
+                'thumbnail.mimes' => 'Format gambar thumbnail harus JPG, JPEG, PNG, WEBP, SVG, atau GIF.',
+            ]
+        );
     }
 }

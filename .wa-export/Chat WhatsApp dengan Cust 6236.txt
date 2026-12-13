@@ -1,0 +1,226 @@
+11/12/26 19.46 - Pesan dan telepon terenkripsi secara end-to-end. Hanya orang di obrolan ini yang bisa membaca, mendengarkan, atau membagikannya. *Pelajari selengkapnya*.
+11/12/26 19.52 - Prayoga Nugroho: kirim ulang chat mu kepencet kehapus semua obrolan malahan. Sabar aku lagi bimbingan soalnya
+11/12/26 19.53 - Prayoga Nugroho: yang direvisi mana aja.
+11/12/26 19.53 - Prayoga Nugroho: atau gk export chat aja deh
+11/12/26 19.55 - Prayoga Nugroho: Langkah 1
+Buka WhatsApp, lalu masuk ke chat pribadi atau grup yang ingin diekspor.
+Langkah 2
+Tekan ikon titik tiga (⋮) di pojok kanan atas, pilih Lainnya (More).
+Langkah 3
+Pilih Ekspor chat (Export chat).
+Langkah 4
+Pilih
+Sertakan media: teks, foto, video, dan dokumen (sesuai batas ekspor).
+11/12/26 19.56 - Cust 6236: astagaa
+11/12/26 19.57 - Cust 6236: aku uda nunggu 2x bimbingan + 1 pengawas ujian
+11/12/26 19.57 - Cust 6236: dari siang tadi kan ga ada bimbingan
+11/12/26 19.57 - Cust 6236: sama-sama klien
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0053.jpg (file terlampir)
+sama image di berita nya ga tampil + dia tanggal upload nya tu pengennya custom mas soalnya mau manipulasi tahun2 sebelumnya mau tak isi 😅
+11/12/26 20.00 - Cust 6236: 
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0054.jpg (file terlampir)
+terus dokumennya pengen dikasi judul (untuk pemisah kategori), jadi kalo misal nanti ada kategori baru dia ada di tabel bawah yang ada judulnya lain kayak coretan ini. 
+
+gimana tampilannya wes penting intinya gitu
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0055.jpg (file terlampir)
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0056.jpg (file terlampir)
+kayanya perlu revisi manggil pengumumannya bagian ini, yg di admin sama tampilan depan berbeda
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0057.jpg (file terlampir)
+di admin ada, di depan ga tampil profil dosennya
+11/12/26 20.00 - Cust 6236: btw aku lagi cek recheck yg prodi PAI ini ya dari tadi itu ss nya
+11/12/26 20.00 - Cust 6236: tampilan dokumen error mas
+11/12/26 20.00 - Cust 6236: oah ada missing something
+11/12/26 20.00 - Cust 6236: berita di hlm prodi PAI ini, ketika di klik
+11/12/26 20.00 - Cust 6236: dia pindah ke hlm indafa depan
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0058.jpg (file terlampir)
+tapi di berita indafa depan itu uda bagus, karena dia menampilkan berita yg di upload di prodi juga ditampilkan disini.
+
+jadi, berita yg di up prodi itu bisa tampil di 3 laman
+1. hlm awal prodi sendiri (belum)
+2. hlm depan fakultas (masi error si tampilan fakultas) tapi isoke, mau fokus ke prodi dulu aja
+2. hlm awal indafa (done ✅)
+
+tapi ketika dibuka, dia harusnya tetap mengarah / ada di hlm prodi, karena si berita ini memang milik prodi
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0059.jpg (file terlampir)
+custom tgl belum bisa, tapi status succes
+
+auto foto langsung custom pakai ini kalau ga upload foto, bagus juga, tp nanti diganti gambar pake gambar kosong gitu seolah2 kayak gambar foto profil kalo kosong
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0060.jpg (file terlampir)
+bagian berita kalau di klik selengkapnya ga munculin gambar di selengkapnya?
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0061.jpg (file terlampir)
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0062.jpg (file terlampir)
+tapi di berita indafa depan itu uda bagus, karena dia menampilkan berita yg di upload di prodi juga ditampilkan disini.
+
+jadi, berita yg di up prodi itu bisa tampil di 3 laman
+1. hlm awal prodi sendiri (belum)
+2. hlm depan fakultas (masi error si tampilan fakultas) tapi isoke, mau fokus ke prodi dulu aja
+2. hlm awal indafa (done ✅)
+
+tapi ketika dibuka, dia harusnya tetap mengarah / ada di hlm prodi, karena si berita ini memang milik prodi
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0063.jpg (file terlampir)
+custom tgl belum bisa, tapi status succes
+
+auto foto langsung custom pakai ini kalau ga upload foto, bagus juga, tp nanti diganti gambar pake gambar kosong gitu seolah2 kayak gambar foto profil kalo kosong
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0065.jpg (file terlampir)
+bagian berita kalau di klik selengkapnya ga munculin gambar di selengkapnya?
+11/12/26 20.00 - Cust 6236: ‎IMG-20261211-WA0064.jpg (file terlampir)
+11/12/26 20.11 - Prayoga Nugroho: oke masih dikerjakan
+11/12/26 21.07 - Cust 6236: gimana
+12/12/26 05.37 - Cust 6236: lah astagaa mana mas
+12/12/26 05.38 - Cust 6236: aku mau rapat, tp web nya masih error revisinya. yaapa sii
+12/12/26 05.38 - Cust 6236: orang kok dijanjiin2 trs wes disuru nunggu mulu aku oke in
+12/12/26 07.50 - Cust 6236: mana mas
+12/12/26 07.51 - Prayoga Nugroho: iya tinggal upload doang
+12/12/26 07.52 - Prayoga Nugroho: tinggal update ke hosting
+12/12/26 07.52 - Cust 6236: kirim file juga coba, kayanya laptop aku uda support
+12/12/26 07.52 - Prayoga Nugroho: ‎IMG-20261212-WA0006.jpg (file terlampir)
+masih jaga ujian di sekolah. Hbis ini. Istirahat tk kirim jm 09.00
+12/12/26 07.52 - Prayoga Nugroho: oke
+12/12/26 07.53 - Cust 6236: anjayy 2x ujian
+12/12/26 07.53 - Prayoga Nugroho: wkwkwk ya yalah namanya juga jadi guru gimana sih
+12/12/26 07.53 - Prayoga Nugroho: Gua kan kerja nya guru skrg. Tahun depan tuh mau resign. Kerja di perusahaan
+12/12/26 07.54 - Cust 6236: bukan masalah gitu, dikirim tadi pas selesai mgerjain langsung kan bisa. aku sampe nunggu km 2x ujian. orang nunggu
+12/12/26 07.54 - Cust 6236: urusan lu kerja dimana, gue klien!!
+12/12/26 07.54 - Prayoga Nugroho: ya namanya juga ngoding mah gk bisa kelar cepet
+12/12/26 07.54 - Prayoga Nugroho: apalagi itu website mu skala besar
+12/12/26 07.54 - Cust 6236: janjinya bentar2 mulu, janjinya tu yg pasti
+12/12/26 10.08 - Cust 6236: udah jam 10
+12/12/26 11.20 - Cust 6236: sudah jam 11
+12/12/26 12.05 - Cust 6236: udah jam 12. upload dari jam 9 loading kah 🙂
+12/12/26 12.37 - Cust 6236: ???????
+12/12/26 12.38 - Cust 6236: gimana sih mas
+12/12/26 12.38 - Cust 6236: gak jelasss
+12/12/26 12.57 - Cust 6236: CEPET KIRIM MAS, UDAH JAM 1 AKU ADA RAPAT
+12/12/26 13.57 - Prayoga Nugroho: ‎IMG-20261212-WA0041.jpg (file terlampir)
+12/12/26 13.58 - Prayoga Nugroho: ‎IMG-20261212-WA0042.jpg (file terlampir)
+12/12/26 13.58 - Prayoga Nugroho: Sudah selesai
+12/12/26 13.58 - Cust 6236: coba kirim
+12/12/26 13.59 - Prayoga Nugroho: ‎IMG-20261212-WA0043.jpg (file terlampir)
+12/12/26 13.59 - Prayoga Nugroho: Ok lagi kirim
+12/12/26 14.01 - Prayoga Nugroho: <Media tidak disertakan>
+kampus-cms.zip
+12/12/26 14.01 - Prayoga Nugroho: ‎IMG-20261212-WA0044.jpg (file terlampir)
+12/12/26 14.01 - Prayoga Nugroho: ‎IMG-20261212-WA0046.jpg (file terlampir)
+12/12/26 14.02 - Cust 6236: ‎IMG-20261212-WA0045.jpg (file terlampir)
+yang dosen mas
+12/12/26 14.06 - Cust 6236: ‎IMG-20261212-WA0047.jpg (file terlampir)
+sama persis kayak yang ini tampilannya, kasih tampil dan cms aja biar isi sendiri nanti
+12/12/26 14.06 - Cust 6236: ‎IMG-20261212-WA0048.jpg (file terlampir)
+12/12/26 14.06 - Prayoga Nugroho: ok nanti dulu
+12/12/26 14.06 - Cust 6236: okee
+12/12/26 14.06 - Cust 6236: makasiii
+12/12/26 14.52 - Cust 6236: gakbisa di download
+12/12/26 15.18 - Prayoga Nugroho: 🥴
+12/12/26 15.24 - Cust 6236: ‎IMG-20261212-WA0051.jpg (file terlampir)
+visi misi error ternyata pas mau submit
+12/12/26 15.41 - Cust 6236: gmn berarti mas kalo gabs kirim, km up ke github dulu coba
+12/12/26 16.36 - Prayoga Nugroho: ya nanti tk kirim. baru bangun aku
+12/12/26 19.06 - Prayoga Nugroho: https://github.com/prayoga23/website-indafa-cms
+12/12/26 19.06 - Anda menyematkan pesan.
+12/12/26 19.06 - Prayoga Nugroho: Itu ya. Link Github nya
+12/12/26 19.57 - Prayoga Nugroho: Ini lagi tk benerin
+12/12/26 19.58 - Prayoga Nugroho: Setiap perbaikan selalu ter update di github itu. Krn VPS ku nyambung sm Github ku
+12/12/26 20.22 - Cust 6236: ‎IMG-20261212-WA0071.jpg (file terlampir)
+yang aku download di github versi lama ya
+12/12/26 20.23 - Prayoga Nugroho: baru itu
+12/12/26 20.23 - Prayoga Nugroho: kmu chrome napa
+12/12/26 20.25 - Cust 6236: ‎IMG-20261212-WA0073.jpg (file terlampir)
+yang di my id kan ini
+12/12/26 20.25 - Cust 6236: berbeda
+12/12/26 20.26 - Prayoga Nugroho: ya itu. Emng di aku muncul gitu malahan
+12/12/26 20.27 - Prayoga Nugroho: Ini emng diganti gini soalnya buat coba²
+12/12/26 20.28 - Cust 6236: itu aku yg ganti bjir kemarin
+12/12/26 20.32 - Cust 6236: ‎IMG-20261212-WA0075.jpg (file terlampir)
+ini gabs login karena data user nya belum ada kah? di database yang baru aku generate?
+12/12/26 20.34 - Prayoga Nugroho: Kmu ngerti laravel gk
+12/12/26 20.34 - Prayoga Nugroho: belum di migrate itu
+13/12/26 07.07 - Cust 6236: udah di migrate
+13/12/26 08.27 - Cust 6236: ‎IMG-20261213-WA0000.jpg (file terlampir)
+aku kemarin ga ikut rapat jam 12 siang karena km gabales dan kirim progress baru di jam 2 siang mas. dan ini fatal bgt sii merugikan nama baik aku dikampus :((
+13/12/26 08.28 - Cust 6236: aku minta tolong bantu aku selesaikan web nya sebelum 2027 ya mas, dan minta tolong fastresp nya nanti aku akan update revisi segera tiap selesai cek web nyaa.
+
+biar kita sama enak, km selesai tanggungan dan aku bisa segera lunasi sisanya setelah web selesai semua revisinya 🙏🏻
+13/12/26 09.14 - Prayoga Nugroho: Oke siap
+13/12/26 09.31 - Cust 6236: mas kelebihan kalo kita pegang alamat hosting ini apa? apakah tidak punya akses kesana bisa menjadi keterbatasan kita untuk develop web nya?
+13/12/26 09.33 - Prayoga Nugroho: Gk. Justru lebih enak
+13/12/26 11.22 - Prayoga Nugroho: Silahkan di cek Sudah slesai aku perbaiki . Nanti malam kita google meet <Pesan ini diedit>
+13/12/26 12.43 - Cust 6236: di my id atau github?
+13/12/26 12.44 - Prayoga Nugroho: my.id
+13/12/26 12.48 - Cust 6236: ‎IMG-20261213-WA0013.jpg (file terlampir)
+pas mau simpen visi misi
+13/12/26 12.49 - Prayoga Nugroho: Haduh kenapa masih erorr sih
+13/12/26 12.49 - Cust 6236: visi bisa
+13/12/26 12.49 - Cust 6236: misi gabisa
+13/12/26 12.50 - Prayoga Nugroho: Kirim teks nya
+13/12/26 12.55 - Cust 6236: eh udah tak reload, bentar
+13/12/26 12.56 - Cust 6236: ‎IMG-20261213-WA0014.jpg (file terlampir)
+nah udah bisa nambah berita, dengan tahun custom ✅
+13/12/26 12.56 - Cust 6236: ‎IMG-20261213-WA0015.jpg (file terlampir)
+tapi gambar nya gabisa
+13/12/26 12.56 - Cust 6236: ga muncul
+13/12/26 12.58 - Cust 6236: ‎IMG-20261213-WA0016.jpg (file terlampir)
+SQLSTATE[08S01]: Communication link failure: 1153 Got a packet bigger than 'max_allowed_packet' bytes (Connection: mysql, SQL: update `pages` set `excerpt` = { "name": "PENDIDIKAN AGAMA ISLAM", "degree": "S1", "graduate_degree": "S.Pd. (Sarjana Pendidikan)", "accreditation": "B", "tagline": "Menebar Ilmu, Membentuk Akhlak, Membangun Peradaban.", "head_name": "Nur Azizeh, S.Pd., M.Pd.", "head_title": "Ketua Program Studi", "head_quote": "Mendidik calon guru dan pendidik agama Islam yang berakhlak mulia, menguasai ilmu pedagogi\r\nmodern, serta siap menjadi teladan bagi generasi bangsa.", "head_photo": "portals\/prodi\/TfTW9J26kaL5GyoTjzfnXAta1X8xJwhBttNVPT6S.png", "secretary_name": "Destatil Maghfiroh, S.Pd., M.Pd.", "secretary_photo": "portals\/prodi\/X0l2QhEMjXPUosEaKrf6vbuSbALHPxIAnI9hHCOC.jpg", "description": "Program Studi Pendidikan Agama Islam (S1) merupakan salah satu program studi yang berada di bawah naungan Institut Agama Islam Darul Falah (INDAFA) Bondowoso. Program studi ini berdiri sejak diresmik
+13/12/26 12.58 - Prayoga Nugroho: ‎IMG-20261213-WA0017.jpg (file terlampir)
+13/12/26 12.58 - Prayoga Nugroho: Bisa gini loh visi & misi
+13/12/26 12.59 - Prayoga Nugroho: Bntar aku cek
+13/12/26 12.59 - Cust 6236: indafa itu
+13/12/26 12.59 - Cust 6236: Prodi PAI berarti yg gabisa ini
+13/12/26 13.00 - Cust 6236: prodi lainnya bisa gak ya, tp aku cuma cek 1 doang ini sek. maksudku kalo 1 oke  tu nanti disamakan ke semuanya dah <Pesan ini diedit>
+13/12/26 13.01 - Cust 6236: eh yang lain bisa, aku nyoba HKI
+13/12/26 13.26 - Cust 6236: aman mas? masih perbaiki? atau aku kirim lagi nih yang lain
+13/12/26 13.26 - Prayoga Nugroho: kirim aja.
+13/12/26 13.27 - Prayoga Nugroho: Gk bisa hari ini ya. Baru besok
+13/12/26 13.27 - Prayoga Nugroho: Kepala ku lagi migrain
+13/12/26 13.27 - Prayoga Nugroho: Overload tugas banyak
+13/12/26 13.28 - Prayoga Nugroho: Gk usah deh
+13/12/26 13.28 - Prayoga Nugroho: Tk cek sendiri aja. Nanti aku login satu persatu
+13/12/26 13.28 - Cust 6236: aku masih gakan cek yang lainnya, mau fiks kan 1 prodi dulu
+13/12/26 13.29 - Prayoga Nugroho: Oke nanti aku cek satu persatu per prodi. Untuk halaman utama aman berarti ?
+13/12/26 13.30 - Prayoga Nugroho: Meskipun terkadang gambar nya nge load nya agak lama. Karena VPS nya terbatas. Kecepatan nya
+13/12/26 13.30 - Prayoga Nugroho: Blom tk tambahi
+13/12/26 13.31 - Prayoga Nugroho: Tpi gk tahu ya klau di kmu. Website nya lemot gk ?
+13/12/26 13.42 - Cust 6236: ‎IMG-20261213-WA0057.jpg (file terlampir)
+untuk tabel aku prefer desain sebelumnya, cuma butuh judul tabel kayak misal contohnya gini
+
+*- arsip akreditasi*
+1. sajkdaj
+2. sjkdnakjsnsa
+
+*- arsip kelulusan mahasiswa*
+1. sajkdaj
+2. sjkdnakjsnsa
+13/12/26 13.42 - Cust 6236: ‎IMG-20261213-WA0058.jpg (file terlampir)
+yg ini terlalu ramai, tulisan tautan2 gak perlu, tahun gak usa, aksi nya pakai satu kata aja (buka)
+13/12/26 13.44 - Cust 6236: normal
+13/12/26 13.46 - Prayoga Nugroho: Ya perlu itu namanya
+13/12/26 13.47 - Prayoga Nugroho: button nya tinggal ganti buka
+13/12/26 13.51 - Cust 6236: iya gausa tulisan kecil aja maksudnya
+13/12/26 13.54 - Cust 6236: berarti besok mau lanjut revisi lagi?
+13/12/26 13.55 - Prayoga Nugroho: iya
+13/12/26 13.55 - Cust 6236: jam berapa
+13/12/26 13.55 - Cust 6236: biar aku chatt
+13/12/26 13.55 - Prayoga Nugroho: jm 2 siang. Baru nyampe rumah
+13/12/26 13.55 - Cust 6236: punya waktu 2 minggu cukup ya :((
+13/12/26 13.55 - Prayoga Nugroho: Cukup
+13/12/26 13.55 - Cust 6236: jangan lama2
+13/12/26 13.55 - Prayoga Nugroho: asal jangan di spam aja. Udh paham kok
+13/12/26 13.56 - Cust 6236: cuma ngasih request
+13/12/26 13.56 - Cust 6236: spam karena gabalas
+13/12/26 13.56 - Prayoga Nugroho: ntar aku cek satu persatu
+13/12/26 13.56 - Cust 6236: ok
+13/12/26 13.56 - Cust 6236: besok ku chatt
+13/12/26 13.56 - Cust 6236: jgn sampe jam 2 siang u bilang, tunggu masih mau zoom jam 3 sore
+13/12/26 13.59 - Cust 6236: tadi pagi aku kena serangan fajar, karena ada kemunculan web dari kampus sebelah.
+
+ini web nya:
+
+https://pba.iainurulhuda.ac.id
+
+https://iainurulhuda.ac.id/university-of-zawiyah-libya-dan-stai-nurul-huda-kapongan-resmi-implementasikan-moa-melalui-seminar-internasional-bahasa-arab/
+13/12/26 13.59 - Cust 6236: mangkanya aku kena serang karena gada progress
+13/12/26 14.00 - Cust 6236: pas ku cek, waa bagus juga ya tampilan kampus sebelah
+13/12/26 14.01 - Cust 6236: ‎IMG-20261213-WA0060.jpg (file terlampir)
+mungkin bisa di akali background2 abu kaya gini bisa di upload foto, biar nanti aku buatkan desain foto dan up kesitu
+13/12/26 14.01 - Cust 6236: ‎IMG-20261213-WA0061.jpg (file terlampir)
+at least biar aga berwana kegini aja, background juga mensupport keliatannya
+13/12/26 14.11 - Prayoga Nugroho: oke

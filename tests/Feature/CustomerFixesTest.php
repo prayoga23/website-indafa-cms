@@ -140,11 +140,11 @@ class CustomerFixesTest extends TestCase
 
     public function test_academic_document_scoping_category_grouping_and_rbac(): void
     {
-        // Dosen PAI creates two documents in two different categories for prodi:pai
+        // Dosen PAI creates documents in two sub-bab tables for prodi:pai
         $this->actingAs($this->dosenPai)
             ->post(route('admin.document.store'), [
-                'name' => 'Pedoman Skripsi PAI',
-                'category_title' => 'Panduan Akademik',
+                'name' => 'Akreditasi Jurusan A',
+                'category_title' => 'Data Arsip Akreditasi',
                 'target_scope' => 'prodi:pai',
                 'target_section' => 'dokumen',
                 'file_path' => 'https://drive.google.com/file/d/abc123/view',
@@ -154,11 +154,33 @@ class CustomerFixesTest extends TestCase
 
         $this->actingAs($this->dosenPai)
             ->post(route('admin.document.store'), [
-                'name' => 'SK Akreditasi PAI',
-                'category_title' => 'Akreditasi Prodi',
+                'name' => 'Akreditasi Jurusan B',
+                'category_title' => 'Data Arsip Akreditasi',
+                'target_scope' => 'prodi:pai',
+                'target_section' => 'dokumen',
+                'file_path' => 'https://drive.google.com/file/d/abc124/view',
+                'year' => 2026,
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($this->dosenPai)
+            ->post(route('admin.document.store'), [
+                'name' => 'Data 1',
+                'category_title' => 'Data Arsip Kelulusan Mahasiswa',
                 'target_scope' => 'prodi:pai',
                 'target_section' => 'dokumen',
                 'file_path' => 'https://drive.google.com/file/d/def456/view',
+                'year' => 2026,
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($this->dosenPai)
+            ->post(route('admin.document.store'), [
+                'name' => 'Data 2',
+                'category_title' => 'Data Arsip Kelulusan Mahasiswa',
+                'target_scope' => 'prodi:pai',
+                'target_section' => 'dokumen',
+                'file_path' => 'https://drive.google.com/file/d/def457/view',
                 'year' => 2026,
             ])
             ->assertRedirect();
@@ -187,14 +209,20 @@ class CustomerFixesTest extends TestCase
             'user_id' => $this->superAdmin->id,
         ]);
 
-        // Verify /prodi-pai/akademik/dokumen renders both categories with separate numbered headings
+        // Verify /prodi-pai/akademik/dokumen renders one table per sub-bab, numbered per group
         $paiDocsResponse = $this->get('/prodi-pai/akademik/dokumen');
         $paiDocsResponse->assertStatus(200);
-        $paiDocsResponse->assertSee('Pedoman Skripsi PAI');
-        $paiDocsResponse->assertSee('SK Akreditasi PAI');
-        $paiDocsResponse->assertSee('Panduan Akademik');
-        $paiDocsResponse->assertSee('Akreditasi Prodi');
+        $paiDocsResponse->assertSee('Data Arsip Akreditasi');
+        $paiDocsResponse->assertSee('Akreditasi Jurusan A');
+        $paiDocsResponse->assertSee('Akreditasi Jurusan B');
+        $paiDocsResponse->assertSee('Data Arsip Kelulusan Mahasiswa');
+        $paiDocsResponse->assertSee('Data 1');
+        $paiDocsResponse->assertSee('Data 2');
+        $paiDocsResponse->assertSee('Buka');
+        $paiDocsResponse->assertDontSee('Tautan Cloud / Drive');
+        $paiDocsResponse->assertDontSee('Buka Dokumen');
         $paiDocsResponse->assertDontSee('Statuta Kampus');
+        $this->assertEquals(2, substr_count($paiDocsResponse->getContent(), 'document-subbab-title'));
 
         // Verify global /dokumen shows Statuta Kampus in its own category table
         $globalResponse = $this->get('/dokumen');
@@ -203,11 +231,11 @@ class CustomerFixesTest extends TestCase
         $globalResponse->assertSee('Regulasi Kampus');
 
         // Verify update works
-        $paiDoc = AcademicDocument::where('name', 'Pedoman Skripsi PAI')->firstOrFail();
+        $paiDoc = AcademicDocument::where('name', 'Akreditasi Jurusan A')->firstOrFail();
         $this->actingAs($this->dosenPai)
             ->put(route('admin.document.update', $paiDoc->id), [
-                'name' => 'Pedoman Skripsi PAI Revisi',
-                'category_title' => 'Panduan Akademik',
+                'name' => 'Akreditasi Jurusan A Revisi',
+                'category_title' => 'Data Arsip Akreditasi',
                 'target_scope' => 'prodi:pai',
                 'target_section' => 'dokumen',
                 'file_path' => 'https://drive.google.com/file/d/abc123/view',
@@ -217,7 +245,7 @@ class CustomerFixesTest extends TestCase
 
         $this->assertDatabaseHas('academic_documents', [
             'id' => $paiDoc->id,
-            'name' => 'Pedoman Skripsi PAI Revisi',
+            'name' => 'Akreditasi Jurusan A Revisi',
         ]);
     }
 

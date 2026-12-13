@@ -11,7 +11,7 @@
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
                 <h4><i class="fas fa-link text-warning"></i> Manajemen Dokumen &amp; Tautan Berkas</h4>
-                <p>Sematkan link Google Drive / Google Docs, pilih kategori pemisah tabel, dan tentukan halaman publik tujuannya.</p>
+                <p>Sematkan link Google Drive / Google Docs, isi judul sub bab untuk memisah tabel, dan tentukan halaman publik tujuannya.</p>
             </div>
             <span class="badge bg-white text-emerald-800 text-xs px-3 py-2 rounded-full font-bold shadow-sm">
                 <i class="fab fa-google-drive text-emerald-600 me-1"></i> Cloud Drive &amp; Documents
@@ -91,17 +91,17 @@
                             </select>
                         </div>
 
-                        {{-- JUDUL KATEGORI / PEMISAH TABEL --}}
+                        {{-- JUDUL SUB BAB / PEMISAH TABEL --}}
                         <div class="mb-3">
                             <label class="form-label-custom">
-                                <span>Judul Kategori / Pemisah Tabel</span>
-                                <span class="badge-opt">Opsional (Pemisah Tabel)</span>
+                                <span>Judul Sub Bab (Pemisah Tabel)</span>
+                                <span class="badge-opt">Opsional</span>
                             </label>
                             <input type="text"
                                    name="category_title"
                                    list="category-suggestions"
                                    class="form-control-custom @error('category_title') border-rose-500 @enderror"
-                                   placeholder="Contoh: 1. Pedoman Skripsi / 2. Formulir Akademik"
+                                   placeholder="Contoh: Data Arsip Akreditasi"
                                    value="{{ old('category_title') }}">
                             <datalist id="category-suggestions">
                                 @foreach($existingCategories as $cat)
@@ -110,7 +110,7 @@
                             </datalist>
                             <div class="form-hint">
                                 <i class="fas fa-layer-group"></i>
-                                <span>Dokumen dengan judul kategori yang sama akan tampil dalam 1 tabel tersendiri. Isi kategori baru untuk membuat tabel baru di bawahnya.</span>
+                                <span>Satu judul sub bab = satu tabel. Contoh: Data Arsip Akreditasi (tabel 1), Data Arsip Kelulusan Mahasiswa (tabel 2 di bawahnya). Nomor urut 1, 2, 3 diulang di setiap sub bab.</span>
                             </div>
                         </div>
 
@@ -380,8 +380,8 @@
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label-custom"><span>Judul Kategori / Pemisah Tabel</span></label>
-                        <input type="text" name="category_title" id="edit_doc_category" list="category-suggestions" class="form-control-custom" placeholder="Opsional (contoh: Pedoman Akademik)">
+                        <label class="form-label-custom"><span>Judul Sub Bab (Pemisah Tabel)</span></label>
+                        <input type="text" name="category_title" id="edit_doc_category" list="category-suggestions" class="form-control-custom" placeholder="Contoh: Data Arsip Akreditasi">
                     </div>
                     <div class="mb-3">
                         <label class="form-label-custom"><span>Nama / Judul Dokumen</span></label>

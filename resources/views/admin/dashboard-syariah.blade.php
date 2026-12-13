@@ -293,7 +293,7 @@
                                     <a href="{{ route('admin.study-programs.edit', $prodi->id) }}" class="btn btn-link text-dark px-2 mb-0" title="Edit Data">
                                         <i class="material-symbols-rounded text-sm">edit</i>
                                     </a>
-                                    <a href="{{ route('frontend.prodi.index', $prodi->slug ?? 'hki') }}" target="_blank" class="btn btn-link text-secondary px-2 mb-0" title="Web Publik">
+                                    <a href="{{ route('frontend.prodi.index', \App\Support\CampusScopeResolver::resolveProdiCodeForStudyProgram($prodi) ?? 'hki') }}" target="_blank" class="btn btn-link text-secondary px-2 mb-0" title="Web Publik">
                                         <i class="material-symbols-rounded text-sm">visibility</i>
                                     </a>
                                 </td>

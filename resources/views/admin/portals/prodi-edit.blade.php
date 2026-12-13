@@ -45,7 +45,15 @@
                 </h4>
                 <p>Ubah banner hero, sambutan kaprodi, visi misi, sejarah, kontak layanan, dan konten prodi tanpa coding.</p>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.news.create', ['prodi' => $prodi]) }}" class="btn btn-sm btn-warning text-dark mb-0 font-weight-bold shadow-xs d-inline-flex align-items-center">
+                    <i class="material-symbols-rounded text-xs me-1">post_add</i>
+                    <span>Upload Berita {{ $config['badge'] }}</span>
+                </a>
+                <a href="{{ route('admin.news.index') }}" class="btn btn-sm btn-outline-light mb-0 d-inline-flex align-items-center">
+                    <i class="material-symbols-rounded text-xs me-1">newspaper</i>
+                    <span>Daftar Berita</span>
+                </a>
                 <a href="{{ route('admin.portal-prodi.index') }}" class="btn btn-sm btn-outline-light mb-0">
                     <i class="material-symbols-rounded text-xs me-1 align-middle">arrow_back</i> Semua Prodi
                 </a>
@@ -420,7 +428,7 @@
 
                 <div class="row g-3">
                     <div class="col-12">
-                        <textarea id="editor-prodi" name="content" class="form-control">{!! old('content', $data['content']) !!}</textarea>
+                        <textarea id="editor-prodi" name="content" class="form-control">{{ old('content', $data['content']) }}</textarea>
                     </div>
                 </div>
             </div>
@@ -452,26 +460,8 @@
 @endsection
 
 @push('js')
-<script src="https://cdn.ckeditor.com/ckeditor5/40.0.0/classic/ckeditor.js"></script>
+@include('admin.partials.ckeditor-upload', ['selector' => '#editor-prodi', 'folder' => 'portals', 'compactToolbar' => true])
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    var editorEl = document.querySelector('#editor-prodi');
-    if (editorEl) {
-        ClassicEditor
-            .create(editorEl, {
-                toolbar: [
-                    'heading', '|',
-                    'bold', 'italic', 'underline', 'link', '|',
-                    'bulletedList', 'numberedList', 'blockQuote', '|',
-                    'insertTable', 'undo', 'redo'
-                ]
-            })
-            .catch(error => {
-                console.error(error);
-            });
-    }
-});
-
 function previewImage(input, targetId) {
     if (input.files && input.files[0]) {
         var reader = new FileReader();

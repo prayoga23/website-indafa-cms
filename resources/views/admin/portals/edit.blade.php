@@ -433,24 +433,5 @@
 @endsection
 
 @push('js')
-<script src="https://cdn.ckeditor.com/ckeditor5/40.0.0/classic/ckeditor.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    var editorEl = document.querySelector('#editor-portal');
-    if (editorEl) {
-        ClassicEditor
-            .create(editorEl, {
-                toolbar: [
-                    'heading', '|',
-                    'bold', 'italic', 'underline', 'link', '|',
-                    'bulletedList', 'numberedList', 'blockQuote', '|',
-                    'insertTable', 'undo', 'redo'
-                ]
-            })
-            .catch(error => {
-                console.error(error);
-            });
-    }
-});
-</script>
+@include('admin.partials.ckeditor-upload', ['selector' => '#editor-portal', 'folder' => 'portals', 'compactToolbar' => true])
 @endpush

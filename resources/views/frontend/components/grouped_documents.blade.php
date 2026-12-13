@@ -5,31 +5,25 @@
 @endphp
 
 @if(isset($groupedDocuments) && $groupedDocuments->count() > 0)
-    <div class="d-flex flex-column gap-4">
+    <div class="d-flex flex-column gap-5 document-subbab-list">
         @foreach($groupedDocuments as $categoryTitle => $docs)
-            <div class="document-category-section">
+            <div class="document-subbab">
                 @if($showCategoryHeadings)
-                    <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: rgba(0, 0, 0, 0.08) !important;">
-                        <h4 class="fw-bold mb-0 d-flex align-items-center gap-2" style="color: {{ $accentColor }}; font-size: 1.15rem;">
-                            <span class="badge rounded-pill text-white px-2.5 py-1" style="background: {{ $accentColor }}; font-size: 0.8rem;">
-                                {{ $loop->iteration }}
-                            </span>
-                            <span>{{ $categoryTitle }}</span>
-                        </h4>
-                        <span class="badge bg-light text-secondary border small">{{ $docs->count() }} Dokumen</span>
-                    </div>
+                    <h3 class="document-subbab-title fw-bold mb-3 d-flex align-items-center gap-2" style="color: {{ $accentColor }}; font-size: 1.2rem;">
+                        <span class="document-subbab-marker" aria-hidden="true" style="color: {{ $accentColor }};">—</span>
+                        <span>{{ $categoryTitle }}</span>
+                    </h3>
                 @endif
 
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table align-middle mb-0 document-subbab-table">
                             <thead class="text-white" style="background: {{ $accentColor }};">
                                 <tr>
-                                    <th scope="col" class="py-3 px-3 text-center" style="width: 65px;">No.</th>
-                                    <th scope="col" class="py-3 px-3">Nama Dokumen</th>
-                                    <th scope="col" class="py-3 text-center" style="width: 110px;">Tahun</th>
+                                    <th scope="col" class="py-3 px-3 text-center" style="width: 70px;">No.</th>
+                                    <th scope="col" class="py-3 px-3">Nama File</th>
                                     <th scope="col" class="py-3 text-center" style="width: 120px;">Jenis</th>
-                                    <th scope="col" class="py-3 text-center" style="width: 170px;">Aksi</th>
+                                    <th scope="col" class="py-3 text-center" style="width: 130px;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -54,32 +48,24 @@
                                         <td class="py-3 px-3">
                                             <div class="d-flex align-items-center gap-2">
                                                 <i class="bi {{ $iconClass }} fs-5 flex-shrink-0"></i>
-                                                <div>
-                                                    <span class="fw-semibold text-dark d-block">{{ $doc->name }}</span>
-                                                    @if($doc->isExternal())
-                                                        <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">
-                                                            <i class="bi bi-cloud-check text-success me-1"></i> Tautan Cloud / Drive
-                                                        </span>
-                                                    @endif
-                                                </div>
+                                                <span class="fw-semibold text-dark">{{ $doc->name }}</span>
                                             </div>
                                         </td>
-                                        <td class="text-center text-secondary font-monospace fw-medium">{{ $doc->year }}</td>
                                         <td class="text-center">
                                             <span class="badge bg-light text-dark border fw-semibold">{{ $doc->format_label }}</span>
                                         </td>
                                         <td class="text-center">
                                             @if($doc->isExternal())
                                                 <a href="{{ $doc->url }}" target="_blank" rel="noopener noreferrer"
-                                                   class="btn btn-sm text-white rounded-pill px-3 fw-semibold"
+                                                   class="btn btn-sm text-white rounded-pill px-4 fw-semibold"
                                                    style="background: {{ $accentColor }};">
-                                                    <i class="bi bi-box-arrow-up-right me-1"></i> Buka Dokumen
+                                                    Buka
                                                 </a>
                                             @else
                                                 <a href="{{ $doc->url }}" download target="_blank"
-                                                   class="btn btn-sm text-white rounded-pill px-3 fw-semibold"
+                                                   class="btn btn-sm text-white rounded-pill px-4 fw-semibold"
                                                    style="background: {{ $accentColor }};">
-                                                    <i class="bi bi-download me-1"></i> Unduh
+                                                    Unduh
                                                 </a>
                                             @endif
                                         </td>

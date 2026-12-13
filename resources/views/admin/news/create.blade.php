@@ -57,56 +57,7 @@
 </div>
 
 @push('js')
-<script src="https://cdn.ckeditor.com/ckeditor5/40.0.0/classic/ckeditor.js"></script>
-
-<script>
-class MyUploadAdapter {
-    constructor(loader) {
-        this.loader = loader;
-    }
-
-    upload() {
-        return this.loader.file
-            .then(file => new Promise((resolve, reject) => {
-                const formData = new FormData();
-                formData.append('upload', file);
-
-                fetch("{{ route('ckeditor.upload') }}", {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                    body: formData
-                })
-                .then(response => response.json())
-                .then(result => {
-                    resolve({
-                        default: result.url
-                    });
-                })
-                .catch(error => {
-                    reject(error);
-                });
-            }));
-    }
-
-    abort() {}
-}
-
-function MyCustomUploadAdapterPlugin(editor) {
-    editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
-        return new MyUploadAdapter(loader);
-    };
-}
-
-ClassicEditor
-    .create(document.querySelector('#editor'), {
-        extraPlugins: [MyCustomUploadAdapterPlugin]
-    })
-    .catch(error => {
-        console.error(error);
-    });
-</script>
+@include('admin.partials.ckeditor-upload', ['selector' => '#editor', 'folder' => 'news'])
 @endpush
 
 @endsection

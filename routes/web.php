@@ -302,20 +302,52 @@ Route::middleware('auth')->group(function () {
 
 
 Route::post('/admin/upload-image', function (Illuminate\Http\Request $request) {
-
-    if ($request->hasFile('upload')) {
-
-        $path = $request->file('upload')->store('news', 'public');
-
+    $uploadError = \App\Support\PublicStorageHelper::validateUploadedFile($request, 'upload', 'Gambar Editor', 10);
+    if ($uploadError !== null) {
         return response()->json([
-            'url' => asset('storage/' . $path)
-        ]);
+            'error' => ['message' => $uploadError],
+        ], 422);
     }
 
-    return response()->json([
-        'error' => 'No file uploaded'
-    ], 400);
-})->name('ckeditor.upload');
+    $validator = Illuminate\Support\Facades\Validator::make(
+        $request->all(),
+        [
+            'upload' => 'required|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'folder' => 'nullable|in:news,pages,announcements,portals',
+        ],
+        \App\Support\PublicStorageHelper::validationMessages([
+            'upload' => ['label' => 'Gambar Editor', 'max_mb' => 10],
+        ])
+    );
+
+    if ($validator->fails()) {
+        return response()->json([
+            'error' => ['message' => $validator->errors()->first('upload')],
+        ], 422);
+    }
+
+    try {
+        $folder = $request->input('folder', 'news');
+        if (! in_array($folder, ['news', 'pages', 'announcements', 'portals'], true)) {
+            $folder = 'news';
+        }
+
+        $path = \App\Support\PublicStorageHelper::storePublic(
+            $request->file('upload'),
+            $folder,
+            'Gambar Editor',
+            10
+        );
+
+        return response()->json([
+            'url' => asset('storage/' . $path),
+        ]);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'error' => ['message' => $e->getMessage()],
+        ], 500);
+    }
+})->middleware('auth')->name('ckeditor.upload');
 
 Route::prefix('admin')
     ->middleware(['auth'])

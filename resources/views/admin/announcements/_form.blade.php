@@ -186,14 +186,5 @@
 </div>
 
 @push('js')
-<script src="https://cdn.ckeditor.com/ckeditor5/40.0.0/classic/ckeditor.js"></script>
-<script>
-    if (document.querySelector('#editor')) {
-        ClassicEditor
-            .create(document.querySelector('#editor'))
-            .catch(error => {
-                console.error(error);
-            });
-    }
-</script>
+@include('admin.partials.ckeditor-upload', ['selector' => '#editor', 'folder' => 'announcements'])
 @endpush

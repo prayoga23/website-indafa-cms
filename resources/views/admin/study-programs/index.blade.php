@@ -82,14 +82,7 @@
                         <td>
 
                             @php
-                                $prodiCode = match($studyProgram->slug) {
-                                    'hukum-keluarga-islam' => 'hki',
-                                    'hukum-ekonomi-syariah' => 'hes',
-                                    'manajemen-bisnis-syariah' => 'mbs',
-                                    'ekonomi-syariah' => 'ekos',
-                                    'pendidikan-agama' => 'pai',
-                                    default => null
-                                };
+                                $prodiCode = \App\Support\CampusScopeResolver::resolveProdiCodeForStudyProgram($studyProgram);
                             @endphp
 
                             @if($prodiCode)

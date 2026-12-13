@@ -8,8 +8,8 @@ use App\Models\Faculty;
 use App\Models\News;
 use App\Models\StudyProgram;
 use App\Support\CampusScopeResolver;
+use App\Support\PublicStorageHelper;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class NewsController extends Controller
@@ -32,7 +32,14 @@ class NewsController extends Controller
         $defaultFacultyId = null;
         $defaultStudyProgramId = null;
 
-        if ($user && !$user->isSuperAdmin()) {
+        $requestedProdi = request()->query('prodi');
+        if ($requestedProdi && $user && $user->canAccessProdi($requestedProdi)) {
+            $scopedProdi = CampusScopeResolver::resolvePrimaryStudyProgram($requestedProdi);
+            if ($scopedProdi) {
+                $defaultStudyProgramId = $scopedProdi->id;
+                $defaultFacultyId = $scopedProdi->faculty_id ?? $defaultFacultyId;
+            }
+        } elseif ($user && !$user->isSuperAdmin()) {
             $defaultFacultyId = $user->faculty_id
                 ?? ($user->faculty_code ? CampusScopeResolver::resolveFaculty($user->faculty_code)?->id : null);
             $defaultStudyProgramId = $user->study_program_id
@@ -49,27 +56,23 @@ class NewsController extends Controller
 
     public function store(NewsRequest $request)
     {
-        if ($request->file('thumbnail') && !$request->file('thumbnail')->isValid()) {
-            $errorCode = $request->file('thumbnail')->getError();
-            $errorMsg = match ($errorCode) {
-                UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'Ukuran file gambar melebihi batas upload server. Silakan gunakan file gambar dengan ukuran di bawah 5 MB.',
-                UPLOAD_ERR_PARTIAL => 'File gambar hanya terunggah sebagian. Silakan coba lagi.',
-                default => 'Terjadi kendala saat mengunggah gambar (Kode: ' . $errorCode . ').',
-            };
-            return back()->withInput()->withErrors(['thumbnail' => $errorMsg]);
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'thumbnail', 'Thumbnail berita', 10)) {
+            return back()->withInput()->withErrors(['thumbnail' => $err]);
         }
 
         $thumbnail = null;
 
         if ($request->hasFile('thumbnail')) {
-            $stored = $request->file('thumbnail')->store('news', 'public');
-            if ($stored === false) {
-                return back()->withInput()->withErrors([
-                    'thumbnail' => 'Gagal menyimpan file gambar ke storage server. Pastikan folder storage/app/public dapat ditulis.',
-                ]);
+            try {
+                $thumbnail = PublicStorageHelper::storePublic(
+                    $request->file('thumbnail'),
+                    'news',
+                    'Thumbnail berita',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['thumbnail' => $e->getMessage()]);
             }
-            $thumbnail = $stored;
-            $this->mirrorPublicStorageFile($thumbnail);
         }
 
         $slug = $this->generateUniqueSlug($request->title);
@@ -115,34 +118,25 @@ class NewsController extends Controller
 
     public function update(NewsRequest $request, News $news)
     {
-        if ($request->file('thumbnail') && !$request->file('thumbnail')->isValid()) {
-            $errorCode = $request->file('thumbnail')->getError();
-            $errorMsg = match ($errorCode) {
-                UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'Ukuran file gambar melebihi batas upload server. Silakan gunakan file gambar dengan ukuran di bawah 5 MB.',
-                UPLOAD_ERR_PARTIAL => 'File gambar hanya terunggah sebagian. Silakan coba lagi.',
-                default => 'Terjadi kendala saat mengunggah gambar (Kode: ' . $errorCode . ').',
-            };
-            return back()->withInput()->withErrors(['thumbnail' => $errorMsg]);
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'thumbnail', 'Thumbnail berita', 10)) {
+            return back()->withInput()->withErrors(['thumbnail' => $err]);
         }
 
         $thumbnail = $news->thumbnail;
 
         if ($request->hasFile('thumbnail')) {
-            if ($news->thumbnail && $news->thumbnail !== '0') {
-                Storage::disk('public')->delete($news->thumbnail);
-                if (file_exists(public_path('storage/' . $news->thumbnail)) && !is_link(public_path('storage'))) {
-                    @unlink(public_path('storage/' . $news->thumbnail));
-                }
+            try {
+                $oldThumb = ($news->thumbnail && $news->thumbnail !== '0') ? $news->thumbnail : null;
+                $thumbnail = PublicStorageHelper::replacePublic(
+                    $request->file('thumbnail'),
+                    'news',
+                    $oldThumb,
+                    'Thumbnail berita',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['thumbnail' => $e->getMessage()]);
             }
-
-            $stored = $request->file('thumbnail')->store('news', 'public');
-            if ($stored === false) {
-                return back()->withInput()->withErrors([
-                    'thumbnail' => 'Gagal menyimpan file gambar ke storage server. Pastikan folder storage/app/public dapat ditulis.',
-                ]);
-            }
-            $thumbnail = $stored;
-            $this->mirrorPublicStorageFile($thumbnail);
         } elseif ($thumbnail === '0' || $thumbnail === 0) {
             $thumbnail = null;
         }
@@ -182,9 +176,7 @@ class NewsController extends Controller
 
     public function destroy(News $news)
     {
-        if ($news->thumbnail) {
-            Storage::disk('public')->delete($news->thumbnail);
-        }
+        PublicStorageHelper::deletePublic($news->thumbnail);
 
         $news->delete();
 
@@ -214,17 +206,5 @@ class NewsController extends Controller
         }
 
         return $slug;
-    }
-
-    private function mirrorPublicStorageFile(string $relativePath): void
-    {
-        $dest = public_path('storage/' . $relativePath);
-        if (!file_exists($dest)) {
-            $dir = dirname($dest);
-            if (!is_dir($dir)) {
-                @mkdir($dir, 0755, true);
-            }
-            @copy(storage_path('app/public/' . $relativePath), $dest);
-        }
     }
 }
