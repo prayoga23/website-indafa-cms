@@ -119,7 +119,7 @@
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="leader-card">
                     <div class="leader-card-img">
-                        <img src="{{ asset('storage/lecturers/3EjN4NWfMRn1AN2wWVV53chufmz3j88IDpHMBeSb.png') }}" alt="Ketua LP2M">
+                        <img src="{{ asset('assets/img/ketua-lpm.png') }}" alt="Ketua LP2M" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     </div>
                     <div class="leader-card-body">
                         <h5>Dr. Muhammad Ridwan, M.H.I</h5>
@@ -130,7 +130,7 @@
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="leader-card">
                     <div class="leader-card-img">
-                        <img src="{{ asset('assets/img/user.png') }}" alt="Kabag Penelitian">
+                        <img src="{{ asset('assets/img/ketua-lpm.png') }}" alt="Kabag Penelitian" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     </div>
                     <div class="leader-card-body">
                         <h5>Ustadz Fathul Amin, M.Pd.</h5>
@@ -141,7 +141,7 @@
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="leader-card">
                     <div class="leader-card-img">
-                        <img src="{{ asset('assets/img/user.png') }}" alt="Kabag PKM">
+                        <img src="{{ asset('assets/img/ketua-lpm.png') }}" alt="Kabag PKM" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     </div>
                     <div class="leader-card-body">
                         <h5>Ustadzah Siti Maryam, M.A.</h5>

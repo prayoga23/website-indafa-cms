@@ -200,7 +200,14 @@ class PortalSettingController extends Controller
             'content' => 'nullable|string',
         ]);
 
-        $page = Page::firstOrCreate(['slug' => $config['slug']]);
+        $page = Page::firstOrCreate(
+            ['slug' => $config['slug']],
+            [
+                'title' => $config['name'],
+                'content' => '',
+                'status' => 'publish',
+            ]
+        );
 
         // Muat data lama untuk mempertahankan foto jika tidak diganti
         $oldStored = [];
@@ -218,6 +225,7 @@ class PortalSettingController extends Controller
                 Storage::disk('public')->delete($featuredImagePath);
             }
             $featuredImagePath = $request->file('featured_image')->store('portals', 'public');
+            $this->mirrorPublicStorageFile($featuredImagePath);
         }
 
         // Upload Foto Dekan / Ketua jika ada
@@ -227,6 +235,7 @@ class PortalSettingController extends Controller
                 Storage::disk('public')->delete($leaderImagePath);
             }
             $leaderImagePath = $request->file('leader_image')->store('portals', 'public');
+            $this->mirrorPublicStorageFile($leaderImagePath);
         }
 
         // Struktur statistik
@@ -284,5 +293,21 @@ class PortalSettingController extends Controller
         return redirect()
             ->route('admin.portal.edit', $portal)
             ->with('success', 'Konten portal ' . $config['name'] . ' berhasil diperbarui! Perubahan sudah langsung tayang pada halaman publik.');
+    }
+
+    private function mirrorPublicStorageFile(?string $relativePath): void
+    {
+        if (empty($relativePath)) {
+            return;
+        }
+        $src = storage_path('app/public/' . $relativePath);
+        $dest = public_path('storage/' . $relativePath);
+        if (file_exists($src) && !file_exists($dest)) {
+            $dir = dirname($dest);
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            @copy($src, $dest);
+        }
     }
 }

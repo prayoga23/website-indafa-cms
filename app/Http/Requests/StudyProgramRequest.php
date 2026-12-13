@@ -24,7 +24,7 @@ class StudyProgramRequest extends FormRequest
 
             'head_of_program' => 'nullable|max:255',
 
-            'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
 
             'vision' => 'nullable',
 

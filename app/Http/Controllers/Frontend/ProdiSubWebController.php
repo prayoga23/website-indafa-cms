@@ -27,9 +27,9 @@ class ProdiSubWebController extends Controller
         }
 
         $cleanStr = function ($val, $fallback) {
-            if (!$val) return $fallback;
-            $trimmed = trim(strtolower($val));
-            if (strlen($trimmed) < 15 || str_contains($trimmed, 'tidak ada') || str_contains($trimmed, 'mbg') || in_array($trimmed, ['no', 'baik', 'vil', 'none', '-'])) {
+            if ($val === null) return $fallback;
+            $trimmed = trim(strtolower((string) $val));
+            if ($trimmed === '' || in_array($trimmed, ['no', 'none', '-', 'tidak ada'])) {
                 return $fallback;
             }
             return $val;
@@ -38,10 +38,10 @@ class ProdiSubWebController extends Controller
         $cleanMission = function ($val, array $fallback) {
             if (!$val) return $fallback;
             if (is_array($val)) return $val;
-            $lines = array_values(array_filter(array_map('trim', explode("\n", $val))));
+            $lines = array_values(array_filter(array_map('trim', explode("\n", str_replace("\r\n", "\n", (string) $val)))));
             if (empty($lines)) return $fallback;
             $first = strtolower($lines[0]);
-            if (count($lines) === 1 && (strlen($first) < 15 || str_contains($first, 'tidak ada') || str_contains($first, 'mbg') || in_array($first, ['no', 'baik', 'vil']))) {
+            if (count($lines) === 1 && in_array($first, ['no', 'none', '-', 'tidak ada'])) {
                 return $fallback;
             }
             return $lines;

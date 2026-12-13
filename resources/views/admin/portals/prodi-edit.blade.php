@@ -178,9 +178,9 @@
                             @php
                                 $heroPreview = !empty($data['hero_image'])
                                     ? (\Illuminate\Support\Str::startsWith($data['hero_image'], ['http://', 'https://']) ? $data['hero_image'] : asset('storage/' . $data['hero_image']))
-                                    : asset('storage/banners/otoYXSrIydgSL8DpfylH0mSQJD7CGa5MsaMOuPpK.png');
+                                    : asset('assets/img/background website indafa.png');
                             @endphp
-                            <img id="preview-hero" src="{{ $heroPreview }}" alt="Banner Hero" class="w-100 h-100 object-fit-cover rounded-2" onerror="this.src='{{ asset('storage/banners/otoYXSrIydgSL8DpfylH0mSQJD7CGa5MsaMOuPpK.png') }}'">
+                            <img id="preview-hero" src="{{ $heroPreview }}" alt="Banner Hero" class="w-100 h-100 object-fit-cover rounded-2" onerror="this.onerror=null;this.src='{{ asset('assets/img/background website indafa.png') }}'">
                         </div>
                     </div>
                 </div>
@@ -242,9 +242,9 @@
                             @php
                                 $headPhotoSrc = !empty($data['head_photo'])
                                     ? (\Illuminate\Support\Str::startsWith($data['head_photo'], ['http://', 'https://']) ? $data['head_photo'] : asset('storage/' . $data['head_photo']))
-                                    : asset('storage/lecturers/4aGdYumJLv1zF9gkf8FmB8eIrFFvVW5m276855wf.png');
+                                    : asset('assets/img/ketua-lpm.png');
                             @endphp
-                            <img id="preview-head" src="{{ $headPhotoSrc }}" alt="Foto Kaprodi" class="w-100 h-100 object-fit-cover rounded-2" onerror="this.src='{{ asset('assets/img/user.png') }}'">
+                            <img id="preview-head" src="{{ $headPhotoSrc }}" alt="Foto Kaprodi" class="w-100 h-100 object-fit-cover rounded-2" onerror="this.onerror=null;this.src='{{ asset('assets/img/ketua-lpm.png') }}'">
                         </div>
                     </div>
                 </div>
@@ -276,9 +276,9 @@
                                 @php
                                     $secPhotoSrc = !empty($data['secretary_photo'])
                                         ? (\Illuminate\Support\Str::startsWith($data['secretary_photo'], ['http://', 'https://']) ? $data['secretary_photo'] : asset('storage/' . $data['secretary_photo']))
-                                        : asset('assets/img/user.png');
+                                        : asset('assets/img/ketua-lpm.png');
                                 @endphp
-                                <img id="preview-sec" src="{{ $secPhotoSrc }}" alt="Foto Sekprodi" class="w-100 h-100 object-fit-cover rounded-2" onerror="this.src='{{ asset('assets/img/user.png') }}'">
+                                <img id="preview-sec" src="{{ $secPhotoSrc }}" alt="Foto Sekprodi" class="w-100 h-100 object-fit-cover rounded-2" onerror="this.onerror=null;this.src='{{ asset('assets/img/ketua-lpm.png') }}'">
                             </div>
                         </div>
                     </div>

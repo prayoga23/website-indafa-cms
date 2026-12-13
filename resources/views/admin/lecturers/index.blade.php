@@ -118,12 +118,13 @@
                                     <img src="{{ asset('storage/'.$lecturer->photo) }}"
                                          alt="{{ $lecturer->name }}"
                                          class="rounded-circle shadow-xs me-2.5 flex-shrink-0"
-                                         style="width: 44px; height: 44px; object-fit: cover; border: 2px solid #e2e8f0;">
+                                         style="width: 44px; height: 44px; object-fit: cover; border: 2px solid #e2e8f0;"
+                                         onerror="this.onerror=null;this.src='{{ asset('assets/img/ketua-lpm.png') }}';">
                                 @else
-                                    <div class="rounded-circle d-flex align-items-center justify-content-center me-2.5 flex-shrink-0 text-white font-weight-bolder"
-                                         style="width: 44px; height: 44px; background: linear-gradient(135deg, #0b5345 0%, #134e4a 100%); font-size: 1rem; border: 2px solid #e2e8f0;">
-                                        {{ strtoupper(substr($lecturer->name, 0, 1)) }}
-                                    </div>
+                                    <img src="{{ asset('assets/img/ketua-lpm.png') }}"
+                                         alt="{{ $lecturer->name }}"
+                                         class="rounded-circle shadow-xs me-2.5 flex-shrink-0"
+                                         style="width: 44px; height: 44px; object-fit: cover; border: 2px solid #e2e8f0; background-color: #f8fafc;">
                                 @endif
                                 <div class="d-flex flex-column">
                                     <span class="text-sm font-weight-bolder text-dark mb-0.5">

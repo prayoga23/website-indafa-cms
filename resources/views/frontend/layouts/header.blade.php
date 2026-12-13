@@ -25,37 +25,42 @@
 <header>
     <nav class="navbar navbar-expand-lg navbar-dark custom-navbar">
         <div class="container-fluid px-3 px-xl-4">
+            @php
+                $headerLogoSrc = !empty($setting?->logo)
+                    ? asset('storage/' . $setting->logo)
+                    : asset('template-dashboard/assets/img/logo-ct-dark.png');
+            @endphp
             @if($isFacultySubWeb)
                 <a class="navbar-brand d-flex align-items-center" href="{{ route('frontend.fakultas.index', $facultyId) }}">
-                    <img src="{{ asset('storage/'.$setting->logo) }}" alt="Logo" class="logo-campus" style="height: 50px; width: auto;">
+                    <img src="{{ $headerLogoSrc }}" alt="Logo" class="logo-campus" style="height: 50px; width: auto;">
                     <div class="ms-2 brand-text-divider">
                         <span class="brand-title">{{ $facultyId === 'syariah' ? 'FAKULTAS ILMU SYARIAH (FASYA)' : 'FAKULTAS EKONOMI BISNIS DAN TARBIYAH (FEBIT)' }}</span>
                     </div>
                 </a>
             @elseif($isProdiSubWeb)
                 <a class="navbar-brand d-flex align-items-center prodi-navbar-brand" href="{{ route('frontend.prodi.index', $prodiId) }}">
-                    <img src="{{ asset('storage/'.$setting->logo) }}" alt="Logo" class="logo-campus" style="height: 50px; width: auto;">
+                    <img src="{{ $headerLogoSrc }}" alt="Logo" class="logo-campus" style="height: 50px; width: auto;">
                     <div class="ms-2 brand-text-divider">
                         <span class="brand-title">PRODI {{ strtoupper($prodiId) }}</span>
                     </div>
                 </a>
             @elseif($isLpmSubWeb)
                 <a class="navbar-brand d-flex align-items-center" href="{{ route('frontend.lpm.index') }}">
-                    <img src="{{ asset('storage/'.$setting->logo) }}" alt="Logo LPM" class="logo-campus" style="height: 50px; width: auto;">
+                    <img src="{{ $headerLogoSrc }}" alt="Logo LPM" class="logo-campus" style="height: 50px; width: auto;">
                     <div class="ms-2 brand-text-divider">
                         <span class="brand-title">LPM INDAFA</span>
                     </div>
                 </a>
             @elseif($isLp2mSubWeb)
                 <a class="navbar-brand d-flex align-items-center" href="{{ route('frontend.lp2m.index') }}">
-                    <img src="{{ asset('storage/'.$setting->logo) }}" alt="Logo LP2M" class="logo-campus" style="height: 50px; width: auto;">
+                    <img src="{{ $headerLogoSrc }}" alt="Logo LP2M" class="logo-campus" style="height: 50px; width: auto;">
                     <div class="ms-2 brand-text-divider">
                         <span class="brand-title">LP2M INDAFA</span>
                     </div>
                 </a>
             @else
                 <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}">
-                    <img src="{{ asset('storage/'.$setting->logo) }}" alt="Logo INDAFA" class="logo-campus" style="height: 50px; width: auto;">
+                    <img src="{{ $headerLogoSrc }}" alt="Logo INDAFA" class="logo-campus" style="height: 50px; width: auto;">
                     <div class="ms-2 brand-text-divider">
                         <span class="brand-title">INDAFA</span>
                     </div>

@@ -30,7 +30,7 @@
             <div class="col-sm-6 col-md-5 col-lg-4">
                 <div class="leader-card p-3" style="border-top: 3px solid var(--fac-color)">
                     <div class="leader-card-img rounded-3 overflow-hidden" style="height:250px;">
-                        <img src="{{ asset($data['dean_image']) }}" alt="Dekan" style="width:100%; height:100%; object-fit:cover;">
+                        <img src="{{ asset($data['dean_image']) }}" alt="Dekan" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null;this.src='{{ asset('assets/img/ketua-lpm.png') }}'">
                     </div>
                     <div class="leader-card-body text-center mt-3">
                         <h5 class="fw-bold mb-1" style="color:var(--fac-color)">{{ $data['dean'] }}</h5>
@@ -43,7 +43,7 @@
             <div class="col-sm-6 col-md-5 col-lg-4">
                 <div class="leader-card p-3" style="border-top: 3px solid var(--fac-color)">
                     <div class="leader-card-img rounded-3 overflow-hidden" style="height:250px;">
-                        <img src="{{ asset('assets/img/user.png') }}" alt="Wakil Dekan" style="width:100%; height:100%; object-fit:cover;">
+                        <img src="{{ asset('assets/img/ketua-lpm.png') }}" alt="Wakil Dekan" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     </div>
                     <div class="leader-card-body text-center mt-3">
                         <h5 class="fw-bold mb-1" style="color:var(--fac-color)">Drs. H. Mahrus, M.A.</h5>

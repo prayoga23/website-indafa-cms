@@ -401,7 +401,7 @@
 
     $headPhoto = !empty($data['head_photo'])
         ? (\Illuminate\Support\Str::startsWith($data['head_photo'], ['http://', 'https://']) ? $data['head_photo'] : asset('storage/' . $data['head_photo']))
-        : asset('storage/lecturers/4aGdYumJLv1zF9gkf8FmB8eIrFFvVW5m276855wf.png');
+        : asset('assets/img/ketua-lpm.png');
 @endphp
 
 <div id="heroProdiCarousel" class="carousel slide prodi-carousel-container carousel-fade" data-bs-ride="carousel">

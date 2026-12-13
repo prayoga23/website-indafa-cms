@@ -26,25 +26,42 @@ class VisionMissionController extends Controller
             'vision_text' => 'required|string',
         ]);
 
-        Vision::updateOrCreate(['id' => 1], [
-            'vision_text' => $request->vision_text
-        ]);
+        $vision = Vision::first();
+        if ($vision) {
+            $vision->update(['vision_text' => $request->vision_text]);
+        } else {
+            Vision::create(['vision_text' => $request->vision_text]);
+        }
 
-        return redirect()->back()->with('success_vision', 'Visi prodi berhasil diperbarui!');
+        return redirect()->back()->with('success_vision', 'Visi berhasil diperbarui!');
     }
 
     // Menambah Poin Misi atau Tujuan baru
     public function storeItem(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'type'           => 'required|in:mission,objective',
             'content'        => 'required|string',
             'order_position' => 'required|integer|min:0',
         ]);
 
-        VisionMissionItem::create($request->all());
+        VisionMissionItem::create($validated);
 
         return redirect()->back()->with('success_item', 'Poin berhasil ditambahkan ke daftar!');
+    }
+
+    // Memperbarui Poin Misi atau Tujuan
+    public function updateItem(Request $request, VisionMissionItem $visionMissionItem)
+    {
+        $validated = $request->validate([
+            'type'           => 'required|in:mission,objective',
+            'content'        => 'required|string',
+            'order_position' => 'required|integer|min:0',
+        ]);
+
+        $visionMissionItem->update($validated);
+
+        return redirect()->back()->with('success_item', 'Poin berhasil diperbarui!');
     }
 
     // Menghapus Poin Misi atau Tujuan

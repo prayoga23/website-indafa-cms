@@ -117,7 +117,7 @@
                         <div class="row g-4">
                             <div class="col-md-6 col-lg-4">
                                 <div class="card h-100 border text-center p-3 rounded-4">
-                                    <img src="{{ asset('storage/lecturers/3EjN4NWfMRn1AN2wWVV53chufmz3j88IDpHMBeSb.png') }}" class="rounded-circle mx-auto mb-3 img-thumbnail shadow-sm" style="width:100px; height:100px; object-fit:cover;" alt="Ketua LPM">
+                                    <img src="{{ asset('assets/img/ketua-lpm.png') }}" class="rounded-circle mx-auto mb-3 img-thumbnail shadow-sm" style="width:100px; height:100px; object-fit:cover;" alt="Ketua LPM" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                                     <h6 class="fw-bold text-dark mb-1">Dr. H. Ahmad Syafii, M.Pd.I</h6>
                                     <p class="small text-success fw-semibold mb-2">Ketua LPM</p>
                                     <p class="small text-muted mb-0">Auditor Utama & Pakar Manajemen Pendidikan Islam</p>
@@ -126,7 +126,7 @@
 
                             <div class="col-md-6 col-lg-4">
                                 <div class="card h-100 border text-center p-3 rounded-4">
-                                    <img src="{{ asset('assets/img/user.png') }}" class="rounded-circle mx-auto mb-3" style="width:100px; height:100px; object-fit:cover;" alt="Sekretaris">
+                                    <img src="{{ asset('assets/img/ketua-lpm.png') }}" class="rounded-circle mx-auto mb-3" style="width:100px; height:100px; object-fit:cover;" alt="Sekretaris" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                                     <h6 class="fw-bold text-dark mb-1">Ustadzah Nuriyah, M.A.</h6>
                                     <p class="small text-success fw-semibold mb-2">Sekretaris LPM</p>
                                     <p class="small text-muted mb-0">Auditor Mutu Internal & Spesialis Evaluasi Pendidikan</p>
@@ -135,7 +135,7 @@
 
                             <div class="col-md-6 col-lg-4">
                                 <div class="card h-100 border text-center p-3 rounded-4">
-                                    <img src="{{ asset('assets/img/user.png') }}" class="rounded-circle mx-auto mb-3" style="width:100px; height:100px; object-fit:cover;" alt="Kabid Pengawasan">
+                                    <img src="{{ asset('assets/img/ketua-lpm.png') }}" class="rounded-circle mx-auto mb-3" style="width:100px; height:100px; object-fit:cover;" alt="Kabid Pengawasan" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                                     <h6 class="fw-bold text-dark mb-1">M. Farhan, M.H.</h6>
                                     <p class="small text-success fw-semibold mb-2">Kabid Pengawasan</p>
                                     <p class="small text-muted mb-0">Auditor Kinerja & Evaluasi Tata Kelola</p>

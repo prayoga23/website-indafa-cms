@@ -41,7 +41,7 @@ class Lp2mSubWebController extends Controller
             'hero_banner' => ($page && $page->featured_image) ? 'storage/' . $page->featured_image : null,
             'leader_name' => $stored['leader_name'] ?? 'Dr. Muhammad Shodiq, M.Ag.',
             'leader_title' => $stored['leader_title'] ?? 'Ketua LP2M IAI Darul Falah',
-            'leader_image' => !empty($stored['leader_image']) ? 'storage/' . $stored['leader_image'] : 'assets/img/user.png',
+            'leader_image' => !empty($stored['leader_image']) ? 'storage/' . $stored['leader_image'] : 'assets/img/ketua-lpm.png',
             'leader_message' => $stored['leader_message'] ?? 'LP2M mendedikasikan seluruh daya riset dan pengabdian civitas akademika untuk menjawab persoalan riil umat, memberdayakan masyarakat pedesaan, serta memajukan khazanah ilmu pengetahuan Islam.',
             'vision' => $stored['vision'] ?? 'Menjadi pusat riset keislaman dan pengabdian masyarakat yang transformatif, inovatif, dan berdaya guna tinggi bagi kemaslahatan umat dan peradaban pada tahun 2030.',
             'mission' => $mission,
@@ -62,10 +62,13 @@ class Lp2mSubWebController extends Controller
             'content' => $page ? $page->content : ''
         ];
 
-        $announcements = Announcement::published()
-            ->where(function ($q) {
+        $annQuery = Announcement::published();
+        if (Announcement::hasColumnCached('unit_code')) {
+            $annQuery->where(function ($q) {
                 $q->where('unit_code', 'lp2m')->orWhereNull('unit_code');
-            })
+            });
+        }
+        $announcements = $annQuery
             ->latestPublished()
             ->take(3)
             ->get();
@@ -93,9 +96,15 @@ class Lp2mSubWebController extends Controller
         }
 
         $title = $validPages[$page];
-        $documents = AcademicDocument::where('target_scope', 'unit:lp2m')
-            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
-            ->orderBy('category_title', 'asc')
+        $docQuery = AcademicDocument::query();
+        if (AcademicDocument::hasColumnCached('target_scope')) {
+            $docQuery->where('target_scope', 'unit:lp2m');
+        }
+        if (AcademicDocument::hasColumnCached('category_title')) {
+            $docQuery->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+                ->orderBy('category_title', 'asc');
+        }
+        $documents = $docQuery
             ->orderBy('year', 'desc')
             ->orderBy('name', 'asc')
             ->get();
@@ -165,9 +174,15 @@ class Lp2mSubWebController extends Controller
         }
 
         $title = $validPages[$page];
-        $documents = AcademicDocument::where('target_scope', 'unit:lp2m')
-            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
-            ->orderBy('category_title', 'asc')
+        $docQuery = AcademicDocument::query();
+        if (AcademicDocument::hasColumnCached('target_scope')) {
+            $docQuery->where('target_scope', 'unit:lp2m');
+        }
+        if (AcademicDocument::hasColumnCached('category_title')) {
+            $docQuery->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+                ->orderBy('category_title', 'asc');
+        }
+        $documents = $docQuery
             ->orderBy('year', 'desc')
             ->orderBy('name', 'asc')
             ->get();

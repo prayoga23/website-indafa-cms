@@ -390,15 +390,15 @@
             <div class="col-lg-5">
                 <div class="stat-dashboard-card text-center p-4">
                     @php
-                        $leaderImg = !empty($pageData['leader_image']) && $pageData['leader_image'] !== 'assets/img/user.png'
+                        $leaderImg = !empty($pageData['leader_image']) && $pageData['leader_image'] !== 'assets/img/user.png' && $pageData['leader_image'] !== 'assets/img/ketua-lpm.png'
                             ? asset($pageData['leader_image'])
-                            : asset('storage/lecturers/3EjN4NWfMRn1AN2wWVV53chufmz3j88IDpHMBeSb.png');
+                            : asset('assets/img/ketua-lpm.png');
                     @endphp
                     <img src="{{ $leaderImg }}"
                          alt="{{ $pageData['leader_name'] ?? 'Ketua LP2M' }}"
                          class="rounded-circle shadow-sm img-thumbnail mb-3"
                          style="width: 140px; height: 140px; object-fit: cover; border: 4px solid var(--lp2m-gold);"
-                         onerror="this.src='{{ asset('template-dashboard/assets/img/team-3.jpg') }}'">
+                         onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     <h4 class="fw-bold mb-1" style="color: var(--lp2m-primary);">{{ $pageData['leader_name'] ?? 'Dr. Muhammad Ridwan, M.H.I' }}</h4>
                     <p class="text-muted small mb-3">{{ $pageData['leader_title'] ?? 'Ketua LP2M IAI Darul Falah' }}</p>
                     <div class="p-3 rounded-3" style="background: var(--lp2m-gold-soft); border-left: 3px solid var(--lp2m-gold);">
@@ -642,18 +642,16 @@
                     @forelse($news as $item)
                     <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
                         <div class="row g-0 align-items-center">
-                            @if($item->effective_thumbnail_url)
                             <div class="col-4">
-                                <img src="{{ $item->effective_thumbnail_url }}" class="img-fluid h-100 object-fit-cover" alt="{{ $item->title }}" style="min-height: 110px;">
+                                <img src="{{ $item->display_thumbnail_url }}" class="img-fluid h-100 object-fit-cover" alt="{{ $item->title }}" style="min-height: 110px;" onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
                             </div>
-                            @endif
-                            <div class="{{ $item->effective_thumbnail_url ? 'col-8' : 'col-12' }}">
+                            <div class="col-8">
                                 <div class="card-body p-3">
                                     <span class="badge bg-light text-dark border text-xxs mb-1">
                                         {{ ($item->display_date ?? $item->created_at)->translatedFormat('d M Y') }}
                                     </span>
                                     <h6 class="fw-bold mb-1 text-dark">
-                                        <a href="{{ route('news.show', $item->slug) }}" class="text-dark text-decoration-none">
+                                        <a href="{{ $item->frontend_url }}" class="text-dark text-decoration-none">
                                             {{ Str::limit($item->title, 55) }}
                                         </a>
                                     </h6>

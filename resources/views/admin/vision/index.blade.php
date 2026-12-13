@@ -21,6 +21,29 @@
 
     <div class="p-3 p-md-4">
 
+        @if($errors->any())
+            <div class="alert alert-danger alert-dismissible fade show text-white text-xs mb-3" role="alert">
+                <i class="fas fa-exclamation-triangle me-1"></i> <strong>Terjadi kesalahan input:</strong>
+                <ul class="mb-0 ps-3 mt-1">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if(auth()->user() && auth()->user()->prodi_code)
+            <div class="alert alert-info text-white text-xs mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2" role="alert" style="background: #0284c7; border: none;">
+                <span>
+                    <i class="fas fa-info-circle me-1"></i>
+                    Halaman ini mengatur <strong>Visi &amp; Misi Utama Kampus (Institut)</strong>. Untuk mengubah Visi &amp; Misi khusus Prodi Anda, silakan buka menu <strong>Website Program Studi</strong>.
+                </span>
+                <a href="{{ route('admin.portal-prodi.edit', auth()->user()->prodi_code) }}" class="btn btn-sm btn-white text-dark mb-0 fw-bold">
+                    Edit Visi &amp; Misi Prodi {{ strtoupper(auth()->user()->prodi_code) }}
+                </a>
+            </div>
+        @endif
+
         {{-- SECTION 1: EDIT VISI UTAMA --}}
         <div class="form-section-card">
             <div class="form-section-header">
@@ -154,13 +177,27 @@
                                     <td class="text-center font-bold text-slate-700">{{ $mission->order_position }}</td>
                                     <td class="text-sm text-slate-600">{{ $mission->content }}</td>
                                     <td class="text-center">
-                                        <form action="{{ route('admin.vision.item.destroy', $mission->id) }}" method="POST" onsubmit="return confirm('Hapus poin misi ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-link text-rose-600 p-1 mb-0" title="Hapus">
-                                                <i class="fas fa-trash-alt"></i>
+                                        <div class="d-inline-flex align-items-center gap-1">
+                                            <button type="button"
+                                                    class="btn btn-link text-amber-600 p-1 mb-0"
+                                                    title="Edit"
+                                                    onclick="openEditVisionItemModal({{ json_encode([
+                                                        'id' => $mission->id,
+                                                        'type' => $mission->type,
+                                                        'content' => $mission->content,
+                                                        'order_position' => $mission->order_position,
+                                                        'update_url' => route('admin.vision.item.update', $mission->id),
+                                                    ]) }})">
+                                                <i class="fas fa-edit"></i>
                                             </button>
-                                        </form>
+                                            <form action="{{ route('admin.vision.item.destroy', $mission->id) }}" method="POST" onsubmit="return confirm('Hapus poin misi ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-link text-rose-600 p-1 mb-0" title="Hapus">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                                 @empty
@@ -198,13 +235,27 @@
                                     <td class="text-center font-bold text-slate-700">{{ $obj->order_position }}</td>
                                     <td class="text-sm text-slate-600">{{ $obj->content }}</td>
                                     <td class="text-center">
-                                        <form action="{{ route('admin.vision.item.destroy', $obj->id) }}" method="POST" onsubmit="return confirm('Hapus poin tujuan ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-link text-rose-600 p-1 mb-0" title="Hapus">
-                                                <i class="fas fa-trash-alt"></i>
+                                        <div class="d-inline-flex align-items-center gap-1">
+                                            <button type="button"
+                                                    class="btn btn-link text-amber-600 p-1 mb-0"
+                                                    title="Edit"
+                                                    onclick="openEditVisionItemModal({{ json_encode([
+                                                        'id' => $obj->id,
+                                                        'type' => $obj->type,
+                                                        'content' => $obj->content,
+                                                        'order_position' => $obj->order_position,
+                                                        'update_url' => route('admin.vision.item.update', $obj->id),
+                                                    ]) }})">
+                                                <i class="fas fa-edit"></i>
                                             </button>
-                                        </form>
+                                            <form action="{{ route('admin.vision.item.destroy', $obj->id) }}" method="POST" onsubmit="return confirm('Hapus poin tujuan ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-link text-rose-600 p-1 mb-0" title="Hapus">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                                 @empty
@@ -223,4 +274,60 @@
 
 </div>
 
+{{-- MODAL EDIT POIN MISI / TUJUAN --}}
+<div class="modal fade" id="editVisionItemModal" tabindex="-1" aria-labelledby="editVisionItemModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #0b5345 0%, #134e4a 100%);">
+                <h6 class="modal-title text-white font-bold mb-0" id="editVisionItemModalLabel">
+                    <i class="fas fa-edit me-1 text-warning"></i> Edit Butir Misi / Tujuan
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editVisionItemForm" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label-custom"><span>Kategori Poin</span></label>
+                        <select name="type" id="edit_vision_type" class="form-select-custom" required>
+                            <option value="mission">MISI</option>
+                            <option value="objective">TUJUAN</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom"><span>Isi Kandungan Butir Poin</span></label>
+                        <textarea name="content" id="edit_vision_content" rows="3" class="form-control-custom" required></textarea>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label-custom"><span>Nomor Urut</span></label>
+                        <input type="number" name="order_position" id="edit_vision_order" class="form-control-custom" min="0" required>
+                    </div>
+                </div>
+                <div class="modal-footer bg-slate-50 border-top">
+                    <button type="button" class="btn-secondary-custom btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn-brand-primary btn-sm"><i class="fas fa-save me-1"></i> Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @endsection
+
+@push('js')
+<script>
+function openEditVisionItemModal(item) {
+    const form = document.getElementById('editVisionItemForm');
+    form.action = item.update_url;
+    document.getElementById('edit_vision_type').value = item.type || 'mission';
+    document.getElementById('edit_vision_content').value = item.content || '';
+    document.getElementById('edit_vision_order').value = item.order_position ?? 1;
+
+    const modalEl = document.getElementById('editVisionItemModal');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+}
+</script>
+@endpush

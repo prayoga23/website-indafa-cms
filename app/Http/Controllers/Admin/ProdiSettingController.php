@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Models\StudyProgram;
+use App\Support\CampusScopeResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -168,7 +169,8 @@ class ProdiSettingController extends Controller
                 }
             }
 
-            $dbProdi = StudyProgram::where('slug', $cfg['slug'])->first();
+            $dbProdi = CampusScopeResolver::resolvePrimaryStudyProgram($code)
+                ?? StudyProgram::where('slug', $cfg['slug'])->first();
 
             $prodis[] = [
                 'code' => $code,
@@ -222,7 +224,8 @@ class ProdiSettingController extends Controller
         }
 
         // Ambil data master StudyProgram jika ada
-        $dbProdi = StudyProgram::where('slug', $config['slug'])->first();
+        $dbProdi = CampusScopeResolver::resolvePrimaryStudyProgram($prodi)
+            ?? StudyProgram::where('slug', $config['slug'])->first();
 
         $data = [
             'prodi' => $prodi,
@@ -300,7 +303,14 @@ class ProdiSettingController extends Controller
             'content' => 'nullable|string',
         ]);
 
-        $page = Page::firstOrCreate(['slug' => 'portal-prodi-' . $prodi]);
+        $page = Page::firstOrCreate(
+            ['slug' => 'portal-prodi-' . $prodi],
+            [
+                'title' => 'Website Prodi ' . $config['name'],
+                'content' => '',
+                'status' => 'publish',
+            ]
+        );
 
         // Muat data lama dari excerpt
         $oldStored = [];
@@ -318,6 +328,7 @@ class ProdiSettingController extends Controller
                 Storage::disk('public')->delete($headPhotoPath);
             }
             $headPhotoPath = $request->file('head_photo')->store('portals/prodi', 'public');
+            $this->mirrorPublicStorageFile($headPhotoPath);
         }
 
         // Upload Foto Sekprodi
@@ -327,6 +338,7 @@ class ProdiSettingController extends Controller
                 Storage::disk('public')->delete($secPhotoPath);
             }
             $secPhotoPath = $request->file('secretary_photo')->store('portals/prodi', 'public');
+            $this->mirrorPublicStorageFile($secPhotoPath);
         }
 
         // Upload Foto Sejarah
@@ -336,6 +348,7 @@ class ProdiSettingController extends Controller
                 Storage::disk('public')->delete($historyImagePath);
             }
             $historyImagePath = $request->file('history_image')->store('portals/prodi', 'public');
+            $this->mirrorPublicStorageFile($historyImagePath);
         }
 
         // Upload Hero Banner
@@ -345,6 +358,7 @@ class ProdiSettingController extends Controller
                 Storage::disk('public')->delete($heroImagePath);
             }
             $heroImagePath = $request->file('hero_image')->store('portals/prodi', 'public');
+            $this->mirrorPublicStorageFile($heroImagePath);
         }
 
         // Susun payload JSON excerpt
@@ -377,7 +391,8 @@ class ProdiSettingController extends Controller
         $page->status = 'publish';
 
         // Hubungkan foreign key study_program_id jika record ada
-        $dbProdi = StudyProgram::where('slug', $config['slug'])->first();
+        $dbProdi = CampusScopeResolver::resolvePrimaryStudyProgram($prodi)
+            ?? StudyProgram::where('slug', $config['slug'])->first();
         if ($dbProdi) {
             $page->study_program_id = $dbProdi->id;
             $page->faculty_id = $dbProdi->faculty_id;
@@ -400,5 +415,21 @@ class ProdiSettingController extends Controller
         return redirect()
             ->route('admin.portal-prodi.edit', $prodi)
             ->with('success', 'Konten Website Program Studi ' . $request->name . ' berhasil disimpan dan langsung tayang!');
+    }
+
+    private function mirrorPublicStorageFile(?string $relativePath): void
+    {
+        if (empty($relativePath)) {
+            return;
+        }
+        $src = storage_path('app/public/' . $relativePath);
+        $dest = public_path('storage/' . $relativePath);
+        if (file_exists($src) && !file_exists($dest)) {
+            $dir = dirname($dest);
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            @copy($src, $dest);
+        }
     }
 }

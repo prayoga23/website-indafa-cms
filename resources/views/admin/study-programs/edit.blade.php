@@ -26,6 +26,17 @@
         @csrf
         @method('PUT')
 
+        @if($errors->any())
+            <div class="m-3 m-md-4 mb-0 alert alert-danger alert-dismissible fade show text-white text-xs" role="alert">
+                <i class="fas fa-exclamation-triangle me-1"></i> <strong>Terdapat kesalahan pada input:</strong>
+                <ul class="mb-0 ps-3 mt-1">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         @include('admin.study-programs.form')
 
         <div class="p-3 p-md-4 bg-slate-50 border-t border-slate-200 d-flex align-items-center justify-content-between flex-wrap gap-3">

@@ -39,7 +39,11 @@ class HistoryController extends Controller
             $data['image'] = $request->file('image')->store('history', 'public');
         }
 
-        HistoryInfo::updateOrCreate(['id' => 1], $data);
+        if ($info) {
+            $info->update($data);
+        } else {
+            HistoryInfo::create($data);
+        }
 
         return redirect()->back()->with('success', 'Latar belakang sejarah berhasil diperbarui!');
     }

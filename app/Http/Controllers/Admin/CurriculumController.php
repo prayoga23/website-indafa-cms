@@ -30,9 +30,12 @@ class CurriculumController extends Controller
             'description' => 'required|string',
         ]);
 
-        CurriculumInfo::updateOrCreate(['id' => 1], [
-            'description' => $request->description
-        ]);
+        $info = CurriculumInfo::first();
+        if ($info) {
+            $info->update(['description' => $request->description]);
+        } else {
+            CurriculumInfo::create(['description' => $request->description]);
+        }
 
         return redirect()->back()->with('success_info', 'Paragraf pengantar kurikulum berhasil disimpan!');
     }

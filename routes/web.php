@@ -409,6 +409,7 @@ Route::prefix('admin')
         Route::get('/visi-misi', [VisionMissionController::class, 'index'])->name('vision.index');
         Route::post('/visi-misi/vision', [VisionMissionController::class, 'updateVision'])->name('vision.update');
         Route::post('/visi-misi/item', [VisionMissionController::class, 'storeItem'])->name('vision.item.store');
+        Route::put('/visi-misi/item/{visionMissionItem}', [VisionMissionController::class, 'updateItem'])->name('vision.item.update');
         Route::delete('/visi-misi/item/{visionMissionItem}', [VisionMissionController::class, 'destroyItem'])->name('vision.item.destroy');
 
         // Route Struktur Organisasi

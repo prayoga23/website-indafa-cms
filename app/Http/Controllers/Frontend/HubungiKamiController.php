@@ -14,10 +14,10 @@ class HubungiKamiController extends Controller
      */
     public function index()
     {
-        // Mengambil baris data pengaturan website pertama
+        // Mengambil baris data pengaturan website pertama jika tersedia
         $setting = WebsiteSetting::first();
 
-        return view('frontend.kontak.index', compact('setting'));
+        return view('frontend.kontak.index', $setting ? compact('setting') : []);
     }
 
     /**

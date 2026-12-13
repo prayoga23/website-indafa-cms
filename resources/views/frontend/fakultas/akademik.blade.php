@@ -40,6 +40,16 @@
 
         {{-- 2. FORM PERSURATAN --}}
         @elseif($page === 'persuratan')
+            @if(isset($documents) && $documents->count() > 0)
+                <div class="row justify-content-center mb-4">
+                    <div class="col-lg-10">
+                        @include('frontend.components.grouped_documents', [
+                            'groupedDocuments' => $groupedDocuments,
+                            'accentColor' => $data['color'],
+                        ])
+                    </div>
+                </div>
+            @else
             <div class="row justify-content-center">
                 <div class="col-lg-10">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
@@ -87,6 +97,7 @@
                     </div>
                 </div>
             </div>
+            @endif
 
         {{-- 3. TURNITIN --}}
         @elseif($page === 'turnitin')
@@ -100,7 +111,10 @@
                     <div class="info-card p-5 border-0 shadow-sm bg-white rounded-4" style="border-top:4px solid var(--fac-color) !important;">
                         <h4 class="fw-bold mb-3 text-center text-dark-green">Formulir Cek Similarity Turnitin</h4>
                         <p class="text-center text-muted small mb-4">Unggah draf karya tulis ilmiah atau bab skripsi Anda untuk dicek tingkat kesamaannya sebelum sidang.</p>
-                        <form action="#" method="POST" enctype="multipart/form-data">
+                        <form onsubmit="event.preventDefault(); document.getElementById('turnitin-info-fac').classList.remove('d-none');">
+                            <div id="turnitin-info-fac" class="alert alert-info small d-none mb-3">
+                                Permintaan cek similarity Turnitin diteruskan melalui layanan akademik fakultas. Silakan hubungi <a href="{{ route('frontend.fakultas.kontak', $data['id']) }}" class="fw-bold text-decoration-underline">Halaman Kontak Fakultas</a>.
+                            </div>
                             <div class="mb-3">
                                 <label class="form-label small text-secondary">NIM Mahasiswa</label>
                                 <input type="text" class="form-control" placeholder="Masukkan NIM" required>
@@ -121,6 +135,16 @@
 
         {{-- 5. KALENDER --}}
         @elseif($page === 'kalender')
+            @if(isset($documents) && $documents->count() > 0)
+                <div class="row justify-content-center mb-4">
+                    <div class="col-lg-10">
+                        @include('frontend.components.grouped_documents', [
+                            'groupedDocuments' => $groupedDocuments,
+                            'accentColor' => $data['color'],
+                        ])
+                    </div>
+                </div>
+            @endif
             <div class="text-center mb-5">
                 <span class="page-section-eyebrow">Rencana Kegiatan</span>
                 <h2 class="page-section-title text-uppercase" style="color:var(--fac-color)">Kalender Akademik</h2>
@@ -155,6 +179,16 @@
 
         {{-- 6. JADWAL --}}
         @elseif($page === 'jadwal')
+            @if(isset($documents) && $documents->count() > 0)
+                <div class="row justify-content-center mb-4">
+                    <div class="col-lg-10">
+                        @include('frontend.components.grouped_documents', [
+                            'groupedDocuments' => $groupedDocuments,
+                            'accentColor' => $data['color'],
+                        ])
+                    </div>
+                </div>
+            @endif
             <div class="text-center mb-5">
                 <span class="page-section-eyebrow">Perkuliahan</span>
                 <h2 class="page-section-title text-uppercase" style="color:var(--fac-color)">Jadwal Kuliah</h2>
@@ -230,6 +264,16 @@
 
         {{-- 8. AKREDITASI --}}
         @else
+            @if(isset($documents) && $documents->count() > 0)
+                <div class="row justify-content-center mb-4">
+                    <div class="col-lg-10">
+                        @include('frontend.components.grouped_documents', [
+                            'groupedDocuments' => $groupedDocuments,
+                            'accentColor' => $data['color'],
+                        ])
+                    </div>
+                </div>
+            @endif
             <div class="text-center mb-5">
                 <span class="page-section-eyebrow">Mutu & Reputasi</span>
                 <h2 class="page-section-title text-uppercase" style="color:var(--fac-color)">Akreditasi Program Studi</h2>

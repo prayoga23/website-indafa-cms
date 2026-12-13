@@ -25,16 +25,19 @@ class CampusStatisticController extends Controller
             'programs_count'  => 'required|integer|min:0',
         ]);
 
-        // Mengunci ID pada baris pertama (ID: 1)
-        CampusStatistic::updateOrCreate(
-            ['id' => 1],
-            [
-                'students_count'  => $request->students_count,
-                'lecturers_count' => $request->lecturers_count,
-                'alumni_count'    => $request->alumni_count,
-                'programs_count'  => $request->programs_count,
-            ]
-        );
+        $payload = [
+            'students_count'  => $request->students_count,
+            'lecturers_count' => $request->lecturers_count,
+            'alumni_count'    => $request->alumni_count,
+            'programs_count'  => $request->programs_count,
+        ];
+
+        $statistic = CampusStatistic::first();
+        if ($statistic) {
+            $statistic->update($payload);
+        } else {
+            CampusStatistic::create($payload);
+        }
 
         return redirect()->route('admin.statistic.index')->with('success', 'Statistik kampus berhasil diperbarui!');
     }

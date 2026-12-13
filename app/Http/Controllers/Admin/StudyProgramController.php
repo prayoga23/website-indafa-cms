@@ -57,6 +57,7 @@ class StudyProgramController extends Controller
                 'study-programs',
                 'public'
             );
+        $this->mirrorPublicStorageFile($logo);
     }
 
     StudyProgram::create([
@@ -64,7 +65,7 @@ class StudyProgramController extends Controller
 
         'name' => $request->name,
 
-        'slug' => Str::slug($request->name),
+        'slug' => $this->generateUniqueSlug($request->name),
 
         'degree' => $request->degree,
 
@@ -133,7 +134,12 @@ class StudyProgramController extends Controller
 
         $logo = $request->file('logo')
             ->store('study-programs', 'public');
+        $this->mirrorPublicStorageFile($logo);
     }
+
+    $slug = $studyProgram->name !== $request->name
+        ? $this->generateUniqueSlug($request->name, $studyProgram->id)
+        : $studyProgram->slug;
 
     $studyProgram->update([
 
@@ -141,7 +147,7 @@ class StudyProgramController extends Controller
 
         'name' => $request->name,
 
-        'slug' => Str::slug($request->name),
+        'slug' => $slug,
 
         'degree' => $request->degree,
 
@@ -187,5 +193,39 @@ class StudyProgramController extends Controller
             'success',
             'Program Studi berhasil dihapus'
         );
+}
+
+private function generateUniqueSlug(string $name, ?int $ignoreId = null): string
+{
+    $slug = Str::slug($name);
+    $original = $slug;
+    $counter = 1;
+
+    while (
+        StudyProgram::where('slug', $slug)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->exists()
+    ) {
+        $slug = $original . '-' . $counter;
+        $counter++;
+    }
+
+    return $slug;
+}
+
+private function mirrorPublicStorageFile(?string $relativePath): void
+{
+    if (empty($relativePath)) {
+        return;
+    }
+    $src = storage_path('app/public/' . $relativePath);
+    $dest = public_path('storage/' . $relativePath);
+    if (file_exists($src) && !file_exists($dest)) {
+        $dir = dirname($dest);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        @copy($src, $dest);
+    }
 }
 }

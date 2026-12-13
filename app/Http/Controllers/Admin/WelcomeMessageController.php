@@ -44,11 +44,11 @@ class WelcomeMessageController extends Controller
             $data['kaprodi_image'] = $request->file('kaprodi_image')->store('welcome', 'public');
         }
 
-        // Kunci utama single row: paksa ID selalu 1
-        WelcomeMessage::updateOrCreate(
-            ['id' => 1],
-            $data
-        );
+        if ($welcome) {
+            $welcome->update($data);
+        } else {
+            WelcomeMessage::create($data);
+        }
 
         return redirect()->route('admin.sambutan.index')->with('success', 'Sambutan Ketua Prodi berhasil diperbarui!');
     }

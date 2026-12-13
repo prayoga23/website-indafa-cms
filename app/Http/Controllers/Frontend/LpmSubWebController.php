@@ -41,7 +41,7 @@ class LpmSubWebController extends Controller
             'hero_banner' => ($page && $page->featured_image) ? 'storage/' . $page->featured_image : null,
             'leader_name' => $stored['leader_name'] ?? 'Dr. H. Ahmad Fauzi, M.Pd.I.',
             'leader_title' => $stored['leader_title'] ?? 'Ketua Lembaga Penjaminan Mutu (LPM)',
-            'leader_image' => !empty($stored['leader_image']) ? 'storage/' . $stored['leader_image'] : 'assets/img/user.png',
+            'leader_image' => !empty($stored['leader_image']) ? 'storage/' . $stored['leader_image'] : 'assets/img/ketua-lpm.png',
             'leader_message' => $stored['leader_message'] ?? 'Lembaga Penjaminan Mutu (LPM) berkomitmen memastikan setiap proses pendidikan, penelitian, dan pengabdian masyarakat berjalan sesuai standar mutu tertinggi demi menghasilkan lulusan berkompeten dan berdaya saing.',
             'vision' => $stored['vision'] ?? 'Menjadi Lembaga Penjaminan Mutu yang profesional, terpercaya, dan bereputasi dalam mewujudkan budaya mutu akademik serta tata kelola perguruan tinggi yang unggul dan berkelanjutan.',
             'mission' => $mission,
@@ -62,11 +62,13 @@ class LpmSubWebController extends Controller
             'content' => $page ? $page->content : ''
         ];
 
-        $announcements = Announcement::published()
-            ->where(function ($q) {
+        $annQuery = Announcement::published();
+        if (Announcement::hasColumnCached('unit_code')) {
+            $annQuery->where(function ($q) {
                 $q->where('unit_code', 'lpm')->orWhereNull('unit_code');
-            })
-            ->latestPublished()
+            });
+        }
+        $announcements = $annQuery->latestPublished()
             ->take(3)
             ->get();
         $news = News::published()->latestPublished()->take(3)->get();
@@ -117,9 +119,15 @@ class LpmSubWebController extends Controller
         }
 
         $title = $validPages[$page];
-        $documents = AcademicDocument::where('target_scope', 'unit:lpm')
-            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
-            ->orderBy('category_title', 'asc')
+        $docQuery = AcademicDocument::query();
+        if (AcademicDocument::hasColumnCached('target_scope')) {
+            $docQuery->where('target_scope', 'unit:lpm');
+        }
+        if (AcademicDocument::hasColumnCached('category_title')) {
+            $docQuery->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+                ->orderBy('category_title', 'asc');
+        }
+        $documents = $docQuery
             ->orderBy('year', 'desc')
             ->orderBy('name', 'asc')
             ->get();
@@ -153,9 +161,15 @@ class LpmSubWebController extends Controller
         }
 
         $title = $validPages[$page];
-        $documents = AcademicDocument::where('target_scope', 'unit:lpm')
-            ->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
-            ->orderBy('category_title', 'asc')
+        $docQuery = AcademicDocument::query();
+        if (AcademicDocument::hasColumnCached('target_scope')) {
+            $docQuery->where('target_scope', 'unit:lpm');
+        }
+        if (AcademicDocument::hasColumnCached('category_title')) {
+            $docQuery->orderByRaw('CASE WHEN category_title IS NULL OR category_title = "" THEN 1 ELSE 0 END ASC')
+                ->orderBy('category_title', 'asc');
+        }
+        $documents = $docQuery
             ->orderBy('year', 'desc')
             ->orderBy('name', 'asc')
             ->get();
@@ -169,10 +183,13 @@ class LpmSubWebController extends Controller
      */
     public function pengumuman()
     {
-        $announcements = Announcement::published()
-            ->where(function ($q) {
+        $annQuery = Announcement::published();
+        if (Announcement::hasColumnCached('unit_code')) {
+            $annQuery->where(function ($q) {
                 $q->where('unit_code', 'lpm')->orWhereNull('unit_code');
-            })
+            });
+        }
+        $announcements = $annQuery
             ->latestPublished()
             ->paginate(6);
         return view('frontend.lpm.pengumuman', compact('announcements'));

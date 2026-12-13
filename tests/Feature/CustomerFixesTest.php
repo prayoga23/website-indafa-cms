@@ -9,6 +9,8 @@ use App\Models\Lecturer;
 use App\Models\News;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Models\Vision;
+use App\Models\VisionMissionItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\View;
 use Tests\TestCase;
@@ -45,30 +47,43 @@ class CustomerFixesTest extends TestCase
         View::share('studyProgramsMenu', collect());
         View::share('announcements', collect());
 
-        $this->febit = Faculty::create([
-            'name' => 'Fakultas Ekonomi Bisnis dan Tarbiyah',
-            'slug' => 'fakultas-ekonomi-bisnis-dan-tarbiyah',
-        ]);
+        $this->febit = Faculty::firstOrCreate(
+            ['slug' => 'fakultas-ekonomi-bisnis-dan-tarbiyah'],
+            ['name' => 'Fakultas Ekonomi Bisnis dan Tarbiyah']
+        );
 
-        $this->fasya = Faculty::create([
-            'name' => 'Fakultas Ilmu Syariah',
-            'slug' => 'fakultas-ilmu-syariah',
-        ]);
+        $this->fasya = Faculty::firstOrCreate(
+            ['slug' => 'fakultas-ilmu-syariah'],
+            ['name' => 'Fakultas Ilmu Syariah']
+        );
 
         // Intentionally use renamed slug 'pendidikan-agama-islam' (not 'pendidikan-agama') to test CampusScopeResolver.
-        $this->pai = StudyProgram::create([
-            'faculty_id' => $this->febit->id,
-            'name' => 'PENDIDIKAN AGAMA ISLAM',
-            'slug' => 'pendidikan-agama-islam',
-            'degree' => 'S1',
-        ]);
+        $existingPai = \App\Support\CampusScopeResolver::resolvePrimaryStudyProgram('pai');
+        if ($existingPai) {
+            $existingPai->update([
+                'faculty_id' => $this->febit->id,
+                'name' => 'PENDIDIKAN AGAMA ISLAM',
+                'slug' => 'pendidikan-agama-islam',
+                'degree' => 'S1',
+            ]);
+            $this->pai = $existingPai->fresh();
+        } else {
+            $this->pai = StudyProgram::create([
+                'faculty_id' => $this->febit->id,
+                'name' => 'PENDIDIKAN AGAMA ISLAM',
+                'slug' => 'pendidikan-agama-islam',
+                'degree' => 'S1',
+            ]);
+        }
 
-        $this->hki = StudyProgram::create([
-            'faculty_id' => $this->fasya->id,
-            'name' => 'Hukum Keluarga Islam',
-            'slug' => 'hukum-keluarga-islam',
-            'degree' => 'S1',
-        ]);
+        $this->hki = StudyProgram::firstOrCreate(
+            ['slug' => 'hukum-keluarga-islam'],
+            [
+                'faculty_id' => $this->fasya->id,
+                'name' => 'Hukum Keluarga Islam',
+                'degree' => 'S1',
+            ]
+        );
 
         $this->superAdmin = User::factory()->create([
             'name' => 'Super Admin',
@@ -416,13 +431,183 @@ class CustomerFixesTest extends TestCase
         $this->get('/prodi-pai/dosen')
             ->assertStatus(200)
             ->assertSee('Ustadzah Siti Aminah, M.Pd.')
-            ->assertSee('assets/img/profile-placeholder.svg', false)
+            ->assertSee('assets/img/ketua-lpm.png', false)
             ->assertDontSee('volunteers-1.jpg', false);
 
         $this->get('/profil-dosen')
             ->assertStatus(200)
             ->assertSee('Ustadzah Siti Aminah, M.Pd.')
-            ->assertSee('assets/img/profile-placeholder.svg', false)
+            ->assertSee('assets/img/ketua-lpm.png', false)
             ->assertDontSee('volunteers-1.jpg', false);
+    }
+
+    public function test_every_prodi_has_seeded_lecturers_and_displays_identical_card_layout(): void
+    {
+        foreach (['hki', 'hes', 'mbs', 'ekos', 'pai'] as $prodiCode) {
+            $response = $this->get('/prodi-' . $prodiCode . '/dosen');
+            $response->assertStatus(200);
+            $response->assertDontSee('Profil Dosen Belum Tersedia');
+            $response->assertSee('assets/img/ketua-lpm.png', false);
+            $response->assertSee('NUPTK / NIDN.');
+        }
+    }
+
+    public function test_visi_misi_updates_work_across_vision_portal_prodi_portal_and_study_program(): void
+    {
+        // 1. Admin Visi & Misi Kampus (even when existing Vision row id != 1)
+        Vision::create(['vision_text' => 'Visi Lama Kampus']);
+        $secondVision = Vision::create(['vision_text' => 'Visi Kedua']);
+        // Delete id=1 to simulate non-1 primary key
+        Vision::where('id', '!=', $secondVision->id)->delete();
+
+        $this->actingAs($this->superAdmin)
+            ->post(route('admin.vision.update'), ['vision_text' => 'Visi Kampus Terbaru 2030'])
+            ->assertRedirect();
+
+        $this->assertEquals('Visi Kampus Terbaru 2030', Vision::first()->vision_text);
+
+        // Add, update, and delete VisionMissionItem
+        $this->actingAs($this->superAdmin)
+            ->post(route('admin.vision.item.store'), [
+                'type' => 'mission',
+                'content' => 'Misi Awal Kampus',
+                'order_position' => 1,
+            ])
+            ->assertRedirect();
+
+        $item = VisionMissionItem::where('content', 'Misi Awal Kampus')->firstOrFail();
+
+        $this->actingAs($this->superAdmin)
+            ->put(route('admin.vision.item.update', $item->id), [
+                'type' => 'mission',
+                'content' => 'Misi Kampus Diperbarui',
+                'order_position' => 2,
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('vision_mission_items', [
+            'id' => $item->id,
+            'content' => 'Misi Kampus Diperbarui',
+            'order_position' => 2,
+        ]);
+
+        // 2. Prodi Portal Visi & Misi update (with renamed slug 'pendidikan-agama-islam')
+        $this->actingAs($this->dosenPai)
+            ->put(route('admin.portal-prodi.update', 'pai'), [
+                'name' => 'Pendidikan Agama Islam',
+                'head_name' => 'Dr. H. Mulyadi, M.Pd.',
+                'vision' => 'Visi PAI Unggul 2030',
+                'mission' => "Misi Pertama PAI\nMisi Kedua PAI",
+            ])
+            ->assertRedirect(route('admin.portal-prodi.edit', 'pai'));
+
+        $this->get('/prodi-pai/visi-misi')
+            ->assertStatus(200)
+            ->assertSee('Visi PAI Unggul 2030')
+            ->assertSee('Misi Pertama PAI')
+            ->assertSee('Misi Kedua PAI');
+
+        // 3. Fakultas Portal Visi & Misi update
+        $this->actingAs($this->superAdmin)
+            ->put(route('admin.portal.update', 'febit'), [
+                'title' => 'Fakultas Ekonomi Bisnis dan Tarbiyah (FEBIT)',
+                'leader_name' => 'Dr. Hj. Siti Rahmah, M.E.I.',
+                'leader_title' => 'Dekan FEBIT',
+                'vision' => 'Visi FEBIT Baru',
+                'mission' => "Misi FEBIT 1\nMisi FEBIT 2",
+            ])
+            ->assertRedirect(route('admin.portal.edit', 'febit'));
+
+        $this->get('/fakultas-ebit/visi-misi')
+            ->assertStatus(200)
+            ->assertSee('Visi FEBIT Baru')
+            ->assertSee('Misi FEBIT 1');
+
+        // 4. Master StudyProgram update without slug collision
+        $this->actingAs($this->superAdmin)
+            ->put(route('admin.study-programs.update', $this->pai->id), [
+                'faculty_id' => $this->febit->id,
+                'name' => 'Pendidikan Agama Islam',
+                'vision' => 'Visi Master PAI',
+                'mission' => 'Misi Master PAI',
+            ])
+            ->assertRedirect(route('admin.study-programs.index'));
+
+        $this->assertDatabaseHas('study_programs', [
+            'id' => $this->pai->id,
+            'vision' => 'Visi Master PAI',
+        ]);
+    }
+
+    public function test_all_public_frontend_menu_routes_render_without_errors(): void
+    {
+        $routes = [
+            '/',
+            '/sejarah-prodi',
+            '/visi-misi',
+            '/struktur-organisasi',
+            '/profil-dosen',
+            '/filosofi-logo',
+            '/kurikulum',
+            '/cpl',
+            '/kalender',
+            '/panduan-akademik',
+            '/jadwal-kuliah',
+            '/penelitian-pengabdian',
+            '/pmb',
+            '/prestasi-mahasiswa',
+            '/gallery-indafa',
+            '/informasi/berita',
+            '/informasi/pengumuman',
+            '/informasi/agenda',
+            '/galeri/foto',
+            '/galeri/video',
+            '/dokumen',
+            '/kontak',
+            '/unit/ormawa',
+            '/fakultas-syariah',
+            '/fakultas-syariah/sejarah',
+            '/fakultas-syariah/visi-misi',
+            '/fakultas-syariah/pimpinan',
+            '/fakultas-syariah/akademik/dokumen',
+            '/fakultas-syariah/pengumuman',
+            '/fakultas-syariah/berita',
+            '/fakultas-syariah/kontak',
+            '/fakultas-ebit',
+            '/fakultas-ebit/sejarah',
+            '/fakultas-ebit/visi-misi',
+            '/fakultas-ebit/pimpinan',
+            '/fakultas-ebit/akademik/dokumen',
+            '/fakultas-ebit/pengumuman',
+            '/fakultas-ebit/berita',
+            '/fakultas-ebit/kontak',
+            '/lpm',
+            '/lpm/profil/sejarah',
+            '/lpm/pengawasan/pedoman',
+            '/lpm/penjaminan/kebijakan-mutu',
+            '/lpm/pengumuman',
+            '/lpm/berita',
+            '/lpm/kontak',
+            '/lp2m',
+            '/lp2m/profil/sejarah',
+            '/lp2m/riset/jurnal',
+            '/lp2m/pusat/penelitian',
+            '/lp2m/layanan/sop',
+            '/lp2m/survei/indeks-kepuasan',
+            '/lp2m/kontak',
+            '/prodi-pai',
+            '/prodi-pai/sejarah',
+            '/prodi-pai/visi-misi',
+            '/prodi-pai/pimpinan',
+            '/prodi-pai/dosen',
+            '/prodi-pai/akademik/dokumen',
+            '/prodi-pai/pengumuman',
+            '/prodi-pai/berita',
+            '/prodi-pai/kontak',
+        ];
+
+        foreach ($routes as $url) {
+            $this->get($url)->assertStatus(200);
+        }
     }
 }

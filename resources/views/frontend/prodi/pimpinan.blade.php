@@ -22,11 +22,11 @@
         @php
             $headPhoto = !empty($data['head_photo'])
                 ? (\Illuminate\Support\Str::startsWith($data['head_photo'], ['http://', 'https://']) ? $data['head_photo'] : asset('storage/' . $data['head_photo']))
-                : asset('assets/img/user.png');
+                : asset('assets/img/ketua-lpm.png');
 
             $secPhoto = !empty($data['secretary_photo'])
                 ? (\Illuminate\Support\Str::startsWith($data['secretary_photo'], ['http://', 'https://']) ? $data['secretary_photo'] : asset('storage/' . $data['secretary_photo']))
-                : asset('assets/img/user.png');
+                : asset('assets/img/ketua-lpm.png');
         @endphp
 
         <div class="row g-4 justify-content-center">
@@ -34,7 +34,7 @@
             <div class="col-sm-6 col-md-5 col-lg-4">
                 <div class="leader-card p-3" style="border-top: 3px solid var(--pro-color)">
                     <div class="leader-card-img rounded-3 overflow-hidden" style="height:250px;">
-                        <img src="{{ $headPhoto }}" alt="Kaprodi" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='{{ asset('assets/img/user.png') }}'">
+                        <img src="{{ $headPhoto }}" alt="Kaprodi" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     </div>
                     <div class="leader-card-body text-center mt-3">
                         <h5 class="fw-bold mb-1" style="color:var(--pro-color)">{{ $data['head'] }}</h5>
@@ -47,7 +47,7 @@
             <div class="col-sm-6 col-md-5 col-lg-4">
                 <div class="leader-card p-3" style="border-top: 3px solid var(--pro-color)">
                     <div class="leader-card-img rounded-3 overflow-hidden" style="height:250px;">
-                        <img src="{{ $secPhoto }}" alt="Sekprodi" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='{{ asset('assets/img/user.png') }}'">
+                        <img src="{{ $secPhoto }}" alt="Sekprodi" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     </div>
                     <div class="leader-card-body text-center mt-3">
                         <h5 class="fw-bold mb-1" style="color:var(--pro-color)">{{ $data['secretary_name'] ?? 'Ustadz Rahmat Hidayat, M.A.' }}</h5>

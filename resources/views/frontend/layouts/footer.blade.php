@@ -14,10 +14,16 @@
                 </p>
 
                 <div class="d-flex gap-3 mt-3">
-                    <a href="#" class="text-white-50" aria-label="Facebook"><i class="bi bi-facebook fs-5"></i></a>
-                    <a href="#" class="text-white-50" aria-label="Instagram"><i class="bi bi-instagram fs-5"></i></a>
-                    <a href="#" class="text-white-50" aria-label="YouTube"><i class="bi bi-youtube fs-5"></i></a>
-                    <a href="#" class="text-white-50" aria-label="WhatsApp"><i class="bi bi-whatsapp fs-5"></i></a>
+                    @if(!empty($setting->facebook))
+                        <a href="{{ $setting->facebook }}" target="_blank" rel="noopener noreferrer" class="text-white-50" aria-label="Facebook"><i class="bi bi-facebook fs-5"></i></a>
+                    @endif
+                    @if(!empty($setting->instagram))
+                        <a href="{{ $setting->instagram }}" target="_blank" rel="noopener noreferrer" class="text-white-50" aria-label="Instagram"><i class="bi bi-instagram fs-5"></i></a>
+                    @endif
+                    @if(!empty($setting->youtube))
+                        <a href="{{ $setting->youtube }}" target="_blank" rel="noopener noreferrer" class="text-white-50" aria-label="YouTube"><i class="bi bi-youtube fs-5"></i></a>
+                    @endif
+                    <a href="{{ route('frontend.kontak.index') }}" class="text-white-50" aria-label="Kontak"><i class="bi bi-envelope fs-5"></i></a>
                 </div>
             </div>
 

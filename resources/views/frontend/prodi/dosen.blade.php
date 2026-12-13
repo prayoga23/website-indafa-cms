@@ -12,7 +12,7 @@
         background: #ffffff;
         border-radius: 16px;
         overflow: hidden;
-        border: 1px solid rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(11, 83, 69, 0.08);
         transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.35s ease;
         height: 100%;
         display: flex;
@@ -21,16 +21,16 @@
 
     .dosen-prodi-card:hover {
         transform: translateY(-8px);
-        box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12) !important;
+        box-shadow: 0 20px 35px rgba(11, 83, 69, 0.12) !important;
         border-color: var(--pro-color);
     }
 
     .dosen-img-wrapper {
         position: relative;
         width: 100%;
-        height: 280px;
+        height: 260px;
         overflow: hidden;
-        background-color: #f1f5f9;
+        background-color: #f0f0f0;
     }
 
     .dosen-img-wrapper img {
@@ -42,29 +42,27 @@
     }
 
     .dosen-prodi-card:hover .dosen-img-wrapper img {
-        transform: scale(1.05);
+        transform: scale(1.06);
     }
 
     .dosen-badge-position {
         position: absolute;
         bottom: 12px;
         left: 12px;
-        right: 12px;
-        background: rgba(15, 23, 42, 0.85);
-        backdrop-filter: blur(8px);
-        color: #ffffff;
-        font-size: 0.75rem;
-        font-weight: 600;
-        padding: 6px 12px;
-        border-radius: 8px;
-        text-align: center;
+        background-color: var(--pro-color);
+        color: #cca43b;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 20px;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        border: 1px solid rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(204, 164, 59, 0.35);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
     }
 
     .dosen-info-body {
-        padding: 1.5rem;
+        padding: 20px 15px;
         text-align: center;
         display: flex;
         flex-direction: column;
@@ -72,37 +70,37 @@
     }
 
     .dosen-name {
-        font-size: 1.1rem;
+        font-size: 1.05rem;
         font-weight: 700;
-        color: #1e293b;
-        margin-bottom: 0.35rem;
+        color: #1a1a1a;
+        line-height: 1.3;
+        margin-bottom: 6px;
+        min-height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .dosen-specialization {
         display: inline-block;
+        font-size: 0.8rem;
         color: var(--pro-color);
-        font-size: 0.85rem;
         font-weight: 600;
-        margin-bottom: 0.5rem;
+        background-color: rgba(11, 83, 69, 0.06);
+        padding: 2px 10px;
+        border-radius: 4px;
+        margin: 0 auto 4px auto;
     }
 
     .dosen-nidn {
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         color: #64748b;
-        margin-bottom: 1rem;
-    }
-
-    .dosen-divider-line {
-        width: 40px;
-        height: 3px;
-        background-color: var(--pro-color);
-        margin: 0 auto 1rem auto;
-        border-radius: 2px;
-        opacity: 0.8;
+        letter-spacing: 0.5px;
+        margin-bottom: 0;
     }
 </style>
 
-<section class="page-hero" style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.85)), url('https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1200&auto=format&fit=crop') no-repeat center center; background-size: cover;">
+<section class="page-hero" style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.85)), url('{{ asset('assets/img/background website indafa.png') }}') no-repeat center center; background-size: cover;">
     <div class="container text-center text-white mt-5">
         <h5 class="text-gold text-uppercase fw-semibold tracking-wider">Profil</h5>
         <h1 class="display-4 fw-bold text-uppercase">Dosen {{ $data['name'] }}</h1>
@@ -117,35 +115,20 @@
                 <div class="col-sm-6 col-md-6 col-lg-4 col-xl-3">
                     <div class="dosen-prodi-card shadow-sm">
                         <div class="dosen-img-wrapper">
-                            @if($lecturer->photo)
-                                <img src="{{ asset('storage/' . $lecturer->photo) }}"
-                                     alt="{{ $lecturer->name }}"
-                                     onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}';">
-                            @else
-                                <img src="{{ asset('assets/img/profile-placeholder.svg') }}"
-                                     alt="{{ $lecturer->name }}">
-                            @endif
-                            @if($lecturer->position)
-                                <div class="dosen-badge-position">{{ $lecturer->position }}</div>
-                            @else
-                                <div class="dosen-badge-position">Dosen Pengajar</div>
-                            @endif
+                            <img src="{{ $lecturer->photo ? asset('storage/' . $lecturer->photo) : asset('assets/img/ketua-lpm.png') }}"
+                                 alt="{{ $lecturer->name }}"
+                                 onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}';">
+                            <div class="dosen-badge-position">{{ $lecturer->position ?: 'Dosen Tetap' }}</div>
                         </div>
 
                         <div class="dosen-info-body">
                             <h5 class="dosen-name">{{ $lecturer->name }}</h5>
                             <span class="dosen-specialization">{{ $lecturer->education ?? 'Dosen Tetap' }}</span>
-                            <div class="dosen-divider-line"></div>
+                            <p class="small text-muted mb-1">{{ $lecturer->studyProgram->name ?? $data['name'] }}</p>
                             @if($lecturer->nidn)
-                                <p class="dosen-nidn mb-0"><i class="bi bi-card-heading me-1"></i> NUPTK/NIDN: {{ $lecturer->nidn }}</p>
+                                <p class="dosen-nidn text-muted mb-3">NUPTK / NIDN. {{ $lecturer->nidn }}</p>
                             @else
-                                <p class="dosen-nidn mb-0"><i class="bi bi-card-heading me-1"></i> NUPTK/NIDN: -</p>
-                            @endif
-
-                            @if($lecturer->bio)
-                                <p class="small text-muted mt-2 mb-0 text-start" style="font-size: 0.8rem; line-height: 1.4;">
-                                    {{ Str::limit($lecturer->bio, 80) }}
-                                </p>
+                                <p class="dosen-nidn text-muted mb-3">NUPTK / NIDN. -</p>
                             @endif
                         </div>
                     </div>

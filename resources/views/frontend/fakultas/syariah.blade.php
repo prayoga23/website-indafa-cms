@@ -461,15 +461,15 @@
                         <div class="text-center mb-4">
                             <div class="position-relative d-inline-block">
                                 @php
-                                    $deanPhoto = !empty($data['dean_image']) && $data['dean_image'] !== 'assets/img/user.png'
+                                    $deanPhoto = !empty($data['dean_image']) && $data['dean_image'] !== 'assets/img/user.png' && $data['dean_image'] !== 'assets/img/ketua-lpm.png'
                                         ? asset($data['dean_image'])
-                                        : asset('storage/lecturers/3EjN4NWfMRn1AN2wWVV53chufmz3j88IDpHMBeSb.png');
+                                        : asset('assets/img/ketua-lpm.png');
                                 @endphp
                                 <img src="{{ $deanPhoto }}"
                                      alt="Dekan Fakultas Syariah"
                                      class="rounded-circle shadow-sm img-thumbnail"
                                      style="width: 150px; height: 150px; object-fit: cover; border: 4px solid var(--syariah-gold);"
-                                     onerror="this.src='{{ asset('template-dashboard/assets/img/bruce-mars.jpg') }}'">
+                                     onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                                 <span class="badge position-absolute bottom-0 end-0 rounded-pill p-2" style="background: var(--syariah-primary); color: #fff;">
                                     <i class="bi bi-check2-circle"></i>
                                 </span>

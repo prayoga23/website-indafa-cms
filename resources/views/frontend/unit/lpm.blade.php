@@ -153,7 +153,7 @@
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="leader-card">
                     <div class="leader-card-img">
-                        <img src="{{ asset('storage/lecturers/3EjN4NWfMRn1AN2wWVV53chufmz3j88IDpHMBeSb.png') }}" alt="Ketua LPM">
+                        <img src="{{ asset('assets/img/ketua-lpm.png') }}" alt="Ketua LPM" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     </div>
                     <div class="leader-card-body">
                         <h5>Dr. H. Ahmad Syafii, M.Pd.I</h5>
@@ -164,7 +164,7 @@
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="leader-card">
                     <div class="leader-card-img">
-                        <img src="{{ asset('assets/img/user.png') }}" alt="Sekretaris LPM">
+                        <img src="{{ asset('assets/img/ketua-lpm.png') }}" alt="Sekretaris LPM" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     </div>
                     <div class="leader-card-body">
                         <h5>Ustadzah Nuriyah, M.A.</h5>

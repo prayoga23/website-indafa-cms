@@ -234,7 +234,7 @@
                 <h2 class="section-title mb-1">Agenda Terdekat</h2>
                 <div class="section-divider mt-2"></div>
             </div>
-            <a href="#" class="btn btn-outline-brand rounded-pill px-4 reveal">
+            <a href="{{ route('frontend.informasi.agenda') }}" class="btn btn-outline-brand rounded-pill px-4 reveal">
                 Semua Agenda &nbsp;<i class="bi bi-arrow-right"></i>
             </a>
         </div>
@@ -371,7 +371,7 @@
                     <div class="fakultas-card-body">
                         <h3>Fakultas Syariah</h3>
                         <p>Fakultas yang menyelenggarakan pendidikan di bidang hukum Islam dengan fokus pada Hukum Keluarga Islam dan Hukum Ekonomi Syariah untuk mencetak lulusan berkompeten.</p>
-                        <a href="#" class="fakultas-link">
+                        <a href="{{ route('frontend.fakultas.index', 'syariah') }}" class="fakultas-link">
                             Lihat Detail <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>
@@ -386,13 +386,13 @@
                              alt="Fakultas Ekonomi Bisnis Islam & Tarbiyah" loading="lazy">
                         <div class="fakultas-overlay"></div>
                         <span class="fakultas-prodi-count">
-                            <i class="bi bi-book"></i> 2 Program Studi
+                            <i class="bi bi-book"></i> 3 Program Studi
                         </span>
                     </div>
                     <div class="fakultas-card-body">
                         <h3>Fakultas Ekonomi Bisnis Islam & Tarbiyah</h3>
-                        <p>Fakultas yang mengembangkan keilmuan ekonomi syariah dan pendidikan Islam, mencetak pendidik serta ekonom muda yang berlandaskan nilai-nilai keislaman.</p>
-                        <a href="#" class="fakultas-link">
+                        <p>Fakultas yang mengembangkan keilmuan ekonomi syariah, manajemen bisnis syariah, dan pendidikan Islam untuk mencetak ekonom serta pendidik profesional.</p>
+                        <a href="{{ route('frontend.fakultas.index', 'ebit') }}" class="fakultas-link">
                             Lihat Detail <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>
@@ -481,6 +481,21 @@
                 </div>
             </a>
 
+            {{-- Prodi 5 --}}
+            <a href="{{ route('frontend.prodi.index', 'mbs') }}" class="col-6 col-md-4 col-lg-3 reveal reveal-delay-4 text-decoration-none text-dark">
+                <div class="prodi-card">
+                    <div class="prodi-icon">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                    <span class="prodi-jenjang">Strata 1 (S1)</span>
+                    <h4>Manajemen Bisnis Syariah</h4>
+                    <p class="prodi-fakultas">Fakultas Ekonomi Bisnis Islam & Tarbiyah</p>
+                    <span class="prodi-akreditasi">
+                        <i class="bi bi-patch-check-fill"></i> Terakreditasi
+                    </span>
+                </div>
+            </a>
+
         </div>
     </div>
 </section>
@@ -506,7 +521,7 @@
         <div class="row g-4">
             @forelse($announcements ?? collect() as $ann)
                 <div class="col-md-6 reveal reveal-delay-{{ $loop->iteration }}">
-                    <a href="{{ route('frontend.informasi.pengumuman.detail', $ann->slug) }}" class="pengumuman-card">
+                    <a href="{{ $ann->frontend_url }}" class="pengumuman-card">
                         <div class="pengumuman-icon-box">
                             <i class="bi bi-megaphone"></i>
                         </div>

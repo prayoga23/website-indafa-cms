@@ -125,7 +125,10 @@
                     <div class="info-card p-5 border-0 shadow-sm" style="border-top:4px solid var(--pro-color) !important;">
                         <h4 class="fw-bold mb-3 text-center text-dark-green">Formulir Cek Similarity Turnitin</h4>
                         <p class="text-center text-muted small mb-4">Unggah draf karya tulis ilmiah atau bab skripsi Anda untuk dicek tingkat kesamaannya sebelum sidang.</p>
-                        <form action="#" method="POST" enctype="multipart/form-data">
+                        <form onsubmit="event.preventDefault(); document.getElementById('turnitin-info-prodi').classList.remove('d-none');">
+                            <div id="turnitin-info-prodi" class="alert alert-info small d-none mb-3">
+                                Permintaan cek similarity Turnitin diteruskan melalui layanan akademik prodi. Silakan kirimkan dokumen Anda melalui <a href="{{ route('frontend.prodi.kontak', $data['id']) }}" class="fw-bold text-decoration-underline">Halaman Kontak Prodi</a>.
+                            </div>
                             <div class="mb-3">
                                 <label class="form-label small text-secondary">NIM Mahasiswa</label>
                                 <input type="text" class="form-control" placeholder="Masukkan NIM" required>
@@ -167,8 +170,8 @@
                                 </h4>
                                 <p class="text-muted small mb-0">Tahun Akademik 2026/2027 Program Studi {{ $data['name'] }}</p>
                             </div>
-                            <a href="#" class="btn btn-sm text-white px-4 py-2 flex-shrink-0" style="background-color: var(--pro-color); border-radius: 50px;">
-                                <i class="bi bi-download me-1"></i> Download PDF
+                            <a href="{{ route('frontend.prodi.akademik', [$data['id'], 'kalender']) }}" class="btn btn-sm text-white px-4 py-2 flex-shrink-0" style="background-color: var(--pro-color); border-radius: 50px;">
+                                <i class="bi bi-calendar3 me-1"></i> Lihat Dokumen
                             </a>
                         </div>
                     </div>
@@ -184,7 +187,7 @@
                                     <h5 class="fw-bold text-dark-green mb-2">Surat Keterangan Aktif Kuliah</h5>
                                     <p class="small text-muted mb-4">Pengajuan surat keterangan aktif berkuliah untuk keperluan beasiswa, BPJS, dll.</p>
                                 </div>
-                                <a href="#" class="btn text-white w-100 py-2 fw-semibold" style="background:var(--pro-color); border-radius:50px;">Ajukan Sekarang</a>
+                                <a href="{{ route('frontend.prodi.kontak', $data['id']) }}" class="btn text-white w-100 py-2 fw-semibold" style="background:var(--pro-color); border-radius:50px;">Ajukan Sekarang</a>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -196,7 +199,7 @@
                                     <h5 class="fw-bold text-dark-green mb-2">Surat Izin Penelitian</h5>
                                     <p class="small text-muted mb-4">Form pengajuan surat izin untuk melakukan penelitian skripsi di instansi/lembaga.</p>
                                 </div>
-                                <a href="#" class="btn text-white w-100 py-2 fw-semibold" style="background:var(--pro-color); border-radius:50px;">Ajukan Sekarang</a>
+                                <a href="{{ route('frontend.prodi.kontak', $data['id']) }}" class="btn text-white w-100 py-2 fw-semibold" style="background:var(--pro-color); border-radius:50px;">Ajukan Sekarang</a>
                             </div>
                         </div>
                     </div>
@@ -298,7 +301,7 @@
                         <h4 class="fw-bold mb-2">{{ $data['name'] }}</h4>
                         <p class="text-muted mb-4">Terakreditasi BAN-PT</p>
                         <span class="badge bg-gold px-4 py-2 text-uppercase fw-bold rounded-pill mb-4" style="font-size:1.1rem; background-color:#cca43b !important;">Baik Sekali</span>
-                        <div><a href="#" class="btn btn-fac text-white px-4 py-2" style="background:var(--pro-color); border-radius:50px;"><i class="bi bi-download me-1"></i> Download PDF Sertifikat</a></div>
+                        <div><a href="{{ route('frontend.prodi.akademik', [$data['id'], 'dokumen']) }}" class="btn btn-fac text-white px-4 py-2" style="background:var(--pro-color); border-radius:50px;"><i class="bi bi-folder2-open me-1"></i> Lihat Dokumen Akreditasi</a></div>
                     </div>
                 </div>
             </div>
