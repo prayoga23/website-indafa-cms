@@ -19,6 +19,16 @@
     <link class="nav-style" rel="stylesheet" href="{{ asset('assets/css/beranda/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/pages/style.css') }}">
 
+    <style>
+        html, body {
+            overflow-x: clip;
+        }
+        img[loading="lazy"] {
+            background-color: rgba(15, 23, 42, 0.05);
+            transition: opacity 0.25s ease;
+        }
+    </style>
+
     @stack('styles')
 </head>
 <body>
@@ -34,10 +44,45 @@
     <script>
         window.addEventListener('scroll', function() {
             const navbar = document.querySelector('.custom-navbar');
-            if (window.scrollY > 50) {
+            if (navbar && window.scrollY > 50) {
                 navbar.classList.add('scrolled');
-            } else {
+            } else if (navbar) {
                 navbar.classList.remove('scrolled');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('img').forEach(function(img) {
+                if (!img.hasAttribute('decoding')) {
+                    img.setAttribute('decoding', 'async');
+                }
+                const isEager = img.getAttribute('loading') === 'eager'
+                    || img.getAttribute('fetchpriority') === 'high'
+                    || img.classList.contains('no-lazy')
+                    || img.closest('.navbar-brand, .carousel-header');
+
+                if (!isEager && !img.hasAttribute('loading')) {
+                    img.setAttribute('loading', 'lazy');
+                }
+            });
+
+            const lazyBgEls = document.querySelectorAll('[data-lazy-bg]');
+            if (lazyBgEls.length > 0 && 'IntersectionObserver' in window) {
+                const bgObserver = new IntersectionObserver(function(entries, obs) {
+                    entries.forEach(function(entry) {
+                        if (!entry.isIntersecting) return;
+                        const el = entry.target;
+                        const bgUrl = el.getAttribute('data-lazy-bg');
+                        if (bgUrl) {
+                            el.style.backgroundImage = el.dataset.bgOverlay
+                                ? el.dataset.bgOverlay + ", url('" + bgUrl + "')"
+                                : "url('" + bgUrl + "')";
+                            el.removeAttribute('data-lazy-bg');
+                        }
+                        obs.unobserve(el);
+                    });
+                }, { rootMargin: '200px 0px' });
+                lazyBgEls.forEach(function(el) { bgObserver.observe(el); });
             }
         });
     </script>

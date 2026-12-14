@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PublicStorageHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateGalleryRequest extends FormRequest
@@ -26,8 +27,15 @@ class UpdateGalleryRequest extends FormRequest
             'study_program_id' => 'nullable|exists:study_programs,id',
             'title' => 'required|max:255',
             'description' => 'nullable',
-            'cover_image' => 'nullable|image|max:10240',
+            'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:10240',
             'status' => 'required'
         ];
+    }
+
+    public function messages(): array
+    {
+        return PublicStorageHelper::validationMessages([
+            'cover_image' => ['label' => 'Cover Album', 'max_mb' => 10],
+        ]);
     }
 }

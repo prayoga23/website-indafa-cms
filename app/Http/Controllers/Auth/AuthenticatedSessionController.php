@@ -38,7 +38,7 @@ class AuthenticatedSessionController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors([
+            return redirect(route('login', [], false))->withErrors([
                 'email' => 'Akun Anda sedang dinonaktifkan oleh Administrator Kampus. Silakan hubungi pihak Rektorat/IT.',
             ]);
         }
@@ -51,7 +51,7 @@ class AuthenticatedSessionController extends Controller
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
-                return redirect()->route('login')
+                return redirect(route('login', [], false))
                     ->withInput($request->only('email', 'login_scope', 'remember'))
                     ->withErrors([
                         'login_scope' => 'Akun yang Anda gunakan tidak memiliki akses ke Fakultas / Prodi / Unit yang dipilih.',
@@ -70,27 +70,37 @@ class AuthenticatedSessionController extends Controller
                 return redirect()->intended(route('admin.dashboard', absolute: false));
             }
 
-            if ($user->role === 'Admin Fakultas' && $user->faculty_code) {
-                if ($user->faculty_code === 'febit') {
+            if ($user->isDosenProdi()) {
+                $targetProdi = $user->prodi_code
+                    ?: (collect($user->allowed_prodis ?? [])->first(fn ($c) => $c !== '*'));
+                if ($targetProdi) {
+                    return redirect()->intended(route('admin.portal-prodi.edit', strtolower($targetProdi), absolute: false));
+                }
+            }
+
+            if ($user->isAdminFakultas()) {
+                $targetFaculty = $user->faculty_code
+                    ?: (collect($user->allowed_portals ?? [])->first(fn ($c) => in_array($c, ['febit', 'syariah'], true)));
+                if ($targetFaculty === 'febit') {
                     return redirect()->intended(route('admin.dashboard.febit', absolute: false));
                 }
-                if ($user->faculty_code === 'syariah') {
+                if ($targetFaculty === 'syariah') {
                     return redirect()->intended(route('admin.dashboard.syariah', absolute: false));
                 }
             }
 
-            if ($user->role === 'Dosen Prodi' && $user->prodi_code) {
-                return redirect()->intended(route('admin.portal-prodi.edit', $user->prodi_code, absolute: false));
-            }
-
-            if ($user->role === 'Admin Lembaga' && $user->unit_code) {
-                if ($user->unit_code === 'lpm') {
+            if ($user->isAdminLembaga()) {
+                $targetUnit = $user->unit_code
+                    ?: (collect($user->allowed_portals ?? [])->first(fn ($c) => $c !== '*'));
+                if ($targetUnit === 'lpm') {
                     return redirect()->intended(route('admin.dashboard.lpm', absolute: false));
                 }
-                if ($user->unit_code === 'lp2m') {
+                if ($targetUnit === 'lp2m') {
                     return redirect()->intended(route('admin.dashboard.lp2m', absolute: false));
                 }
-                return redirect()->intended(route('admin.portal.edit', $user->unit_code, absolute: false));
+                if ($targetUnit) {
+                    return redirect()->intended(route('admin.portal.edit', $targetUnit, absolute: false));
+                }
             }
         }
 

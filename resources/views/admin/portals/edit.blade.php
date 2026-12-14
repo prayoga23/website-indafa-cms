@@ -85,6 +85,18 @@
             </div>
         @endif
 
+        {{-- Validasi Error --}}
+        @if ($errors->any())
+            <div class="alert alert-danger text-white text-xs mb-4" role="alert" style="background: #dc2626; border: none; border-radius: 0.75rem;">
+                <h6 class="text-white font-weight-bold mb-1"><i class="material-symbols-rounded text-sm me-1 align-middle">warning</i> Terjadi Kesalahan Pengisian:</h6>
+                <ul class="mb-0 ps-3">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('admin.portal.update', $portal) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
@@ -157,7 +169,8 @@
                             </div>
                         </div>
                     @endif
-                    <input type="file" name="featured_image" class="form-control-custom" accept="image/*">
+                    <input type="file" name="featured_image" class="form-control-custom" accept="image/*" data-preview="portal-featured-preview">
+                    <div id="portal-featured-preview" class="live-preview-box mt-2" style="display: none;"></div>
                 </div>
             </div>
 
@@ -222,7 +235,8 @@
                             </div>
                         </div>
                     @endif
-                    <input type="file" name="leader_image" class="form-control-custom" accept="image/*">
+                    <input type="file" name="leader_image" class="form-control-custom" accept="image/*" data-preview="portal-leader-preview">
+                    <div id="portal-leader-preview" class="live-preview-box mt-2" style="display: none;"></div>
                 </div>
 
                 <div>

@@ -21,6 +21,16 @@
 
     <div class="p-3 p-md-4">
 
+        @if ($errors->any())
+            <div class="alert alert-danger text-white text-xs mb-4" role="alert">
+                <ul class="mb-0 ps-3">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="row g-4">
 
             {{-- PANEL KIRI: INPUT AGENDA BARU & UPLOAD PDF --}}
@@ -153,6 +163,7 @@
                                 <input type="file"
                                        name="pdf_file"
                                        accept="application/pdf"
+                                       data-preview="calendar-pdf-preview"
                                        required>
                                 <div class="file-dropzone-icon">
                                     <i class="fas fa-cloud-upload-alt text-rose-600"></i>
@@ -161,9 +172,10 @@
                                     Pilih file PDF kalender akademik
                                 </div>
                                 <div class="text-xxs text-slate-500 mt-1">
-                                    Format: <strong>PDF saja</strong> &bull; Maks. 5MB
+                                    Format: <strong>PDF saja</strong> &bull; Maks. 10MB
                                 </div>
                             </div>
+                            <div id="calendar-pdf-preview" class="live-preview-box mt-2" style="display: none;"></div>
                         </div>
                         <button type="submit" class="btn-brand-primary w-100 justify-content-center py-2">
                             <i class="fas fa-upload"></i> Unggah File Dokumen

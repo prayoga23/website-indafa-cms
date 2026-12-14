@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicCalendar;
 use App\Models\AcademicSetting;
+use App\Support\PublicStorageHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class AcademicCalendarController extends Controller
 {
@@ -25,7 +25,7 @@ class AcademicCalendarController extends Controller
     // Menyimpan butir agenda kegiatan baru
     public function storeAgenda(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'semester_type'  => 'required|in:ganjil,genap',
             'activity_name'  => 'required|string|max:255',
             'date_range'     => 'required|string|max:255',
@@ -33,7 +33,7 @@ class AcademicCalendarController extends Controller
             'order_position' => 'required|integer|min:0',
         ]);
 
-        AcademicCalendar::create($request->all());
+        AcademicCalendar::create($validated);
 
         return redirect()->back()->with('success_agenda', 'Agenda akademik baru berhasil ditambahkan!');
     }
@@ -41,20 +41,30 @@ class AcademicCalendarController extends Controller
     // Mengunggah atau memperbarui file SK Dokumen PDF Resmi
     public function updatePdf(Request $request)
     {
-        $request->validate([
-            'pdf_file' => 'required|mimes:pdf|max:5120', // Batas maksimal berkas 5MB
-        ]);
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'pdf_file', 'File SK PDF', 10)) {
+            return back()->withInput()->withErrors(['pdf_file' => $err]);
+        }
 
-        $setting = AcademicSetting::firstOrNew(['id' => 1]);
+        $request->validate([
+            'pdf_file' => 'required|file|mimes:pdf|max:10240',
+        ], PublicStorageHelper::validationMessages([
+            'pdf_file' => ['label' => 'File SK PDF', 'max_mb' => 10],
+        ]));
+
+        $setting = AcademicSetting::first() ?? new AcademicSetting();
 
         if ($request->hasFile('pdf_file')) {
-            // Hapus berkas lama jika sebelumnya sudah ada
-            if ($setting->pdf_file_path && Storage::disk('public')->exists($setting->pdf_file_path)) {
-                Storage::disk('public')->delete($setting->pdf_file_path);
+            try {
+                $path = PublicStorageHelper::replacePublic(
+                    $request->file('pdf_file'),
+                    'academic',
+                    $setting->pdf_file_path,
+                    'File SK PDF',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['pdf_file' => $e->getMessage()]);
             }
-
-            // Simpan berkas baru ke direktori storage/app/public/academic
-            $path = $request->file('pdf_file')->store('academic', 'public');
             $setting->pdf_file_path = $path;
             $setting->save();
         }

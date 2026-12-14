@@ -8,8 +8,8 @@ use App\Models\Faculty;
 use App\Models\Lecturer;
 use App\Models\StudyProgram;
 use App\Support\CampusScopeResolver;
+use App\Support\PublicStorageHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class LecturerController extends Controller
 {
@@ -67,11 +67,23 @@ class LecturerController extends Controller
 
     public function store(LecturerRequest $request)
     {
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'photo', 'Foto Dosen', 10)) {
+            return back()->withInput()->withErrors(['photo' => $err]);
+        }
+
         $photo = null;
 
         if ($request->hasFile('photo')) {
-            $photo = $request->file('photo')->store('lecturers', 'public');
-            $this->mirrorPublicStorageFile($photo);
+            try {
+                $photo = PublicStorageHelper::storePublic(
+                    $request->file('photo'),
+                    'lecturers',
+                    'Foto Dosen',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['photo' => $e->getMessage()]);
+            }
         }
 
         Lecturer::create([
@@ -91,6 +103,11 @@ class LecturerController extends Controller
             ->with('success', 'Dosen berhasil ditambahkan');
     }
 
+    public function show(Lecturer $lecturer)
+    {
+        return redirect()->route('admin.lecturers.edit', $lecturer);
+    }
+
     public function edit(Lecturer $lecturer)
     {
         $faculties = Faculty::all();
@@ -101,18 +118,24 @@ class LecturerController extends Controller
 
     public function update(LecturerRequest $request, Lecturer $lecturer)
     {
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'photo', 'Foto Dosen', 10)) {
+            return back()->withInput()->withErrors(['photo' => $err]);
+        }
+
         $photo = $lecturer->photo;
 
         if ($request->hasFile('photo')) {
-            if ($lecturer->photo) {
-                Storage::disk('public')->delete($lecturer->photo);
-                if (file_exists(public_path('storage/' . $lecturer->photo)) && !is_link(public_path('storage'))) {
-                    @unlink(public_path('storage/' . $lecturer->photo));
-                }
+            try {
+                $photo = PublicStorageHelper::replacePublic(
+                    $request->file('photo'),
+                    'lecturers',
+                    $lecturer->photo,
+                    'Foto Dosen',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['photo' => $e->getMessage()]);
             }
-
-            $photo = $request->file('photo')->store('lecturers', 'public');
-            $this->mirrorPublicStorageFile($photo);
         }
 
         $lecturer->update([
@@ -133,24 +156,10 @@ class LecturerController extends Controller
 
     public function destroy(Lecturer $lecturer)
     {
-        if ($lecturer->photo) {
-            Storage::disk('public')->delete($lecturer->photo);
-        }
+        PublicStorageHelper::deletePublic($lecturer->photo);
 
         $lecturer->delete();
 
         return back()->with('success', 'Dosen berhasil dihapus');
-    }
-
-    private function mirrorPublicStorageFile(string $relativePath): void
-    {
-        $dest = public_path('storage/' . $relativePath);
-        if (!file_exists($dest)) {
-            $dir = dirname($dest);
-            if (!is_dir($dir)) {
-                @mkdir($dir, 0755, true);
-            }
-            @copy(storage_path('app/public/' . $relativePath), $dest);
-        }
     }
 }

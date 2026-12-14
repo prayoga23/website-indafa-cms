@@ -63,6 +63,10 @@ class PublicStorageHelper
             throw new \RuntimeException("Gagal menyimpan {$label} ke direktori penyimpanan.");
         }
 
+        $diskPath = Storage::disk('public')->path($path);
+        $fullPath = is_file($diskPath) ? $diskPath : storage_path('app/public/' . $path);
+        self::optimizeStoredImage($fullPath);
+
         self::mirror($path);
 
         return $path;
@@ -177,5 +181,109 @@ class PublicStorageHelper
         }
 
         return $clean;
+    }
+
+    /**
+     * Downscale and re-encode oversized uploaded JPEG/PNG/WEBP images on the server so frontend loads stay fast.
+     */
+    private static function optimizeStoredImage(string $fullPath, int $maxDim = 1600, int $quality = 82): void
+    {
+        if (! is_file($fullPath) || ! function_exists('imagecreatetruecolor')) {
+            return;
+        }
+
+        $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+        if (! in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            return;
+        }
+
+        $origSize = @filesize($fullPath);
+        $info = @getimagesize($fullPath);
+        if (! is_array($info) || empty($info[0]) || empty($info[1])) {
+            return;
+        }
+
+        [$width, $height] = [$info[0], $info[1]];
+        $needsResize = ($width > $maxDim || $height > $maxDim);
+        if (! $needsResize && $origSize !== false && $origSize <= 220 * 1024) {
+            return;
+        }
+
+        try {
+            $src = match ($ext) {
+                'jpg', 'jpeg' => @imagecreatefromjpeg($fullPath),
+                'png' => @imagecreatefrompng($fullPath),
+                'webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($fullPath) : false,
+                default => false,
+            };
+
+            if (! $src) {
+                return;
+            }
+
+            if (in_array($ext, ['jpg', 'jpeg'], true) && function_exists('exif_read_data')) {
+                $exif = @exif_read_data($fullPath);
+                $orientation = is_array($exif) ? ($exif['Orientation'] ?? 1) : 1;
+                $src = match ($orientation) {
+                    3 => imagerotate($src, 180, 0) ?: $src,
+                    6 => imagerotate($src, -90, 0) ?: $src,
+                    8 => imagerotate($src, 90, 0) ?: $src,
+                    default => $src,
+                };
+                $width = imagesx($src);
+                $height = imagesy($src);
+            }
+
+            $newWidth = $width;
+            $newHeight = $height;
+            if ($width > $maxDim || $height > $maxDim) {
+                if ($width >= $height) {
+                    $newWidth = $maxDim;
+                    $newHeight = (int) max(1, round($height * $maxDim / $width));
+                } else {
+                    $newHeight = $maxDim;
+                    $newWidth = (int) max(1, round($width * $maxDim / $height));
+                }
+            }
+
+            $dst = imagecreatetruecolor($newWidth, $newHeight);
+            if (! $dst) {
+                imagedestroy($src);
+                return;
+            }
+
+            if (in_array($ext, ['png', 'webp'], true)) {
+                imagealphablending($dst, false);
+                imagesavealpha($dst, true);
+                $transparent = imagecolorallocatealpha($dst, 255, 255, 255, 127);
+                imagefilledrectangle($dst, 0, 0, $newWidth, $newHeight, $transparent);
+            }
+
+            imagecopyresampled($dst, $src, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+            imagedestroy($src);
+
+            ob_start();
+            $ok = match ($ext) {
+                'jpg', 'jpeg' => (function () use ($dst, $quality) {
+                    imageinterlace($dst, true);
+                    return imagejpeg($dst, null, $quality);
+                })(),
+                'png' => imagepng($dst, null, 9),
+                'webp' => function_exists('imagewebp') ? imagewebp($dst, null, $quality) : false,
+                default => false,
+            };
+            $encoded = ob_get_clean();
+            imagedestroy($dst);
+
+            if (! $ok || ! is_string($encoded) || $encoded === '') {
+                return;
+            }
+
+            if ($needsResize || $origSize === false || strlen($encoded) < $origSize) {
+                @file_put_contents($fullPath, $encoded);
+            }
+        } catch (\Throwable $e) {
+            // Leave original uploaded file untouched if GD optimization encounters an unusual payload
+        }
     }
 }

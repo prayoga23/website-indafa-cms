@@ -501,16 +501,32 @@ Route::prefix('admin')
     });
 
 // Fallback Route untuk Berkas Storage Publik jika Symlink Hosting Mengalami Kendala
-Route::get('/storage/{path}', function ($path) {
-    $fullPath = storage_path('app/public/' . $path);
-    if (!file_exists($fullPath) || is_dir($fullPath)) {
+Route::get('/storage/{path}', function (Illuminate\Http\Request $request, $path) {
+    $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
+    if ($cleanPath === '' || str_contains($cleanPath, '..')) {
         abort(404);
     }
+
+    $fullPath = storage_path('app/public/' . $cleanPath);
+    if (!is_file($fullPath)) {
+        $mirrorPath = public_path('storage/' . $cleanPath);
+        if (is_file($mirrorPath)) {
+            $fullPath = $mirrorPath;
+        } else {
+            abort(404);
+        }
+    }
+
     $mime = mime_content_type($fullPath) ?: 'application/octet-stream';
-    return response()->file($fullPath, [
+    $response = response()->file($fullPath, [
         'Content-Type' => $mime,
-        'Cache-Control' => 'public, max-age=86400',
+        'Cache-Control' => 'public, max-age=2592000',
     ]);
+    $response->setAutoEtag();
+    $response->setAutoLastModified();
+    $response->isNotModified($request);
+
+    return $response;
 })->where('path', '.*');
 
 // Helper Route Pembersih Cache & Storage Link Hosting

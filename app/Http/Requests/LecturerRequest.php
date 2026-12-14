@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PublicStorageHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
 class LecturerRequest extends FormRequest
@@ -30,9 +31,16 @@ class LecturerRequest extends FormRequest
         'position' => 'nullable|max:255',
         'education' => 'nullable|max:255',
 
-        'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
+        'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:10240',
 
         'bio' => 'nullable',
     ];
 }
+
+    public function messages(): array
+    {
+        return PublicStorageHelper::validationMessages([
+            'photo' => ['label' => 'Foto Dosen', 'max_mb' => 10],
+        ]);
+    }
 }

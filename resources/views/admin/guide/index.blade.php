@@ -21,6 +21,16 @@
 
     <div class="p-3 p-md-4">
 
+        @if ($errors->any())
+            <div class="alert alert-danger text-white text-xs mb-4" role="alert">
+                <ul class="mb-0 ps-3">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="row g-4">
 
             {{-- KIRI: MANAJEMEN BUKU PEDOMAN UTAMA --}}
@@ -129,6 +139,7 @@
                                 <input type="file"
                                        name="pdf_file"
                                        accept="application/pdf"
+                                       data-preview="guidebook-pdf-preview"
                                        required>
                                 <div class="file-dropzone-icon">
                                     <i class="fas fa-file-pdf text-rose-600"></i>
@@ -140,6 +151,7 @@
                                     Format: <strong>PDF saja</strong> &bull; Maks. 10MB
                                 </div>
                             </div>
+                            <div id="guidebook-pdf-preview" class="live-preview-box mt-2" style="display: none;"></div>
                         </div>
 
                         <button type="submit" class="btn-brand-primary w-100 justify-content-center py-2.5">

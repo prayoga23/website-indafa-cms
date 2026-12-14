@@ -19,6 +19,22 @@
 
     <hr>
 
+    @if(session('success'))
+        <div class="alert alert-success text-white text-xs mb-3" role="alert">
+            <i class="fas fa-check-circle me-1"></i> {{ session('success') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="alert alert-danger text-white text-xs mb-3" role="alert">
+            <ul class="mb-0 ps-3">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <h5>
         Upload Foto
     </h5>
@@ -30,15 +46,26 @@
 
         @csrf
 
-        <div class="form-group">
-
-            <input
-                type="file"
-                name="images[]"
-                multiple
-                class="form-control"
-                required>
-
+        <div class="form-group mb-3">
+            <div class="file-dropzone-wrapper py-3">
+                <input
+                    type="file"
+                    name="images[]"
+                    accept="image/*"
+                    data-preview="album-photos-preview"
+                    multiple
+                    required>
+                <div class="file-dropzone-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="text-xs font-semibold text-slate-700">
+                    Pilih satu atau banyak foto untuk diupload ke album
+                </div>
+                <div class="text-xxs text-slate-500 mt-1">
+                    Format: <strong>JPG, PNG, WEBP, GIF</strong> &bull; Maks. 10MB per foto
+                </div>
+            </div>
+            <div id="album-photos-preview" class="live-preview-box" style="display: none;"></div>
         </div>
 
         <button

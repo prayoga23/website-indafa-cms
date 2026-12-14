@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PublicStorageHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdatePageRequest extends FormRequest
@@ -36,10 +37,17 @@ class UpdatePageRequest extends FormRequest
             'required',
 
         'featured_image' =>
-            'nullable|image|max:10240',
+            'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:10240',
 
         'status' =>
             'required'
     ];
 }
+
+    public function messages(): array
+    {
+        return PublicStorageHelper::validationMessages([
+            'featured_image' => ['label' => 'Gambar Utama Halaman', 'max_mb' => 10],
+        ]);
+    }
 }

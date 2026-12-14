@@ -21,6 +21,22 @@
 
     <div class="p-3 p-md-4">
 
+        @if(session('success'))
+            <div class="alert alert-success text-white text-xs mb-4" role="alert">
+                <i class="fas fa-check-circle me-1"></i> {{ session('success') }}
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="alert alert-danger text-white text-xs mb-4" role="alert">
+                <ul class="mb-0 ps-3">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="row g-4">
 
             {{-- KOLOM KIRI: FORM PENGATURAN CTA PMB --}}

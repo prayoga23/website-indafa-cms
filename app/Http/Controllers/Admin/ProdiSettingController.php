@@ -20,6 +20,7 @@ class ProdiSettingController extends Controller
         return [
             'hki' => [
                 'code' => 'hki',
+                'badge' => 'HKI',
                 'name' => 'Hukum Keluarga Islam (Ahwal Syakhshiyyah)',
                 'slug' => 'hukum-keluarga-islam',
                 'degree' => 'S1',
@@ -43,6 +44,7 @@ class ProdiSettingController extends Controller
             ],
             'hes' => [
                 'code' => 'hes',
+                'badge' => 'HES',
                 'name' => 'Hukum Ekonomi Syariah (Muamalah)',
                 'slug' => 'hukum-ekonomi-syariah',
                 'degree' => 'S1',
@@ -66,6 +68,7 @@ class ProdiSettingController extends Controller
             ],
             'mbs' => [
                 'code' => 'mbs',
+                'badge' => 'MBS',
                 'name' => 'Manajemen Bisnis Syariah',
                 'slug' => 'manajemen-bisnis-syariah',
                 'degree' => 'S1',
@@ -89,6 +92,7 @@ class ProdiSettingController extends Controller
             ],
             'ekos' => [
                 'code' => 'ekos',
+                'badge' => 'EKOS',
                 'name' => 'Ekonomi Syariah',
                 'slug' => 'ekonomi-syariah',
                 'degree' => 'S1',
@@ -112,6 +116,7 @@ class ProdiSettingController extends Controller
             ],
             'pai' => [
                 'code' => 'pai',
+                'badge' => 'PAI',
                 'name' => 'Pendidikan Agama Islam',
                 'slug' => 'pendidikan-agama',
                 'degree' => 'S1',
@@ -142,7 +147,8 @@ class ProdiSettingController extends Controller
     private function getProdiConfig($prodi)
     {
         $configs = $this->getProdiConfigs();
-        return $configs[$prodi] ?? null;
+        $key = strtolower(trim((string) $prodi));
+        return $configs[$key] ?? null;
     }
 
     /**

@@ -8,7 +8,7 @@ use App\Http\Requests\UpdatePageRequest;
 use App\Models\Faculty;
 use App\Models\Page;
 use App\Models\StudyProgram;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicStorageHelper;
 use Illuminate\Support\Str;
 
 class PageController extends Controller
@@ -44,6 +44,10 @@ class PageController extends Controller
 
     public function store(StorePageRequest $request)
     {
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'featured_image', 'Gambar Utama Halaman', 10)) {
+            return back()->withInput()->withErrors(['featured_image' => $err]);
+        }
+
         $validated = $request->validated();
 
         // slug otomatis
@@ -52,9 +56,16 @@ class PageController extends Controller
 
         // upload featured image
         if ($request->hasFile('featured_image')) {
-            $validated['featured_image'] =
-                $request->file('featured_image')
-                    ->store('pages', 'public');
+            try {
+                $validated['featured_image'] = PublicStorageHelper::storePublic(
+                    $request->file('featured_image'),
+                    'pages',
+                    'Gambar Utama Halaman',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['featured_image' => $e->getMessage()]);
+            }
         }
 
         Page::create($validated);
@@ -89,6 +100,10 @@ class PageController extends Controller
 
     public function update(UpdatePageRequest $request, Page $page)
     {
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'featured_image', 'Gambar Utama Halaman', 10)) {
+            return back()->withInput()->withErrors(['featured_image' => $err]);
+        }
+
         $validated = $request->validated();
 
         // slug jika judul berubah
@@ -99,15 +114,17 @@ class PageController extends Controller
 
         // update featured image
         if ($request->hasFile('featured_image')) {
-
-            if ($page->featured_image) {
-                Storage::disk('public')
-                    ->delete($page->featured_image);
+            try {
+                $validated['featured_image'] = PublicStorageHelper::replacePublic(
+                    $request->file('featured_image'),
+                    'pages',
+                    $page->featured_image,
+                    'Gambar Utama Halaman',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['featured_image' => $e->getMessage()]);
             }
-
-            $validated['featured_image'] =
-                $request->file('featured_image')
-                    ->store('pages', 'public');
         }
 
         $page->update($validated);
@@ -119,10 +136,7 @@ class PageController extends Controller
 
     public function destroy(Page $page)
     {
-        if ($page->featured_image) {
-            Storage::disk('public')
-                ->delete($page->featured_image);
-        }
+        PublicStorageHelper::deletePublic($page->featured_image);
 
         $page->delete();
 

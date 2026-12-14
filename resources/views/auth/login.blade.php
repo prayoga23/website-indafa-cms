@@ -616,7 +616,7 @@
             @php
                 $unitOptions = $unitOptions ?? \App\Support\CampusScopeResolver::loginScopeOptions();
             @endphp
-            <form method="POST" action="{{ route('login') }}">
+            <form method="POST" action="{{ route('login', [], false) }}">
                 @csrf
 
                 {{-- Pilih Fakultas / Prodi / Unit (Mode Searching) --}}

@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\WebsiteSettingRequest;
 use App\Models\WebsiteSetting;
+use App\Support\PublicStorageHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class WebsiteSettingController extends Controller
 {
@@ -30,6 +30,13 @@ class WebsiteSettingController extends Controller
      */
     public function update(WebsiteSettingRequest $request)
     {
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'logo', 'Logo Website', 10)) {
+            return back()->withInput()->withErrors(['logo' => $err]);
+        }
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'favicon', 'Favicon Website', 5)) {
+            return back()->withInput()->withErrors(['favicon' => $err]);
+        }
+
         $setting = WebsiteSetting::firstOrCreate(['id' => 1]);
 
         $data = $request->validated();
@@ -38,30 +45,34 @@ class WebsiteSettingController extends Controller
         // UPLOAD LOGO
         // =========================
         if ($request->hasFile('logo')) {
-
-            // hapus file lama
-            if ($setting->logo && Storage::disk('public')->exists($setting->logo)) {
-                Storage::disk('public')->delete($setting->logo);
+            try {
+                $data['logo'] = PublicStorageHelper::replacePublic(
+                    $request->file('logo'),
+                    'website/logo',
+                    $setting->logo,
+                    'Logo Website',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['logo' => $e->getMessage()]);
             }
-
-            // simpan file baru
-            $data['logo'] = $request->file('logo')
-                ->store('website/logo', 'public');
         }
 
         // =========================
         // UPLOAD FAVICON
         // =========================
         if ($request->hasFile('favicon')) {
-
-            // hapus file lama
-            if ($setting->favicon && Storage::disk('public')->exists($setting->favicon)) {
-                Storage::disk('public')->delete($setting->favicon);
+            try {
+                $data['favicon'] = PublicStorageHelper::replacePublic(
+                    $request->file('favicon'),
+                    'website/favicon',
+                    $setting->favicon,
+                    'Favicon Website',
+                    5
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['favicon' => $e->getMessage()]);
             }
-
-            // simpan file baru
-            $data['favicon'] = $request->file('favicon')
-                ->store('website/favicon', 'public');
         }
 
         // =========================
@@ -92,10 +103,21 @@ class WebsiteSettingController extends Controller
     /**
      * Update data setting beranda
      */
-    public function homepageUpdate(WebsiteSettingRequest $request)
+    public function homepageUpdate(Request $request)
     {
-        $setting = WebsiteSetting::firstOrCreate(['id' => 1]);
-        $data = $request->validated();
+        $data = $request->validate([
+            'cta_pmb_title' => 'required|string|max:255',
+            'cta_pmb_text' => 'nullable|string',
+            'cta_pmb_link_register' => 'nullable|string|max:255',
+            'cta_pmb_link_info' => 'nullable|string|max:255',
+        ], [
+            'cta_pmb_title.required' => 'Judul Utama Ajakan PMB wajib diisi.',
+        ]);
+
+        $setting = WebsiteSetting::firstOrCreate(
+            ['id' => 1],
+            ['site_name' => 'Nama Kampus']
+        );
 
         $setting->update($data);
 

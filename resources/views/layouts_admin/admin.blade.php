@@ -953,6 +953,17 @@
                 // Keep original files if DataTransfer/canvas fails
             }
         }, true);
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('img').forEach(function (img) {
+                if (!img.hasAttribute('decoding')) {
+                    img.setAttribute('decoding', 'async');
+                }
+                if (!img.hasAttribute('loading') && !img.closest('.navbar-brand, .file-preview-card')) {
+                    img.setAttribute('loading', 'lazy');
+                }
+            });
+        });
     </script>
 
     @stack('js')

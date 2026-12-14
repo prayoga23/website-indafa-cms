@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PublicStorageHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreGalleryRequest extends FormRequest
@@ -31,10 +32,17 @@ class StoreGalleryRequest extends FormRequest
 
         'description' => 'nullable',
 
-        'cover_image' => 'nullable|image|max:10240',
+        'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:10240',
 
         'status' => 'required'
 
     ];
 }
+
+    public function messages(): array
+    {
+        return PublicStorageHelper::validationMessages([
+            'cover_image' => ['label' => 'Cover Album', 'max_mb' => 10],
+        ]);
+    }
 }

@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\HistoryInfo;
 use App\Models\HistoryTimeline;
+use App\Support\PublicStorageHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class HistoryController extends Controller
 {
@@ -22,21 +22,38 @@ class HistoryController extends Controller
     // Memperbarui informasi Latar Belakang (Single Row)
     public function updateInfo(Request $request)
     {
-        $request->validate([
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'image', 'Gambar Sejarah', 10)) {
+            return back()->withInput()->withErrors(['image' => $err]);
+        }
+
+        $validated = $request->validate([
             'title'  => 'required|string|max:255',
             'text_1' => 'required|string',
             'text_2' => 'nullable|string',
-            'image'  => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-        ]);
+            'image'  => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+        ], PublicStorageHelper::validationMessages([
+            'image' => ['label' => 'Gambar Sejarah', 'max_mb' => 10],
+        ]));
 
         $info = HistoryInfo::first();
-        $data = $request->except('image');
+        $data = [
+            'title' => $validated['title'],
+            'text_1' => $validated['text_1'],
+            'text_2' => $validated['text_2'] ?? null,
+        ];
 
         if ($request->hasFile('image')) {
-            if ($info && $info->image) {
-                Storage::disk('public')->delete($info->image);
+            try {
+                $data['image'] = PublicStorageHelper::replacePublic(
+                    $request->file('image'),
+                    'history',
+                    $info?->image,
+                    'Gambar Sejarah',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['image' => $e->getMessage()]);
             }
-            $data['image'] = $request->file('image')->store('history', 'public');
         }
 
         if ($info) {
@@ -51,13 +68,13 @@ class HistoryController extends Controller
     // Menyimpan Milestone/Timeline Baru
     public function storeTimeline(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'year'        => 'required|numeric|digits:4',
             'title'       => 'required|string|max:255',
             'description' => 'required|string',
         ]);
 
-        HistoryTimeline::create($request->all());
+        HistoryTimeline::create($validated);
 
         return redirect()->back()->with('success_timeline', 'Milestone tahun baru berhasil ditambahkan!');
     }

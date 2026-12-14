@@ -8,7 +8,7 @@ use App\Http\Requests\UpdateGalleryRequest;
 use App\Models\Faculty;
 use App\Models\Gallery;
 use App\Models\StudyProgram;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicStorageHelper;
 use Illuminate\Support\Str;
 
 class GalleryController extends Controller
@@ -46,16 +46,23 @@ class GalleryController extends Controller
     public function store(
         StoreGalleryRequest $request
     ) {
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'cover_image', 'Cover Album', 10)) {
+            return back()->withInput()->withErrors(['cover_image' => $err]);
+        }
+
         $validated = $request->validated();
 
         if ($request->hasFile('cover_image')) {
-
-            $validated['cover_image'] =
-                $request->file('cover_image')
-                    ->store(
-                        'galleries',
-                        'public'
-                    );
+            try {
+                $validated['cover_image'] = PublicStorageHelper::storePublic(
+                    $request->file('cover_image'),
+                    'galleries',
+                    'Cover Album',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['cover_image' => $e->getMessage()]);
+            }
         }
 
         $validated['slug'] =
@@ -112,24 +119,24 @@ class GalleryController extends Controller
         UpdateGalleryRequest $request,
         Gallery $gallery
     ) {
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'cover_image', 'Cover Album', 10)) {
+            return back()->withInput()->withErrors(['cover_image' => $err]);
+        }
+
         $validated = $request->validated();
 
         if ($request->hasFile('cover_image')) {
-
-            if ($gallery->cover_image) {
-
-                Storage::disk('public')
-                    ->delete(
-                        $gallery->cover_image
-                    );
+            try {
+                $validated['cover_image'] = PublicStorageHelper::replacePublic(
+                    $request->file('cover_image'),
+                    'galleries',
+                    $gallery->cover_image,
+                    'Cover Album',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['cover_image' => $e->getMessage()]);
             }
-
-            $validated['cover_image'] =
-                $request->file('cover_image')
-                    ->store(
-                        'galleries',
-                        'public'
-                    );
         }
 
         if (
@@ -156,12 +163,10 @@ class GalleryController extends Controller
     public function destroy(
         Gallery $gallery
     ) {
-        if ($gallery->cover_image) {
+        PublicStorageHelper::deletePublic($gallery->cover_image);
 
-            Storage::disk('public')
-                ->delete(
-                    $gallery->cover_image
-                );
+        foreach ($gallery->photos as $photo) {
+            PublicStorageHelper::deletePublic($photo->image);
         }
 
         $gallery->delete();

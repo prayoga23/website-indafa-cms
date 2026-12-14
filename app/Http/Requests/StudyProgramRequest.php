@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PublicStorageHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StudyProgramRequest extends FormRequest
@@ -24,7 +25,7 @@ class StudyProgramRequest extends FormRequest
 
             'head_of_program' => 'nullable|max:255',
 
-            'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:10240',
 
             'vision' => 'nullable',
 
@@ -32,5 +33,12 @@ class StudyProgramRequest extends FormRequest
 
             'description' => 'nullable'
         ];
+    }
+
+    public function messages(): array
+    {
+        return PublicStorageHelper::validationMessages([
+            'logo' => ['label' => 'Logo Program Studi', 'max_mb' => 10],
+        ]);
     }
 }

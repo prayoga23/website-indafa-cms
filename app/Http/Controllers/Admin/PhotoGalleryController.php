@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PhotoGallery;
+use App\Support\PublicStorageHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class PhotoGalleryController extends Controller
 {
@@ -18,25 +18,35 @@ class PhotoGalleryController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'category' => 'required',
-            'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048', // Batas maksimal 2MB
-            'activity_date' => 'required|date',
-        ]);
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'image', 'Foto Dokumentasi', 10)) {
+            return back()->withInput()->withErrors(['image' => $err]);
+        }
 
-        // Proses Penyimpanan File Foto ke folder storage/app/public/gallery
-        if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $path = $file->storeAs('gallery', $filename, 'public');
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'category' => 'required|string|max:100',
+            'image' => 'required|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'activity_date' => 'required|date',
+        ], PublicStorageHelper::validationMessages([
+            'image' => ['label' => 'Foto Dokumentasi', 'max_mb' => 10],
+        ]));
+
+        try {
+            $path = PublicStorageHelper::storePublic(
+                $request->file('image'),
+                'gallery',
+                'Foto Dokumentasi',
+                10
+            );
+        } catch (\RuntimeException $e) {
+            return back()->withInput()->withErrors(['image' => $e->getMessage()]);
         }
 
         PhotoGallery::create([
-            'title' => $request->title,
-            'category' => $request->category,
+            'title' => $validated['title'],
+            'category' => trim($validated['category']),
             'image_path' => $path,
-            'activity_date' => $request->activity_date,
+            'activity_date' => $validated['activity_date'],
         ]);
 
         return redirect()->back()->with('success', 'Foto dokumentasi berhasil ditambahkan ke galeri!');
@@ -44,10 +54,7 @@ class PhotoGalleryController extends Controller
 
     public function destroy(PhotoGallery $photo)
     {
-        // Hapus file fisik gambar dari local storage sebelum menghapus row database
-        if (Storage::disk('public')->exists($photo->image_path)) {
-            Storage::disk('public')->delete($photo->image_path);
-        }
+        PublicStorageHelper::deletePublic($photo->image_path);
 
         $photo->delete();
         return redirect()->back()->with('success', 'Foto dokumentasi berhasil dihapus!');

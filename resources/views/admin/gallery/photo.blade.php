@@ -28,6 +28,16 @@
             </div>
         @endif
 
+        @if ($errors->any())
+            <div class="alert alert-danger text-white text-xs mb-4" role="alert">
+                <ul class="mb-0 ps-3">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="row g-4">
 
             {{-- FORM UPLOAD FOTO --}}
@@ -64,9 +74,16 @@
                             </label>
                             <input type="text"
                                    name="category"
+                                   list="photoCategoryOptions"
                                    class="form-control-custom"
-                                   placeholder="Contoh: Praktik Lapangan / Seminar"
+                                   value="{{ old('category') }}"
+                                   placeholder="Contoh: Praktik Peradilan / Seminar & Workshop"
                                    required>
+                            <datalist id="photoCategoryOptions">
+                                <option value="Praktik Peradilan">
+                                <option value="Seminar & Workshop">
+                                <option value="Aktivitas Mahasiswa">
+                            </datalist>
                         </div>
 
                         <div class="mb-3">
@@ -99,7 +116,7 @@
                                     Pilih gambar foto dokumentasi
                                 </div>
                                 <div class="text-xxs text-slate-500 mt-1">
-                                    Format: <strong>JPG, PNG, WEBP</strong> &bull; Maks. 2MB
+                                    Format: <strong>JPG, PNG, WEBP, GIF</strong> &bull; Maks. 10MB
                                 </div>
                             </div>
                             <div id="photo-gallery-preview" class="live-preview-box" style="display: none;"></div>

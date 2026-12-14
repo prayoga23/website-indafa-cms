@@ -320,6 +320,14 @@ class UserController extends Controller
     }
 
     /**
+     * Tampilkan detail user (arahkan ke halaman edit)
+     */
+    public function show(User $user)
+    {
+        return redirect()->route('admin.users.edit', $user);
+    }
+
+    /**
      * Hapus pengguna
      */
     public function destroy(User $user)

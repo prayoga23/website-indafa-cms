@@ -7,7 +7,7 @@ use App\Http\Requests\BannerRequest;
 use App\Models\Banner;
 use App\Models\Faculty;
 use App\Models\StudyProgram;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicStorageHelper;
 
 class BannerController extends Controller
 {
@@ -40,13 +40,23 @@ class BannerController extends Controller
      */
    public function store(BannerRequest $request)
 {
+    if ($err = PublicStorageHelper::validateUploadedFile($request, 'image', 'Gambar Banner', 20)) {
+        return back()->withInput()->withErrors(['image' => $err]);
+    }
+
     $data = $request->validated();
 
     if ($request->hasFile('image')) {
-
-        $data['image'] = $request
-            ->file('image')
-            ->store('banners', 'public');
+        try {
+            $data['image'] = PublicStorageHelper::storePublic(
+                $request->file('image'),
+                'banners',
+                'Gambar Banner',
+                20
+            );
+        } catch (\RuntimeException $e) {
+            return back()->withInput()->withErrors(['image' => $e->getMessage()]);
+        }
     }
 
     Banner::create($data);
@@ -88,22 +98,24 @@ class BannerController extends Controller
     BannerRequest $request,
     Banner $banner
 ) {
+    if ($err = PublicStorageHelper::validateUploadedFile($request, 'image', 'Gambar Banner', 20)) {
+        return back()->withInput()->withErrors(['image' => $err]);
+    }
 
     $data = $request->validated();
 
     if ($request->hasFile('image')) {
-
-        if (
-            $banner->image &&
-            Storage::disk('public')->exists($banner->image)
-        ) {
-            Storage::disk('public')
-                ->delete($banner->image);
+        try {
+            $data['image'] = PublicStorageHelper::replacePublic(
+                $request->file('image'),
+                'banners',
+                $banner->image,
+                'Gambar Banner',
+                20
+            );
+        } catch (\RuntimeException $e) {
+            return back()->withInput()->withErrors(['image' => $e->getMessage()]);
         }
-
-        $data['image'] = $request
-            ->file('image')
-            ->store('banners', 'public');
     }
 
     $banner->update($data);
@@ -118,14 +130,7 @@ class BannerController extends Controller
      */
     public function destroy(Banner $banner)
 {
-    if (
-        $banner->image &&
-        Storage::disk('public')->exists($banner->image)
-    ) {
-
-        Storage::disk('public')
-            ->delete($banner->image);
-    }
+    PublicStorageHelper::deletePublic($banner->image);
 
     $banner->delete();
 

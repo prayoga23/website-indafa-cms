@@ -50,7 +50,7 @@
                             </a>
                         </li>
                         <li>
-                            <form action="{{ route('logout') }}" method="POST" class="m-0">
+                            <form action="{{ route('logout', [], false) }}" method="POST" class="m-0">
                                 @csrf
                                 <button type="submit" class="dropdown-item border-radius-md py-2 d-flex align-items-center text-danger">
                                     <i class="material-symbols-rounded me-2 text-sm text-danger">logout</i>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PublicStorageHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
 class WebsiteSettingRequest extends FormRequest
@@ -21,9 +22,9 @@ class WebsiteSettingRequest extends FormRequest
 
             'description' => 'nullable',
 
-            'logo' => 'nullable|image|max:10240',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif,svg|max:10240',
 
-            'favicon' => 'nullable|image|max:5120',
+            'favicon' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,ico,svg|max:5120',
 
             'address' => 'nullable',
 
@@ -62,5 +63,13 @@ class WebsiteSettingRequest extends FormRequest
             'cta_pmb_link_register' => 'nullable|max:255',
             'cta_pmb_link_info' => 'nullable|max:255',
         ];
+    }
+
+    public function messages(): array
+    {
+        return PublicStorageHelper::validationMessages([
+            'logo' => ['label' => 'Logo Website', 'max_mb' => 10],
+            'favicon' => ['label' => 'Favicon Website', 'max_mb' => 5],
+        ]);
     }
 }

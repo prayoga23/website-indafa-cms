@@ -48,7 +48,7 @@
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <a href="{{ route('admin.news.create', ['prodi' => $prodi]) }}" class="btn btn-sm btn-warning text-dark mb-0 font-weight-bold shadow-xs d-inline-flex align-items-center">
                     <i class="material-symbols-rounded text-xs me-1">post_add</i>
-                    <span>Upload Berita {{ $config['badge'] }}</span>
+                    <span>Upload Berita {{ $config['badge'] ?? strtoupper($config['code'] ?? $prodi) }}</span>
                 </a>
                 <a href="{{ route('admin.news.index') }}" class="btn btn-sm btn-outline-light mb-0 d-inline-flex align-items-center">
                     <i class="material-symbols-rounded text-xs me-1">newspaper</i>

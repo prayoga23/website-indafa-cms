@@ -10,9 +10,11 @@
 <div class="container-fluid carousel-header px-0">
     <div class="carousel-inner h-100">
         <div class="carousel-item active">
-            <img src="{{ asset('assets/img/background website indafa.png') }}"
+            <img src="{{ asset('assets/img/background-website-indafa.webp') }}"
                  alt="IAI Darul Falah Bondowoso"
-                 loading="eager">
+                 loading="eager"
+                 fetchpriority="high"
+                 decoding="async">
             <div class="carousel-caption">
                 <div class="px-2">
                     <span class="hero-badge-gold">
@@ -65,10 +67,12 @@
             {{-- Foto Rektor (Left Bento Card - coba.html photo layout) --}}
             <div class="col-lg-5 col-12 reveal-left">
                 <div class="sambutan-photo-card">
-                    <img src="{{ $sambutan->kaprodi_image ? asset('storage/' . $sambutan->kaprodi_image) : 'https://lh3.googleusercontent.com/aida-public/AB6AXuB48YFxdgfnLW1Cp-pTW6gQlbdKxiBBDFhRbxiDwwFiYeIkcFZmZbLQwstDGEvL7DCR8lQ20PivVFFLFOicly08J44cTnoDTCgjkuG7weBNdR_-GqthPPSoE-UznG3ZVPVb_56lJJUGY-0O5QSKvNkzYa1BxXFnOFSdpheVgDKAVdbusWgGAxWQOaI4Vrm2n8YPIHzAU81cOnag5NmbRerCeCi_Gf65juBzLIHEnbM8y3bdKGsYiJFiyLoCRAt-pqJJgRnx_h2m3NM' }}"
+                    <img src="{{ $sambutan->kaprodi_image ? asset('storage/' . $sambutan->kaprodi_image) : asset('assets/img/profile-placeholder.svg') }}"
                          alt="{{ $sambutan->kaprodi_name ?? 'Rektor IAI Darul Falah' }}"
                          class="img-fluid"
-                         loading="lazy">
+                         loading="lazy"
+                         decoding="async"
+                         onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                 </div>
             </div>
 
@@ -361,8 +365,8 @@
             <div class="col-md-6 col-lg-4 reveal reveal-delay-1">
                 <div class="fakultas-card">
                     <div class="fakultas-card-img">
-                        <img src="{{ asset('assets/img/1.png') }}"
-                             alt="Fakultas Syariah" loading="lazy">
+                        <img src="{{ asset('assets/img/1.webp') }}"
+                             alt="Fakultas Syariah" loading="lazy" decoding="async">
                         <div class="fakultas-overlay"></div>
                         <span class="fakultas-prodi-count">
                             <i class="bi bi-book"></i> 2 Program Studi
@@ -382,8 +386,8 @@
             <div class="col-md-6 col-lg-4 reveal reveal-delay-2">
                 <div class="fakultas-card">
                     <div class="fakultas-card-img">
-                        <img src="{{ asset('assets/img/background website indafa.png') }}"
-                             alt="Fakultas Ekonomi Bisnis Islam & Tarbiyah" loading="lazy">
+                        <img src="{{ asset('assets/img/background-website-indafa.webp') }}"
+                             alt="Fakultas Ekonomi Bisnis Islam & Tarbiyah" loading="lazy" decoding="async">
                         <div class="fakultas-overlay"></div>
                         <span class="fakultas-prodi-count">
                             <i class="bi bi-book"></i> 3 Program Studi
@@ -591,8 +595,8 @@
             <div class="col-md-6 col-lg-4 reveal reveal-delay-2">
                 <div class="prestasi-card">
                     <div class="prestasi-thumb">
-                        <img src="{{ asset('assets/img/4.png') }}"
-                             alt="Paper Competition" loading="lazy">
+                        <img src="{{ asset('assets/img/4.webp') }}"
+                             alt="Paper Competition" loading="lazy" decoding="async">
                         <span class="prestasi-badge prestasi-badge-silver">
                             <i class="bi bi-trophy-fill"></i> Juara 2
                         </span>

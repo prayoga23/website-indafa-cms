@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Faculty;
 use App\Models\Page;
+use App\Support\PublicStorageHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class PortalSettingController extends Controller
 {
@@ -183,6 +183,12 @@ class PortalSettingController extends Controller
             abort(404, 'Portal tidak ditemukan.');
         }
 
+        foreach (['featured_image' => 'Gambar Banner Portal', 'leader_image' => 'Foto Pimpinan Portal'] as $field => $label) {
+            if ($err = PublicStorageHelper::validateUploadedFile($request, $field, $label, 10)) {
+                return back()->withInput()->withErrors([$field => $err]);
+            }
+        }
+
         $request->validate([
             'title' => 'required|string|max:255',
             'tagline' => 'nullable|string|max:500',
@@ -195,10 +201,13 @@ class PortalSettingController extends Controller
             'phone' => 'nullable|string|max:100',
             'email' => 'nullable|string|max:150',
             'address' => 'nullable|string|max:255',
-            'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
-            'leader_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'leader_image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
             'content' => 'nullable|string',
-        ]);
+        ], PublicStorageHelper::validationMessages([
+            'featured_image' => ['label' => 'Gambar Banner Portal', 'max_mb' => 10],
+            'leader_image' => ['label' => 'Foto Pimpinan Portal', 'max_mb' => 10],
+        ]));
 
         $page = Page::firstOrCreate(
             ['slug' => $config['slug']],
@@ -221,21 +230,33 @@ class PortalSettingController extends Controller
         // Upload Featured Banner Image jika ada
         $featuredImagePath = $page->featured_image;
         if ($request->hasFile('featured_image')) {
-            if ($featuredImagePath && Storage::disk('public')->exists($featuredImagePath)) {
-                Storage::disk('public')->delete($featuredImagePath);
+            try {
+                $featuredImagePath = PublicStorageHelper::replacePublic(
+                    $request->file('featured_image'),
+                    'portals',
+                    $featuredImagePath,
+                    'Gambar Banner Portal',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['featured_image' => $e->getMessage()]);
             }
-            $featuredImagePath = $request->file('featured_image')->store('portals', 'public');
-            $this->mirrorPublicStorageFile($featuredImagePath);
         }
 
         // Upload Foto Dekan / Ketua jika ada
         $leaderImagePath = $oldStored['leader_image'] ?? null;
         if ($request->hasFile('leader_image')) {
-            if ($leaderImagePath && Storage::disk('public')->exists($leaderImagePath)) {
-                Storage::disk('public')->delete($leaderImagePath);
+            try {
+                $leaderImagePath = PublicStorageHelper::replacePublic(
+                    $request->file('leader_image'),
+                    'portals',
+                    $leaderImagePath,
+                    'Foto Pimpinan Portal',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['leader_image' => $e->getMessage()]);
             }
-            $leaderImagePath = $request->file('leader_image')->store('portals', 'public');
-            $this->mirrorPublicStorageFile($leaderImagePath);
         }
 
         // Struktur statistik
@@ -271,7 +292,8 @@ class PortalSettingController extends Controller
         $page->title = $request->input('title');
         $page->featured_image = $featuredImagePath;
         $page->content = $request->input('content') ?? '';
-        $page->excerpt = json_encode($payload, JSON_UNESCAPED_UNICODE);
+        $encodedExcerpt = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        $page->excerpt = $encodedExcerpt !== false ? $encodedExcerpt : '{}';
         $page->status = 'publish';
         $page->save();
 
@@ -293,21 +315,5 @@ class PortalSettingController extends Controller
         return redirect()
             ->route('admin.portal.edit', $portal)
             ->with('success', 'Konten portal ' . $config['name'] . ' berhasil diperbarui! Perubahan sudah langsung tayang pada halaman publik.');
-    }
-
-    private function mirrorPublicStorageFile(?string $relativePath): void
-    {
-        if (empty($relativePath)) {
-            return;
-        }
-        $src = storage_path('app/public/' . $relativePath);
-        $dest = public_path('storage/' . $relativePath);
-        if (file_exists($src) && !file_exists($dest)) {
-            $dir = dirname($dest);
-            if (!is_dir($dir)) {
-                @mkdir($dir, 0755, true);
-            }
-            @copy($src, $dest);
-        }
     }
 }

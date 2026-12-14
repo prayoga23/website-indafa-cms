@@ -27,6 +27,26 @@ class DashboardController extends Controller
 
         // Pengalihan cerdas jika pengguna bukan Super Admin
         if ($user && !$user->isSuperAdmin()) {
+            if ($user->isDosenProdi()) {
+                $targetProdi = $user->prodi_code
+                    ?: (collect($user->allowed_prodis ?? [])->first(fn ($c) => $c !== '*'));
+                if ($targetProdi) {
+                    return redirect()->route('admin.portal-prodi.edit', strtolower($targetProdi));
+                }
+            }
+            if ($user->isAdminLembaga()) {
+                $targetUnit = $user->unit_code
+                    ?: (collect($user->allowed_portals ?? [])->first(fn ($c) => $c !== '*'));
+                if ($targetUnit === 'lpm') {
+                    return redirect()->route('admin.dashboard.lpm');
+                }
+                if ($targetUnit === 'lp2m') {
+                    return redirect()->route('admin.dashboard.lp2m');
+                }
+                if ($targetUnit) {
+                    return redirect()->route('admin.portal.edit', $targetUnit);
+                }
+            }
             if ($user->faculty_code === 'febit' || $user->canAccessPortal('febit')) {
                 return redirect()->route('admin.dashboard.febit');
             }
@@ -40,7 +60,7 @@ class DashboardController extends Controller
                 return redirect()->route('admin.dashboard.lp2m');
             }
             if ($user->prodi_code) {
-                return redirect()->route('admin.portal-prodi.edit', $user->prodi_code);
+                return redirect()->route('admin.portal-prodi.edit', strtolower($user->prodi_code));
             }
         }
 

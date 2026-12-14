@@ -3,8 +3,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\WelcomeMessage;
+use App\Support\PublicStorageHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class WelcomeMessageController extends Controller
 {
@@ -20,28 +20,47 @@ class WelcomeMessageController extends Controller
     // Proses Create atau Update (Menggunakan updateOrCreate)
     public function update(Request $request)
     {
-        $request->validate([
+        if ($err = PublicStorageHelper::validateUploadedFile($request, 'kaprodi_image', 'Foto Pimpinan', 10)) {
+            return back()->withInput()->withErrors(['kaprodi_image' => $err]);
+        }
+
+        $validated = $request->validate([
             'kaprodi_name'   => 'required|string|max:255',
             'kaprodi_title'  => 'required|string|max:255',
-            'kaprodi_image'  => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'kaprodi_image'  => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
             'quote'          => 'required|string',
             'welcome_text_1' => 'required|string',
             'welcome_text_2' => 'nullable|string',
             'profile_link'   => 'nullable|string',
             'contact_link'   => 'nullable|string',
-        ]);
+        ], PublicStorageHelper::validationMessages([
+            'kaprodi_image' => ['label' => 'Foto Pimpinan', 'max_mb' => 10],
+        ]));
 
         $welcome = WelcomeMessage::first();
-        $data = $request->except('kaprodi_image');
+        $data = [
+            'kaprodi_name' => $validated['kaprodi_name'],
+            'kaprodi_title' => $validated['kaprodi_title'],
+            'quote' => $validated['quote'],
+            'welcome_text_1' => $validated['welcome_text_1'],
+            'welcome_text_2' => $validated['welcome_text_2'] ?? null,
+            'profile_link' => $validated['profile_link'] ?? null,
+            'contact_link' => $validated['contact_link'] ?? null,
+        ];
 
         // Manajemen Upload Foto Kaprodi
         if ($request->hasFile('kaprodi_image')) {
-            // Jika ada foto lama, hapus dari storage
-            if ($welcome && $welcome->kaprodi_image) {
-                Storage::disk('public')->delete($welcome->kaprodi_image);
+            try {
+                $data['kaprodi_image'] = PublicStorageHelper::replacePublic(
+                    $request->file('kaprodi_image'),
+                    'welcome',
+                    $welcome?->kaprodi_image,
+                    'Foto Pimpinan',
+                    10
+                );
+            } catch (\RuntimeException $e) {
+                return back()->withInput()->withErrors(['kaprodi_image' => $e->getMessage()]);
             }
-            // Simpan foto baru ke folder 'public/welcome'
-            $data['kaprodi_image'] = $request->file('kaprodi_image')->store('welcome', 'public');
         }
 
         if ($welcome) {

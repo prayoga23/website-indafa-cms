@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\Faculty;
 use Illuminate\Support\Str;
 use App\Http\Requests\StudyProgramRequest;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicStorageHelper;
 
 class StudyProgramController extends Controller
 {
@@ -48,16 +48,23 @@ class StudyProgramController extends Controller
     StudyProgramRequest $request
 )
 {
+    if ($err = PublicStorageHelper::validateUploadedFile($request, 'logo', 'Logo Program Studi', 10)) {
+        return back()->withInput()->withErrors(['logo' => $err]);
+    }
+
     $logo = null;
 
     if ($request->hasFile('logo')) {
-
-        $logo = $request->file('logo')
-            ->store(
+        try {
+            $logo = PublicStorageHelper::storePublic(
+                $request->file('logo'),
                 'study-programs',
-                'public'
+                'Logo Program Studi',
+                10
             );
-        $this->mirrorPublicStorageFile($logo);
+        } catch (\RuntimeException $e) {
+            return back()->withInput()->withErrors(['logo' => $e->getMessage()]);
+        }
     }
 
     StudyProgram::create([
@@ -95,7 +102,7 @@ class StudyProgramController extends Controller
      */
     public function show(StudyProgram $studyProgram)
     {
-        //
+        return redirect()->route('admin.study-programs.edit', $studyProgram);
     }
 
     /**
@@ -122,19 +129,24 @@ class StudyProgramController extends Controller
     StudyProgram $studyProgram
 )
 {
+    if ($err = PublicStorageHelper::validateUploadedFile($request, 'logo', 'Logo Program Studi', 10)) {
+        return back()->withInput()->withErrors(['logo' => $err]);
+    }
+
     $logo = $studyProgram->logo;
 
     if ($request->hasFile('logo')) {
-
-        if ($studyProgram->logo) {
-
-            Storage::disk('public')
-                ->delete($studyProgram->logo);
+        try {
+            $logo = PublicStorageHelper::replacePublic(
+                $request->file('logo'),
+                'study-programs',
+                $studyProgram->logo,
+                'Logo Program Studi',
+                10
+            );
+        } catch (\RuntimeException $e) {
+            return back()->withInput()->withErrors(['logo' => $e->getMessage()]);
         }
-
-        $logo = $request->file('logo')
-            ->store('study-programs', 'public');
-        $this->mirrorPublicStorageFile($logo);
     }
 
     $slug = $studyProgram->name !== $request->name
@@ -179,11 +191,7 @@ class StudyProgramController extends Controller
     StudyProgram $studyProgram
 )
 {
-    if ($studyProgram->logo) {
-
-        Storage::disk('public')
-            ->delete($studyProgram->logo);
-    }
+    PublicStorageHelper::deletePublic($studyProgram->logo);
 
     $studyProgram->delete();
 
@@ -211,21 +219,5 @@ private function generateUniqueSlug(string $name, ?int $ignoreId = null): string
     }
 
     return $slug;
-}
-
-private function mirrorPublicStorageFile(?string $relativePath): void
-{
-    if (empty($relativePath)) {
-        return;
-    }
-    $src = storage_path('app/public/' . $relativePath);
-    $dest = public_path('storage/' . $relativePath);
-    if (file_exists($src) && !file_exists($dest)) {
-        $dir = dirname($dest);
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0755, true);
-        }
-        @copy($src, $dest);
-    }
 }
 }

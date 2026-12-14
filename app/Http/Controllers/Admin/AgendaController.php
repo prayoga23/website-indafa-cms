@@ -39,6 +39,12 @@ class AgendaController extends Controller
         return redirect()->route('admin.agenda.index')->with('success', 'Agenda baru berhasil ditambahkan!');
     }
 
+    // 4. Detail Agenda -> arahkan ke Edit
+    public function show(Agenda $agenda)
+    {
+        return redirect()->route('admin.agenda.edit', $agenda);
+    }
+
     // 4. Tampilkan Form Edit Agenda
     public function edit(Agenda $agenda)
     {
