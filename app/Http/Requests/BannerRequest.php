@@ -25,8 +25,8 @@ class BannerRequest extends FormRequest
             'description' => 'nullable',
 
             'image' => $bannerId
-                ? 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:20480'
-                : 'required|image|mimes:jpg,jpeg,png,webp,svg|max:20480',
+                ? 'nullable|file|mimes:jpg,jpeg,png,webp,gif,svg|max:20480'
+                : 'required|file|mimes:jpg,jpeg,png,webp,gif,svg|max:20480',
 
             'button_text' => 'nullable|max:100',
 
@@ -36,7 +36,7 @@ class BannerRequest extends FormRequest
 
             'is_active' => 'required|boolean',
 
-            'sort_order' => 'required|integer|min:0',
+            'sort_order' => 'nullable|integer|min:0',
 
             'start_date' => 'nullable|date',
 

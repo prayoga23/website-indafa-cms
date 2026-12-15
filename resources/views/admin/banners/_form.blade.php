@@ -24,10 +24,12 @@
                         <span class="badge-opt">Opsional</span>
                     </label>
                     <select name="faculty_id" class="form-select-custom">
-                        <option value="">-- Umum / Beranda Utama --</option>
+                        @if(auth()->user()->isSuperAdmin())
+                            <option value="">-- Umum / Beranda Utama --</option>
+                        @endif
                         @foreach($faculties as $f)
                             <option value="{{ $f->id }}"
-                                {{ old('faculty_id', $banner->faculty_id ?? '') == $f->id ? 'selected' : '' }}>
+                                {{ old('faculty_id', $banner->faculty_id ?? ($defaultFacultyId ?? '')) == $f->id ? 'selected' : '' }}>
                                 {{ $f->name }}
                             </option>
                         @endforeach
@@ -44,10 +46,12 @@
                         <span class="badge-opt">Opsional</span>
                     </label>
                     <select name="program_studi_id" class="form-select-custom">
-                        <option value="">-- Umum / Semua Prodi --</option>
+                        @if(auth()->user()->isSuperAdmin() || auth()->user()->isAdminFakultas())
+                            <option value="">-- Umum / Semua Prodi --</option>
+                        @endif
                         @foreach($studyPrograms as $s)
                             <option value="{{ $s->id }}"
-                                {{ old('program_studi_id', $banner->program_studi_id ?? '') == $s->id ? 'selected' : '' }}>
+                                {{ old('program_studi_id', $banner->program_studi_id ?? ($defaultStudyProgramId ?? '')) == $s->id ? 'selected' : '' }}>
                                 {{ $s->name }}
                             </option>
                         @endforeach
@@ -75,14 +79,13 @@
             <div class="mb-3">
                 <label class="form-label-custom">
                     <span>Judul Banner (Headline)</span>
-                    <span class="badge-req">* Wajib Diisi</span>
+                    <span class="badge-opt">Opsional</span>
                 </label>
                 <input type="text"
                        name="title"
                        class="form-control-custom @error('title') border-rose-500 @enderror"
                        value="{{ old('title', $banner->title ?? '') }}"
-                       placeholder="Contoh: Penerimaan Mahasiswa Baru Gelombang 2"
-                       required>
+                       placeholder="Contoh: Penerimaan Mahasiswa Baru Gelombang 2">
                 <div class="form-hint">
                     <i class="fas fa-pen"></i>
                     <span>Teks utama berukuran besar pada slide.</span>
@@ -192,7 +195,8 @@
                 <input type="file"
                        name="image"
                        accept="image/*"
-                       data-preview="banner-preview-box">
+                       data-preview="banner-preview-box"
+                       {{ isset($banner) ? '' : 'required' }}>
                 <div class="file-dropzone-icon">
                     <i class="fas fa-cloud-upload-alt"></i>
                 </div>
@@ -200,10 +204,13 @@
                     Pilih gambar banner
                 </div>
                 <div class="text-xs text-slate-500 mt-1">
-                    Format: <strong>JPG, PNG, WEBP</strong><br>
+                    Format: <strong>JPG, PNG, WEBP, GIF, SVG</strong> (Maks. 20 MB)<br>
                     Rasio disarankan: <strong>1920 &times; 600 px</strong>
                 </div>
             </div>
+            @error('image')
+                <div class="text-xs text-rose-600 mt-2 font-semibold">{{ $message }}</div>
+            @enderror
 
             {{-- Live Preview Box for Selected Image --}}
             <div id="banner-preview-box" class="live-preview-box" style="display: none;"></div>

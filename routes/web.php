@@ -255,24 +255,6 @@ Route::get('/berita/{slug}', [FrontendNewsController::class, 'show'])->name('new
 */
 
 Route::get('/dashboard', function () {
-    $user = auth()->user();
-    if ($user && !$user->isSuperAdmin()) {
-        if ($user->faculty_code === 'febit' || $user->canAccessPortal('febit')) {
-            return redirect()->route('admin.dashboard.febit');
-        }
-        if ($user->faculty_code === 'syariah' || $user->canAccessPortal('syariah')) {
-            return redirect()->route('admin.dashboard.syariah');
-        }
-        if ($user->unit_code === 'lpm' || $user->canAccessPortal('lpm')) {
-            return redirect()->route('admin.dashboard.lpm');
-        }
-        if ($user->unit_code === 'lp2m' || $user->canAccessPortal('lp2m')) {
-            return redirect()->route('admin.dashboard.lp2m');
-        }
-        if ($user->prodi_code) {
-            return redirect()->route('admin.portal-prodi.edit', $user->prodi_code);
-        }
-    }
     return redirect()->route('admin.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -405,7 +387,6 @@ Route::prefix('admin')
             Route::resource('study-programs', AdminStudyProgramController::class);
             Route::resource('pages', AdminPageController::class);
             Route::get('pages/edit-by-slug/{slug}', [AdminPageController::class, 'editBySlug'])->name('pages.edit-by-slug');
-            Route::resource('banners', AdminBannerController::class);
             Route::get('website-settings', [WebsiteSettingController::class, 'index'])->name('website-settings.index');
             Route::put('website-settings', [WebsiteSettingController::class, 'update'])->name('website-settings.update');
             Route::get('homepage-settings', [WebsiteSettingController::class, 'homepageIndex'])->name('homepage-settings.index');
@@ -421,6 +402,7 @@ Route::prefix('admin')
         | Konten Bersama Dosen, Staf & Fakultas
         |--------------------------------------------------------------------------
         */
+        Route::resource('banners', AdminBannerController::class);
         Route::resource('lecturers', LecturerController::class);
         Route::resource('news', AdminNewsController::class);
         // Route::get('/admin/news/{id}', [AdminNewsController::class, 'show'])->name('admin.news.show'); // Duplikat, sudah ada di resource

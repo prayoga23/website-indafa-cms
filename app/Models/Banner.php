@@ -39,7 +39,7 @@ class Banner extends Model
 
     public function studyProgram()
     {
-        return $this->belongsTo(StudyProgram::class);
+        return $this->belongsTo(StudyProgram::class, 'program_studi_id');
     }
 
 }

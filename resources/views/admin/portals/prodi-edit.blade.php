@@ -171,12 +171,14 @@
                     <div class="col-md-8">
                         <label class="form-label-custom">
                             <span>Unggah Foto Banner Hero (Landscape)</span>
-                            <span class="badge-opt">Opsional (Format: JPG, PNG, WEBP max 4MB)</span>
+                            <span class="badge-opt">Opsional (Format: JPG, PNG, WEBP, GIF max 10MB)</span>
                         </label>
                         <input type="file" name="hero_image" class="form-control-custom" accept="image/*" onchange="previewImage(this, 'preview-hero')">
-                        <div class="form-hint">
-                            <i class="material-symbols-rounded text-xs">info</i>
-                            <span>Rekomendasi ukuran banner beranda: 1920x800px atau rasio 16:9 agar tampak tajam di layar desktop & HP.</span>
+                        <div class="form-hint mt-1 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                            <span><i class="material-symbols-rounded text-xs align-middle">info</i> Rekomendasi ukuran banner beranda: 1920x800px atau rasio 16:9.</span>
+                            <a href="{{ route('admin.banners.create', ['prodi' => $prodi]) }}" class="text-decoration-none font-weight-bold" style="color: {{ $config['color'] }};">
+                                <i class="material-symbols-rounded text-xs align-middle">add_photo_alternate</i> Tambah Banner Slide Carousel
+                            </a>
                         </div>
                     </div>
 
@@ -186,7 +188,7 @@
                             @php
                                 $heroPreview = !empty($data['hero_image'])
                                     ? (\Illuminate\Support\Str::startsWith($data['hero_image'], ['http://', 'https://']) ? $data['hero_image'] : asset('storage/' . $data['hero_image']))
-                                    : asset('assets/img/background website indafa.png');
+                                    : asset('assets/img/background-website-indafa.webp');
                             @endphp
                             <img id="preview-hero" src="{{ $heroPreview }}" alt="Banner Hero" class="w-100 h-100 object-fit-cover rounded-2" onerror="this.onerror=null;this.src='{{ asset('assets/img/background website indafa.png') }}'">
                         </div>

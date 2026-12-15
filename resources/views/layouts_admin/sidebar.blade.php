@@ -592,14 +592,14 @@
                 </div>
             </li>
 
-            {{-- BANNER HOMEPAGE --}}
-            @if(auth()->user()->isSuperAdmin())
+            {{-- BANNER HOMEPAGE / UNIT --}}
+            @if(auth()->user()->isSuperAdmin() || auth()->user()->isAdminFakultas() || auth()->user()->isDosenProdi())
             <li class="nav-item">
                 <a class="nav-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}" href="{{ route('admin.banners.index') }}">
                     <span class="nav-icon">
                         <i class="material-symbols-rounded">view_carousel</i>
                     </span>
-                    <span class="nav-link-text">Banner Homepage</span>
+                    <span class="nav-link-text">{{ auth()->user()->isSuperAdmin() ? 'Banner Homepage' : 'Banner Halaman' }}</span>
                 </a>
             </li>
             @endif
