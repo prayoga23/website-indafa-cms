@@ -548,7 +548,21 @@ Route::get('/clear-cache', function () {
         $log[] = 'Catatan migrasi: ' . $e->getMessage();
     }
 
-    // 4. Diagnostik data berita terbaru & limit upload
+    // 4. Diagnostik penyimpanan publik (upload gambar/berita/banner)
+    $storageDirs = ['news', 'banners', 'pages', 'gallery', 'photos'];
+    $storageReady = \App\Support\PublicStorageHelper::ensureStorageReady($storageDirs);
+    $writeProbe = storage_path('app/public/storage-write-probe.txt');
+    $writeOk = false;
+    try {
+        if (@file_put_contents($writeProbe, 'ok') !== false) {
+            $writeOk = true;
+            @unlink($writeProbe);
+        }
+    } catch (\Throwable $e) {
+        $writeOk = false;
+    }
+
+    // 5. Diagnostik data berita terbaru & limit upload
     $latestNews = \App\Models\News::latest()->take(6)->get(['id', 'title', 'slug', 'thumbnail', 'status', 'created_at'])->map(function($n) {
         return [
             'id' => $n->id,
@@ -565,6 +579,15 @@ Route::get('/clear-cache', function () {
         'status' => 'success',
         'message' => 'Sistem berhasil di-refresh, symlink storage dihubungkan, dan database dimigrasi!',
         'logs' => $log,
+        'storage' => [
+            'root' => $storageReady['path'],
+            'exists' => $storageReady['exists'],
+            'writable' => $storageReady['writable'],
+            'write_test' => $writeOk ? 'BERHASIL' : 'GAGAL',
+            'public_storage_is_symlink' => is_link(public_path('storage')),
+            'public_storage_exists' => file_exists(public_path('storage')),
+            'disk_root' => \Illuminate\Support\Facades\Storage::disk('public')->path(''),
+        ],
         'php_limits' => [
             'upload_max_filesize' => ini_get('upload_max_filesize'),
             'post_max_size' => ini_get('post_max_size'),

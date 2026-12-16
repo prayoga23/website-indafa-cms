@@ -51,6 +51,11 @@ class PublicStorageHelper
 
     /**
      * Store an uploaded file on the public disk and mirror it to public/storage when not symlinked.
+     *
+     * The Flysystem "public" disk silently returns false on most hosting misconfigurations
+     * (missing directory, unwritable folder, non-standard filesystem). When that happens we
+     * write the upload directly to storage/app/public so the feature keeps working instead of
+     * failing with a generic error.
      */
     public static function storePublic(UploadedFile $file, string $directory, string $label = 'File', int $maxMb = 10): string
     {
@@ -58,9 +63,24 @@ class PublicStorageHelper
             throw new \RuntimeException(self::formatUploadError($file, $label, $maxMb));
         }
 
-        $path = $file->store(trim($directory, '/'), 'public');
-        if ($path === false || $path === '') {
-            throw new \RuntimeException("Gagal menyimpan {$label} ke direktori penyimpanan.");
+        $directory = trim($directory, '/');
+        self::ensurePublicDirectory($directory);
+
+        // 1) Preferred path: Laravel's "public" disk (storage/app/public).
+        try {
+            $path = $file->store($directory, 'public');
+        } catch (\Throwable $e) {
+            $path = false;
+        }
+
+        // 2) Fallback: write directly so uploads keep working even on hostings where the
+        //    Flysystem disk silently returns false or the storage symlink/dir is misconfigured.
+        if (! is_string($path) || $path === '') {
+            $path = self::storePublicDirectly($file, $directory);
+        }
+
+        if ($path === null || $path === '') {
+            throw new \RuntimeException(self::storageFailureMessage($label, $directory));
         }
 
         $diskPath = Storage::disk('public')->path($path);
@@ -70,6 +90,125 @@ class PublicStorageHelper
         self::mirror($path);
 
         return $path;
+    }
+
+    /**
+     * Ensure storage/app/public and the requested sub-directory exist and are writable.
+     *
+     * @param  array<int, string>  $directories
+     * @return array<string, mixed>
+     */
+    public static function ensureStorageReady(array $directories = []): array
+    {
+        self::ensurePublicDirectory('');
+
+        foreach ($directories as $directory) {
+            self::ensurePublicDirectory(trim((string) $directory, '/'));
+        }
+
+        $root = storage_path('app/public');
+
+        return [
+            'path' => $root,
+            'exists' => is_dir($root),
+            'writable' => is_dir($root) && is_writable($root),
+            'free_space' => @disk_free_space($root) ?: null,
+        ];
+    }
+
+    /**
+     * Create (and try to make writable) a directory inside storage/app/public.
+     */
+    private static function ensurePublicDirectory(string $directory): string
+    {
+        $root = storage_path('app/public');
+        $target = $directory === ''
+            ? $root
+            : $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $directory);
+
+        foreach ([$root, $target] as $dir) {
+            if (! is_dir($dir)) {
+                @mkdir($dir, 0775, true);
+            }
+            if (is_dir($dir) && ! is_writable($dir)) {
+                @chmod($dir, 0775);
+            }
+        }
+
+        return $target;
+    }
+
+    /**
+     * Direct write fallback used when the Flysystem "public" disk refuses to store the upload.
+     *
+     * Tries storage/app/public (the canonical disk root) first, then public/storage (the mirror
+     * served directly by the web server), returning the relative path that succeeded.
+     */
+    private static function storePublicDirectly(UploadedFile $file, string $directory): ?string
+    {
+        $source = $file->getRealPath();
+        if ($source === false || ! is_file($source)) {
+            return null;
+        }
+
+        foreach (self::candidatePublicRoots() as $root) {
+            $targetDir = $directory === ''
+                ? $root
+                : $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $directory);
+
+            if (! is_dir($targetDir)) {
+                @mkdir($targetDir, 0775, true);
+            }
+            if (! is_dir($targetDir) || ! is_writable($targetDir)) {
+                continue;
+            }
+
+            $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'dat');
+            $name = bin2hex(random_bytes(16)) . '.' . $extension;
+            $destination = $targetDir . DIRECTORY_SEPARATOR . $name;
+
+            if (@move_uploaded_file($source, $destination) || @copy($source, $destination)) {
+                return ($directory === '' ? '' : $directory . '/') . $name;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Public storage roots the web server can serve, in priority order.
+     *
+     * @return array<int, string>
+     */
+    private static function candidatePublicRoots(): array
+    {
+        $roots = [storage_path('app/public')];
+        $mirror = public_path('storage');
+
+        // A real public/storage directory is served directly; a symlink already resolves to
+        // storage/app/public, so there is no need to write the same file twice.
+        if (! is_link($mirror)) {
+            $roots[] = $mirror;
+        }
+
+        return $roots;
+    }
+
+    /**
+     * Build an actionable Indonesian error message describing why storing failed.
+     */
+    private static function storageFailureMessage(string $label, string $directory): string
+    {
+        $root = storage_path('app/public');
+        $status = is_dir($root)
+            ? (is_writable($root) ? 'ada dan dapat ditulis' : 'ada tetapi TIDAK dapat ditulis')
+            : 'TIDAK ditemukan';
+
+        return "Gagal menyimpan {$label} ke direktori penyimpanan (folder tujuan: '" . trim($directory, '/') . "')."
+            . " Direktori '{$root}' {$status}."
+            . " Batas server: upload_max_filesize=" . ini_get('upload_max_filesize')
+            . ", post_max_size=" . ini_get('post_max_size') . "."
+            . " Berikan izin tulis (chmod 775) pada folder storage lalu buka /clear-cache.";
     }
 
     /**

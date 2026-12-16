@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AcademicDocument;
+use App\Support\PublicStorageHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -188,11 +188,16 @@ class AcademicDocumentController extends Controller
             abort(403, 'Anda tidak memiliki izin untuk menghapus dokumen ini.');
         }
 
-        if (!Str::startsWith($document->file_path, ['http://', 'https://']) && Storage::disk('public')->exists($document->file_path)) {
-            Storage::disk('public')->delete($document->file_path);
+        try {
+            if (! $document->isExternal()) {
+                PublicStorageHelper::deletePublic($document->file_path);
+            }
+
+            $document->delete();
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', 'Gagal menghapus dokumen: ' . $e->getMessage());
         }
 
-        $document->delete();
         return redirect()->back()->with('success', 'Dokumen berhasil dihapus dari sistem.');
     }
 
