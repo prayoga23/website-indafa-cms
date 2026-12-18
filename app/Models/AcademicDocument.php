@@ -33,6 +33,49 @@ class AcademicDocument extends Model
 
         return $exists;
     }
+
+    /**
+     * Pastikan kolom scoping & kategori tersedia meskipun migrasi belum sempat dijalankan di server.
+     */
+    public static function ensureScopedColumns(): void
+    {
+        $table = (new static())->getTable();
+        $required = ['category_title', 'target_scope', 'target_section', 'user_id'];
+
+        $missing = [];
+        foreach ($required as $col) {
+            if (!static::hasColumnCached($col)) {
+                $missing[] = $col;
+            }
+        }
+
+        if (empty($missing)) {
+            return;
+        }
+
+        try {
+            Schema::table($table, function ($blueprint) use ($table) {
+                if (!Schema::hasColumn($table, 'category_title')) {
+                    $blueprint->string('category_title')->nullable()->after('name');
+                }
+                if (!Schema::hasColumn($table, 'target_scope')) {
+                    $blueprint->string('target_scope', 100)->default('global')->after('year');
+                }
+                if (!Schema::hasColumn($table, 'target_section')) {
+                    $blueprint->string('target_section', 50)->default('dokumen')->after('target_scope');
+                }
+                if (!Schema::hasColumn($table, 'user_id')) {
+                    $blueprint->unsignedBigInteger('user_id')->nullable()->after('target_section');
+                }
+            });
+
+            foreach ($required as $col) {
+                unset(static::$columnExistsCache[$table . '.' . $col]);
+            }
+        } catch (\Throwable) {
+            // Abaikan jika gagal mengubah skema secara otomatis
+        }
+    }
     protected $fillable = [
         'name',
         'category_title',

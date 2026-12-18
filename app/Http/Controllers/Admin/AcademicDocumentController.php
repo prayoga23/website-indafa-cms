@@ -13,6 +13,8 @@ class AcademicDocumentController extends Controller
 {
     public function index(Request $request)
     {
+        AcademicDocument::ensureScopedColumns();
+
         $user = auth()->user();
         $allowedScopes = AcademicDocument::allowedScopesForUser($user);
         $allowedKeys = array_keys($allowedScopes);
@@ -33,7 +35,7 @@ class AcademicDocumentController extends Controller
             });
         }
 
-        if ($hasTargetScope && $request->filled('scope') && array_key_exists($request->scope, AcademicDocument::scopeOptions())) {
+        if ($hasTargetScope && $request->filled('scope') && array_key_exists($request->scope, $allowedScopes)) {
             $query->where('target_scope', $request->scope);
         }
 
@@ -49,14 +51,24 @@ class AcademicDocumentController extends Controller
 
         $documents = $query->paginate(10)->withQueryString();
 
-        $existingCategories = $hasCategoryTitle
-            ? AcademicDocument::query()
+        $existingCategories = collect();
+        if ($hasCategoryTitle) {
+            $catQuery = AcademicDocument::query()
                 ->whereNotNull('category_title')
-                ->where('category_title', '!=', '')
+                ->where('category_title', '!=', '');
+            if ($user && !$user->isSuperAdmin() && $hasTargetScope) {
+                $catQuery->where(function ($q) use ($allowedKeys, $user, $hasUserId) {
+                    $q->whereIn('target_scope', $allowedKeys);
+                    if ($hasUserId) {
+                        $q->orWhere('user_id', $user->id);
+                    }
+                });
+            }
+            $existingCategories = $catQuery
                 ->distinct()
                 ->orderBy('category_title')
-                ->pluck('category_title')
-            : collect();
+                ->pluck('category_title');
+        }
 
         return view('admin.gallery.document', compact(
             'documents',
@@ -68,6 +80,8 @@ class AcademicDocumentController extends Controller
 
     public function store(Request $request)
     {
+        AcademicDocument::ensureScopedColumns();
+
         $user = auth()->user();
         $allowedScopes = AcademicDocument::allowedScopesForUser($user);
         $allowedKeys = array_keys($allowedScopes);
@@ -124,6 +138,8 @@ class AcademicDocumentController extends Controller
 
     public function update(Request $request, AcademicDocument $document)
     {
+        AcademicDocument::ensureScopedColumns();
+
         $user = auth()->user();
         $allowedScopes = AcademicDocument::allowedScopesForUser($user);
         $allowedKeys = array_keys($allowedScopes);
@@ -181,6 +197,8 @@ class AcademicDocumentController extends Controller
 
     public function destroy(AcademicDocument $document)
     {
+        AcademicDocument::ensureScopedColumns();
+
         $user = auth()->user();
         $allowedKeys = array_keys(AcademicDocument::allowedScopesForUser($user));
 

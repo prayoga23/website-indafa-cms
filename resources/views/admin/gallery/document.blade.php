@@ -28,6 +28,13 @@
             </div>
         @endif
 
+        {{-- Notifikasi Error Session --}}
+        @if(session('error'))
+            <div class="alert alert-danger alert-dismissible fade show text-white text-xs mb-4" role="alert">
+                <i class="fas fa-exclamation-circle me-1"></i> {{ session('error') }}
+            </div>
+        @endif
+
         {{-- Notifikasi Error --}}
         @if($errors->any())
             <div class="alert alert-danger py-2 small mb-4">
@@ -223,7 +230,9 @@
                             </div>
                             <div class="col-md-5">
                                 <select name="scope" class="form-select-custom py-1.5 text-xs" onchange="this.form.submit()">
-                                    <option value="">-- Semua Halaman Tujuan --</option>
+                                    <option value="">
+                                        {{ count($allowedScopes) === 1 ? '-- Semua: ' . reset($allowedScopes) . ' --' : '-- Semua Halaman Tujuan --' }}
+                                    </option>
                                     @foreach($allowedScopes as $sKey => $sLabel)
                                         <option value="{{ $sKey }}" {{ request('scope') === $sKey ? 'selected' : '' }}>{{ $sLabel }}</option>
                                     @endforeach
@@ -242,9 +251,9 @@
                                     <tr>
                                         <th class="ps-2">Dokumen &amp; Kategori</th>
                                         <th>Target Halaman</th>
-                                        <th class="text-center" style="width: 70px;">Tahun</th>
-                                        <th class="text-center" style="width: 90px;">Format</th>
-                                        <th class="text-center" style="width: 120px;">Aksi</th>
+                                        <th class="text-center" style="width: 65px;">Tahun</th>
+                                        <th class="text-center" style="width: 85px;">Format</th>
+                                        <th class="text-center" style="width: 115px; white-space: nowrap;">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -280,7 +289,7 @@
                                             </div>
                                         </td>
                                         <td>
-                                            <span class="badge bg-slate-100 text-slate-700 border text-xxs d-inline-block mb-1">
+                                            <span class="badge bg-slate-100 text-slate-700 border text-xxs d-inline-block mb-1 text-start" style="white-space: normal; line-height: 1.3;">
                                                 {{ $doc->target_scope_label }}
                                             </span>
                                             <div class="text-xxs text-slate-500">
@@ -293,8 +302,8 @@
                                                 {{ $doc->format_label ?? strtoupper($doc->file_extension ?? 'LINK') }}
                                             </span>
                                         </td>
-                                        <td class="text-center">
-                                            <div class="d-flex align-items-center justify-content-center gap-1">
+                                        <td class="text-center" style="white-space: nowrap;">
+                                            <div class="d-inline-flex align-items-center justify-content-center gap-1">
                                                 <a href="{{ $targetUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info p-1 px-2 mb-0" title="Buka Dokumen di Tab Baru">
                                                     <i class="fas fa-external-link-alt"></i>
                                                 </a>
@@ -314,9 +323,9 @@
                                                         ]) }})">
                                                     <i class="fas fa-edit"></i>
                                                 </button>
-                                                <form action="{{ route('admin.document.destroy', $doc->id) }}" method="POST" onsubmit="return confirm('Hapus dokumen ini?')">
+                                                <form action="{{ route('admin.document.destroy', $doc->id) }}" method="POST" class="d-inline m-0" onsubmit="return confirm('Hapus dokumen ini?')">
                                                     @csrf @method('DELETE')
-                                                    <button class="btn btn-sm btn-outline-danger p-1 px-2 mb-0" title="Hapus Dokumen"><i class="fas fa-trash-alt"></i></button>
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger p-1 px-2 mb-0" title="Hapus Dokumen"><i class="fas fa-trash-alt"></i></button>
                                                 </form>
                                             </div>
                                         </td>
@@ -431,7 +440,11 @@ function openEditDocumentModal(doc) {
     document.getElementById('edit_doc_path').value = doc.file_path || '';
 
     const scopeSel = document.getElementById('edit_doc_scope');
-    if (scopeSel) scopeSel.value = doc.target_scope || 'global';
+    if (scopeSel) {
+        const targetScope = doc.target_scope || '';
+        const hasOption = Array.from(scopeSel.options).some(opt => opt.value === targetScope);
+        scopeSel.value = hasOption ? targetScope : (scopeSel.options[0]?.value || '');
+    }
 
     const secSel = document.getElementById('edit_doc_section');
     if (secSel) secSel.value = doc.target_section || 'dokumen';
