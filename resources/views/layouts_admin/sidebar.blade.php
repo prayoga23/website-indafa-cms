@@ -642,10 +642,6 @@
 
     {{-- SIDENAV FOOTER --}}
     <div class="sidenav-footer position-absolute w-100 bottom-0 p-3 bg-white border-top">
-        <a class="btn btn-outline-dark btn-sm w-100 mb-2 d-flex align-items-center justify-content-center shadow-none text-xs font-weight-bold" href="{{ route('home') }}" target="_blank" style="padding: 0.55rem 1rem; border-radius: 0.625rem; border-color: #cbd5e1;">
-            <i class="material-symbols-rounded text-sm me-2">public</i>
-            <span>Lihat Website</span>
-        </a>
         <form action="{{ route('logout', [], false) }}" method="POST" class="m-0">
             @csrf
             <button type="submit" class="btn btn-sm w-100 mb-0 d-flex align-items-center justify-content-center text-white text-xs font-weight-bold" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border: none; padding: 0.55rem 1rem; border-radius: 0.625rem; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);">

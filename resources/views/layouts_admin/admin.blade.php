@@ -361,7 +361,7 @@
             display: block !important;
             visibility: visible !important;
             opacity: 1 !important;
-            height: calc(100vh - 215px) !important;
+            height: calc(100vh - 170px) !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
         }
