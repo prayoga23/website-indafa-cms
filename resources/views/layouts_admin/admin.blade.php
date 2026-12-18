@@ -375,6 +375,17 @@
             border: 1px solid #e2e8f0;
             background-color: #ffffff !important;
         }
+        @media (min-width: 1200px) {
+            .sidenav,
+            .sidenav:hover,
+            .navbar-vertical.navbar-expand-xs {
+                max-width: 17rem !important;
+                width: 17rem !important;
+            }
+            .sidenav.fixed-start + .main-content {
+                margin-left: 18rem !important;
+            }
+        }
         
         .sidenav-header {
             padding: 0.5rem 0.25rem;
@@ -411,6 +422,18 @@
             color: #334155 !important;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
             position: relative;
+            white-space: normal !important;
+            gap: 0.35rem;
+        }
+        .sidenav .navbar-nav .nav-link > .d-flex {
+            min-width: 0;
+            flex: 1;
+        }
+        .sidenav .nav-link-text,
+        .sidenav .sidenav-normal {
+            white-space: normal !important;
+            line-height: 1.3 !important;
+            word-break: break-word;
         }
         .sidenav .navbar-nav .nav-link:hover {
             background-color: #f8fafc !important;
