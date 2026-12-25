@@ -16,9 +16,6 @@ class InformasiController extends Controller
         // Query dasar untuk berita yang aktif/dipublikasikan
         $query = News::published()->with(['user', 'faculty', 'studyProgram'])->latestPublished();
 
-        // Ambil 1 berita paling terbaru untuk dijadikan Berita Utama (Featured)
-        $featuredNews = (clone $query)->first();
-
         // Filter kategori jika dipilih oleh user
         if ($request->filled('category') && $request->category != 'Semua Kategori') {
             $category = $request->category;
@@ -27,6 +24,18 @@ class InformasiController extends Controller
                   ->orWhere('title', 'like', '%' . $category . '%');
             });
         }
+
+        // Filter pencarian kata kunci
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', '%' . $search . '%')
+                  ->orWhere('content', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Ambil 1 berita paling terbaru (dari hasil filter) untuk dijadikan Berita Utama (Featured)
+        $featuredNews = (clone $query)->first();
 
         // Jika ada berita utama, kecualikan dari list berita reguler agar tidak double
         if ($featuredNews) {
