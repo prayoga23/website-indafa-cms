@@ -9,7 +9,7 @@
 @section('content')
 <div class="am-news">
 
-    <section class="am-page-banner am-pattern">
+    <section class="am-page-banner am-pattern prodi-am-banner">
         <div class="container">
             <div class="am-breadcrumb">
                 <a href="{{ route('home') }}">Beranda</a> <span class="mx-2">/</span>

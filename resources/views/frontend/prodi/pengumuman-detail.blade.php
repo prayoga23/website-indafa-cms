@@ -15,7 +15,7 @@
     }
 </style>
 
-<section class="py-5 text-white" style="background: {{ $data['bg_gradient'] }}; padding-top: 8rem !important;">
+<section class="page-hero prodi-page-hero text-white">
     <div class="container text-center py-3">
         <span class="badge rounded-pill px-3 py-2 mb-2 text-uppercase fw-semibold" style="background: rgba(255,255,255,0.16); letter-spacing: 1px;">
             {{ $data['name'] }}

@@ -100,8 +100,8 @@
     }
 </style>
 
-<section class="page-hero" style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.85)), url('{{ asset('assets/img/background website indafa.png') }}') no-repeat center center; background-size: cover;">
-    <div class="container text-center text-white mt-5">
+<section class="page-hero prodi-page-hero">
+    <div class="container text-center text-white">
         <h5 class="text-gold text-uppercase fw-semibold tracking-wider">Profil</h5>
         <h1 class="display-4 fw-bold text-uppercase">Dosen {{ $data['name'] }}</h1>
     </div>

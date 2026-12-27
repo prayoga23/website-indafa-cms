@@ -9,9 +9,8 @@
         @foreach($groupedDocuments as $categoryTitle => $docs)
             <div class="document-subbab">
                 @if($showCategoryHeadings)
-                    <h3 class="document-subbab-title fw-bold mb-3 d-flex align-items-center gap-2" style="color: {{ $accentColor }}; font-size: 1.2rem;">
-                        <span class="document-subbab-marker" aria-hidden="true" style="color: {{ $accentColor }};">—</span>
-                        <span>{{ $categoryTitle }}</span>
+                    <h3 class="document-subbab-title fw-bold mb-3" style="color: {{ $accentColor }}; font-size: 1.2rem;">
+                        {{ $categoryTitle }}
                     </h3>
                 @endif
 

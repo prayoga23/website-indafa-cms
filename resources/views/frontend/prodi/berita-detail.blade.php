@@ -11,7 +11,7 @@
 @section('content')
 <div class="am-news">
 
-    <section class="am-page-banner am-pattern">
+    <section class="am-page-banner am-pattern prodi-am-banner">
         <div class="container">
             <div class="am-breadcrumb">
                 <a href="{{ route('home') }}">Beranda</a> <span class="mx-2">/</span>
@@ -30,9 +30,9 @@
 
     <section class="am-section">
         <div class="container">
-            <div class="row g-4 justify-content-center">
-                <div class="col-lg-9">
-                    <article class="am-article-card mb-5">
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-8">
+                    <article class="am-article-card">
                         <img src="{{ $news->display_thumbnail_url }}"
                              class="am-article-hero-img"
                              alt="{{ $news->title }}"
@@ -43,61 +43,29 @@
                             </div>
 
                             <div class="am-share">
-                                <span class="am-share-label"><i class="bi bi-share me-1"></i>Bagikan artikel ini:</span>
+                                <span class="am-share-label">Bagikan artikel ini:</span>
                                 <div class="am-share-btns">
                                     <a href="https://wa.me/?text={{ urlencode($news->title . ' ' . url()->current()) }}"
                                        target="_blank" rel="noopener" class="am-share-btn is-wa">
                                         <i class="bi bi-whatsapp"></i> WhatsApp
                                     </a>
                                     <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}"
-                                       target="_blank" rel="noopener" class="am-share-btn">
+                                       target="_blank" rel="noopener" class="am-share-btn is-fb">
                                         <i class="bi bi-facebook"></i> Facebook
                                     </a>
+                                    <button type="button" class="am-share-btn"
+                                            onclick="navigator.clipboard.writeText(window.location.href);this.innerHTML='<i class=\'bi bi-check2\'></i> Tersalin';">
+                                        <i class="bi bi-link-45deg"></i> Salin Tautan
+                                    </button>
                                 </div>
-                            </div>
-
-                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 pt-3" style="border-top: 1px solid var(--am-line);">
-                                <a href="{{ route('frontend.prodi.berita', $data['id']) }}" class="am-btn-emerald">
-                                    <i class="bi bi-arrow-left"></i> Kembali ke Berita {{ strtoupper($data['id']) }}
-                                </a>
-                                <a href="{{ route('frontend.prodi.index', $data['id']) }}" class="am-btn-outline">
-                                    Beranda Prodi
-                                </a>
                             </div>
                         </div>
                     </article>
-
-                    @if(isset($relatedNews) && $relatedNews->count() > 0)
-                        <div class="mt-5">
-                            <span class="am-eyebrow">Baca Juga</span>
-                            <h2 class="am-section-heading mb-4" style="font-size: clamp(1.4rem, 2vw, 1.75rem);">Berita {{ strtoupper($data['id']) }} Lainnya</h2>
-                            <div class="row g-4">
-                                @foreach($relatedNews as $item)
-                                    <div class="col-md-4">
-                                        <article class="am-card h-100">
-                                            <a href="{{ route('frontend.prodi.berita.detail', [$data['id'], $item->slug]) }}" class="am-card-media">
-                                                <img src="{{ $item->display_thumbnail_url }}"
-                                                     alt="{{ $item->title }}" loading="lazy"
-                                                     onerror="this.onerror=null;this.src='{{ asset(\App\Models\News::PLACEHOLDER_IMAGE) }}';">
-                                            </a>
-                                            <div class="am-card-body">
-                                                <div class="am-meta">
-                                                    <span><i class="bi bi-calendar3"></i>{{ ($item->display_date ?? $item->created_at)->translatedFormat('d M Y') }}</span>
-                                                </div>
-                                                <h3 class="am-card-title">
-                                                    <a href="{{ route('frontend.prodi.berita.detail', [$data['id'], $item->slug]) }}">{{ Str::limit($item->title, 65) }}</a>
-                                                </h3>
-                                                <a href="{{ route('frontend.prodi.berita.detail', [$data['id'], $item->slug]) }}" class="am-card-link">
-                                                    Baca Selengkapnya <i class="bi bi-arrow-right"></i>
-                                                </a>
-                                            </div>
-                                        </article>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
                 </div>
+
+                @include('frontend.components.news_detail_sidebar', [
+                    'itemUrlResolver' => fn($item) => route('frontend.prodi.berita.detail', [$data['id'], $item->slug]),
+                ])
             </div>
         </div>
     </section>

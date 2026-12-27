@@ -204,25 +204,7 @@
                             <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="akademikDropdown">
                                 <li><a class="dropdown-item" href="{{ route('frontend.prodi.akademik', [$prodiId, 'dokumen']) }}">Dokumen</a></li>
 
-                                {{-- PERSURATAN NESTED DROPDOWN PATTERN --}}
-                                <li class="dropdown-submenu">
-                                    <a class="dropdown-item dropdown-toggle d-flex align-items-center justify-content-between" href="#">
-                                        <span>Persuratan</span>
-                                        <i class="bi bi-chevron-right ms-2 submenu-arrow"></i>
-                                    </a>
-                                    <ul class="dropdown-menu dropdown-menu-dark">
-                                        <li><a class="dropdown-item" href="{{ route('frontend.prodi.akademik', [$prodiId, 'persuratan']) }}">Form Persuratan</a></li>
-                                        <li class="dropdown-submenu dropdown-submenu-down">
-                                            <a class="dropdown-item dropdown-toggle d-flex align-items-center justify-content-between" href="#">
-                                                <span>Layanan Digital</span>
-                                                <i class="bi bi-chevron-down ms-2 submenu-arrow"></i>
-                                            </a>
-                                            <ul class="dropdown-menu dropdown-menu-dark">
-                                                <li><a class="dropdown-item" href="{{ route('frontend.prodi.akademik', [$prodiId, 'turnitin']) }}">Cek Turnitin</a></li>
-                                            </ul>
-                                        </li>
-                                    </ul>
-                                </li>
+                                {{-- Menu Persuratan disembunyikan sesuai permintaan customer --}}
 
                                 <li><a class="dropdown-item" href="{{ route('frontend.prodi.akademik', [$prodiId, 'kalender']) }}">Kalender Akademik</a></li>
                                 <li><a class="dropdown-item" href="{{ route('frontend.prodi.akademik', [$prodiId, 'jadwal']) }}">Jadwal Kuliah</a></li>
@@ -660,6 +642,40 @@
             min-height: 260px !important;
             padding-top: 125px !important;
             padding-bottom: 45px !important;
+        }
+    }
+
+    /* Banner seragam semua halaman Prodi menggunakan Foto-Background (WebP teroptimasi) */
+    .page-hero.prodi-page-hero {
+        background: linear-gradient(rgba(7, 45, 36, 0.52), rgba(4, 28, 22, 0.68)),
+                    url("{{ asset('assets/img/foto-background.webp') }}") no-repeat center center !important;
+        background-size: cover !important;
+        min-height: 235px !important;
+        padding-top: 112px !important;
+        padding-bottom: 40px !important;
+    }
+
+    .am-news .am-page-banner.prodi-am-banner {
+        background: linear-gradient(rgba(7, 45, 36, 0.55), rgba(4, 28, 22, 0.72)),
+                    url("{{ asset('assets/img/foto-background.webp') }}") no-repeat center center !important;
+        background-size: cover !important;
+        padding: 115px 0 2.75rem !important;
+    }
+
+    .am-news .am-page-banner.prodi-am-banner::before,
+    .am-news .am-page-banner.prodi-am-banner::after {
+        opacity: 0.03 !important;
+    }
+
+    @media (max-width: 991.98px) {
+        .page-hero.prodi-page-hero {
+            min-height: 195px !important;
+            padding-top: 98px !important;
+            padding-bottom: 30px !important;
+        }
+
+        .am-news .am-page-banner.prodi-am-banner {
+            padding: 100px 0 2.25rem !important;
         }
     }
 

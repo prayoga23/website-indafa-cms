@@ -397,7 +397,7 @@
 @php
     $heroBg = !empty($data['hero_image'])
         ? (\Illuminate\Support\Str::startsWith($data['hero_image'], ['http://', 'https://']) ? $data['hero_image'] : asset('storage/' . $data['hero_image']))
-        : asset('assets/img/background website indafa.png');
+        : asset('assets/img/foto-background.webp');
 
     $headPhoto = !empty($data['head_photo'])
         ? (\Illuminate\Support\Str::startsWith($data['head_photo'], ['http://', 'https://']) ? $data['head_photo'] : asset('storage/' . $data['head_photo']))
@@ -408,7 +408,7 @@
     <div class="carousel-inner">
         <div class="carousel-item active" data-bs-interval="5000">
             <div class="prodi-hero-item" style="background-image: url('{{ $heroBg }}');">
-                <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, rgba(10, 25, 47, 0.65) 0%, rgba(10, 25, 47, 0.88) 100%); z-index: 1;"></div>
+                <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, rgba(7, 45, 36, 0.48) 0%, rgba(4, 28, 22, 0.72) 100%); z-index: 1;"></div>
                 <div class="container position-relative" style="z-index: 2;">
                     <div class="prodi-hero-content">
                         <span class="hero-eyebrow">
