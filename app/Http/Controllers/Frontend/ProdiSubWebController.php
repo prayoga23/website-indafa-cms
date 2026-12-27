@@ -320,6 +320,10 @@ class ProdiSubWebController extends Controller
             $lecturers = collect();
         }
 
+        if ($lecturers->isEmpty()) {
+            $lecturers = \Database\Seeders\RandomLecturerSeeder::placeholderLecturers($prodi, $data['name']);
+        }
+
         return view('frontend.prodi.dosen', compact('data', 'lecturers'));
     }
 
