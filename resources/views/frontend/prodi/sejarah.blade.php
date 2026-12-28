@@ -31,9 +31,6 @@
                 <p class="text-secondary" style="line-height:1.8; text-align:justify;">
                     {{ $data['sejarah'] }}
                 </p>
-                <p class="text-secondary" style="line-height:1.8; text-align:justify;">
-                    Kami terus bertransformasi seiring perkembangan ipteks dengan terus bersandar pada nilai-nilai tradisi keislaman. Berbagai sarana dan prasarana penunjang praktikum mahasiswa terus disempurnakan demi menjamin mutu lulusan yang berkompeten secara teori dan piawai secara praktik.
-                </p>
             </div>
             <div class="col-lg-5">
                 <div class="rounded-4 overflow-hidden shadow-sm">
