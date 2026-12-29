@@ -210,6 +210,25 @@ class ProdiSubWebController extends Controller
             abort(404);
         }
 
+        $defaultSteps = [
+            ['title' => 'Penyelesaian Ujian Munaqasyah (Skripsi)', 'desc' => 'Mahasiswa wajib lulus sidang skripsi dengan revisi minimal yang telah disetujui para penguji.'],
+            ['title' => 'Bebas Tanggungan Perpustakaan & Laboratorium', 'desc' => 'Menyerahkan form bebas pinjaman buku dari perpustakaan pusat dan fakultas.'],
+        ];
+        $parsedSteps = [];
+        if (!empty($stored['graduation_steps'])) {
+            $lines = array_values(array_filter(array_map('trim', explode("\n", str_replace("\r\n", "\n", (string) $stored['graduation_steps'])))));
+            foreach ($lines as $line) {
+                $parts = array_map('trim', explode('|', $line, 2));
+                if ($parts[0] !== '') {
+                    $parsedSteps[] = [
+                        'title' => $parts[0],
+                        'desc' => $parts[1] ?? '',
+                    ];
+                }
+            }
+        }
+        $prodies[$prodi]['graduation_steps'] = !empty($parsedSteps) ? $parsedSteps : $defaultSteps;
+
         return $prodies[$prodi];
     }
 

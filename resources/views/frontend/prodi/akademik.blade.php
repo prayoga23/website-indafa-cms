@@ -261,23 +261,30 @@
 
         {{-- 7. KELULUSAN --}}
         @elseif($page === 'kelulusan')
+            @if(isset($documents) && $documents->count() > 0)
+                <div class="row justify-content-center mb-4">
+                    <div class="col-lg-10">
+                        @include('frontend.components.grouped_documents', [
+                            'groupedDocuments' => $groupedDocuments,
+                            'accentColor' => $data['color'],
+                        ])
+                    </div>
+                </div>
+            @endif
             <div class="row justify-content-center">
                 <div class="col-lg-8">
                     <div class="d-flex flex-column gap-4">
-                        <div class="step-card bg-white p-4 rounded-4 shadow-sm d-flex align-items-start gap-3">
-                            <div class="step-number text-white flex-shrink-0" style="background-color: var(--pro-color); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.25rem;">1</div>
-                            <div class="step-content">
-                                <h5 class="fw-bold mb-1" style="color: var(--pro-color);">1. Penyelesaian Ujian Munaqasyah (Skripsi)</h5>
-                                <p class="text-secondary mb-0">Mahasiswa wajib lulus sidang skripsi dengan revisi minimal yang telah disetujui para penguji.</p>
+                        @foreach(($data['graduation_steps'] ?? []) as $step)
+                            <div class="step-card bg-white p-4 rounded-4 shadow-sm d-flex align-items-start gap-3">
+                                <div class="step-number text-white flex-shrink-0" style="background-color: var(--pro-color); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.25rem;">{{ $loop->iteration }}</div>
+                                <div class="step-content">
+                                    <h5 class="fw-bold mb-1" style="color: var(--pro-color);">{{ $loop->iteration }}. {{ $step['title'] }}</h5>
+                                    @if(!empty($step['desc']))
+                                        <p class="text-secondary mb-0">{{ $step['desc'] }}</p>
+                                    @endif
+                                </div>
                             </div>
-                        </div>
-                        <div class="step-card bg-white p-4 rounded-4 shadow-sm d-flex align-items-start gap-3">
-                            <div class="step-number text-white flex-shrink-0" style="background-color: var(--pro-color); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.25rem;">2</div>
-                            <div class="step-content">
-                                <h5 class="fw-bold mb-1" style="color: var(--pro-color);">2. Bebas Tanggungan Perpustakaan & Laboratorium</h5>
-                                <p class="text-secondary mb-0">Menyerahkan form bebas pinjaman buku dari perpustakaan pusat dan fakultas.</p>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
                 </div>
             </div>

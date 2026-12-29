@@ -126,6 +126,7 @@ class AcademicDocument extends Model
             'jadwal' => 'Jadwal Kuliah',
             'akreditasi' => 'Sertifikat Akreditasi',
             'kalender' => 'Kalender Akademik',
+            'kelulusan' => 'Alur Kelulusan',
         ];
     }
 

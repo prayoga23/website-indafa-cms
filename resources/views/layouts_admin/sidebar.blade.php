@@ -160,6 +160,12 @@
                                 <span class="sidenav-normal">Portal LPM</span>
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->fullUrlIs('*scope=unit%3Alpm*') || request()->fullUrlIs('*scope=unit:lpm*') ? 'active-sub' : '' }}" href="{{ route('admin.document.index', ['scope' => 'unit:lpm']) }}">
+                                <span class="sub-dot"></span>
+                                <span class="sidenav-normal">Dokumen &amp; Menu LPM</span>
+                            </a>
+                        </li>
                         @endif
 
                         @if($canLp2mPortal)
@@ -167,6 +173,12 @@
                             <a class="nav-link {{ request()->is('admin/portal/lp2m*') ? 'active-sub' : '' }}" href="{{ route('admin.portal.edit', 'lp2m') }}">
                                 <span class="sub-dot"></span>
                                 <span class="sidenav-normal">Portal LP2M</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->fullUrlIs('*scope=unit%3Alp2m*') || request()->fullUrlIs('*scope=unit:lp2m*') ? 'active-sub' : '' }}" href="{{ route('admin.document.index', ['scope' => 'unit:lp2m']) }}">
+                                <span class="sub-dot"></span>
+                                <span class="sidenav-normal">Dokumen &amp; Menu LP2M</span>
                             </a>
                         </li>
                         @endif

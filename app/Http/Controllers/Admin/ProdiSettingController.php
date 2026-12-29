@@ -264,6 +264,9 @@ class ProdiSettingController extends Controller
             'email' => $stored['email'] ?? $config['default_email'],
             'whatsapp' => $stored['whatsapp'] ?? $config['default_whatsapp'],
 
+            // Alur Kelulusan (1 baris = 1 langkah, format: Judul | Deskripsi)
+            'graduation_steps' => $stored['graduation_steps'] ?? "Penyelesaian Ujian Munaqasyah (Skripsi) | Mahasiswa wajib lulus sidang skripsi dengan revisi minimal yang telah disetujui para penguji.\nBebas Tanggungan Perpustakaan & Laboratorium | Menyerahkan form bebas pinjaman buku dari perpustakaan pusat dan fakultas.",
+
             // Banner Hero & CKEditor Content
             'hero_image' => $page->featured_image ?? null,
             'content' => $page->content ?? '',
@@ -434,6 +437,7 @@ class ProdiSettingController extends Controller
             'office_address' => $request->office_address,
             'email' => $request->email,
             'whatsapp' => $request->whatsapp,
+            'graduation_steps' => $request->input('graduation_steps', ''),
         ];
 
         // Simpan ke tabel pages

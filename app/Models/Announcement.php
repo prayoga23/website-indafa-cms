@@ -67,6 +67,69 @@ class Announcement extends Model
         return $exists;
     }
 
+    /**
+     * Pastikan kolom scoping pengumuman tersedia meski migrasi belum dijalankan di server.
+     */
+    public static function ensureScopedColumns(): void
+    {
+        $table = (new static())->getTable();
+        $required = ['faculty_id', 'study_program_id', 'unit_code', 'user_id', 'publish_date'];
+
+        $missing = [];
+        foreach ($required as $col) {
+            if (!static::hasColumnCached($col)) {
+                $missing[] = $col;
+            }
+        }
+
+        if (empty($missing)) {
+            return;
+        }
+
+        try {
+            Schema::table($table, function ($blueprint) use ($table) {
+                if (!Schema::hasColumn($table, 'faculty_id')) {
+                    $blueprint->unsignedBigInteger('faculty_id')->nullable()->after('id');
+                }
+                if (!Schema::hasColumn($table, 'study_program_id')) {
+                    $blueprint->unsignedBigInteger('study_program_id')->nullable()->after('faculty_id');
+                }
+                if (!Schema::hasColumn($table, 'unit_code')) {
+                    $blueprint->string('unit_code', 50)->nullable()->after('study_program_id');
+                }
+                if (!Schema::hasColumn($table, 'user_id')) {
+                    $blueprint->unsignedBigInteger('user_id')->nullable()->after('unit_code');
+                }
+                if (!Schema::hasColumn($table, 'publish_date')) {
+                    $blueprint->date('publish_date')->nullable()->after('content');
+                }
+            });
+
+            foreach ($required as $col) {
+                unset(static::$columnExistsCache[$table . '.' . $col]);
+            }
+        } catch (\Throwable) {
+            // Abaikan jika user DB tidak memiliki izin ALTER TABLE
+        }
+    }
+
+    /**
+     * Filter payload hanya menyertakan kolom yang benar-benar ada di tabel.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function filterExistingColumns(array $data): array
+    {
+        $filtered = [];
+        foreach ($data as $key => $value) {
+            if (static::hasColumnCached($key)) {
+                $filtered[$key] = $value;
+            }
+        }
+        return $filtered;
+    }
+
     public function scopePublished($query)
     {
         return $query->whereIn('status', ['publish', 'published']);

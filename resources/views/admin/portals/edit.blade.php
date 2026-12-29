@@ -97,6 +97,8 @@
             </div>
         @endif
 
+        @include('admin.portals.partials.unit_menus')
+
         <form action="{{ route('admin.portal.update', $portal) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
@@ -254,7 +256,7 @@
             {{-- ═══════════════════════════════════════════════
                  SECTION 3: VISI, MISI & PROFIL SEJARAH
                  ════════════════════════════════════════════════ --}}
-            <div class="form-section-card">
+            <div class="form-section-card" id="section-visi-misi">
                 <div class="form-section-header">
                     <div class="form-section-icon" style="background: {{ $config['color'] }}; color: #fff;">
                         <i class="material-symbols-rounded text-sm">visibility</i>
@@ -382,7 +384,7 @@
             {{-- ═══════════════════════════════════════════════
                  SECTION 6: KONTAK & LAYANAN DIGITAL
                  ════════════════════════════════════════════════ --}}
-            <div class="form-section-card">
+            <div class="form-section-card" id="section-kontak">
                 <div class="form-section-header">
                     <div class="form-section-icon" style="background: {{ $config['color'] }}; color: #fff;">
                         <i class="material-symbols-rounded text-sm">call</i>

@@ -206,8 +206,7 @@
 
                                 {{-- Menu Persuratan disembunyikan sesuai permintaan customer --}}
 
-                                <li><a class="dropdown-item" href="{{ route('frontend.prodi.akademik', [$prodiId, 'kalender']) }}">Kalender Akademik</a></li>
-                                <li><a class="dropdown-item" href="{{ route('frontend.prodi.akademik', [$prodiId, 'jadwal']) }}">Jadwal Kuliah</a></li>
+                                {{-- Kalender Akademik & Jadwal Kuliah disembunyikan sesuai permintaan customer (digabung di Dokumen) --}}
                                 <li><a class="dropdown-item" href="{{ route('frontend.prodi.akademik', [$prodiId, 'kelulusan']) }}">Alur Kelulusan</a></li>
                                 <li><a class="dropdown-item" href="{{ route('frontend.prodi.akademik', [$prodiId, 'akreditasi']) }}">Sertifikat Akreditasi</a></li>
                             </ul>

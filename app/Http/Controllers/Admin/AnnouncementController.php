@@ -15,7 +15,12 @@ class AnnouncementController extends Controller
 {
     public function index()
     {
-        $announcements = Announcement::with(['faculty', 'studyProgram'])
+        Announcement::ensureScopedColumns();
+        $relations = array_values(array_filter([
+            Announcement::hasColumnCached('faculty_id') ? 'faculty' : null,
+            Announcement::hasColumnCached('study_program_id') ? 'studyProgram' : null,
+        ]));
+        $announcements = Announcement::with($relations)
             ->latestPublished()
             ->paginate(10);
 
@@ -54,11 +59,13 @@ class AnnouncementController extends Controller
 
     public function store(StoreAnnouncementRequest $request)
     {
+        Announcement::ensureScopedColumns();
+
         $validated = $request->validated();
         $validated['slug'] = Str::slug($validated['title']) . '-' . time();
         $validated['user_id'] = auth()->id();
 
-        Announcement::create($validated);
+        Announcement::create(Announcement::filterExistingColumns($validated));
 
         return redirect()
             ->route('admin.announcements.index')
@@ -94,7 +101,8 @@ class AnnouncementController extends Controller
             $validated['slug'] = Str::slug($validated['title']) . '-' . time();
         }
 
-        $announcement->update($validated);
+        Announcement::ensureScopedColumns();
+        $announcement->update(Announcement::filterExistingColumns($validated));
 
         return redirect()
             ->route('admin.announcements.index')

@@ -336,6 +336,32 @@
                 </div>
             </div>
 
+                        {{-- ═══════════════════════════════════════════════
+                 SECTION 4B: ALUR KELULUSAN
+                 ════════════════════════════════════════════════ --}}
+            <div class="form-section-card">
+                <div class="form-section-header">
+                    <div class="form-section-icon" style="background: {{ $config['color'] }}; color: #fff;">
+                        <i class="material-symbols-rounded text-sm">checklist</i>
+                    </div>
+                    <div>
+                        <h5 class="form-section-title">Alur Kelulusan</h5>
+                        <p class="form-section-desc">Tahapan kelulusan yang tampil pada menu Akademik → Alur Kelulusan di website prodi.</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label-custom">
+                        <span>Langkah-langkah Alur Kelulusan</span>
+                        <span class="badge-opt">1 baris = 1 langkah (Judul | Deskripsi)</span>
+                    </label>
+                    <textarea name="graduation_steps" rows="5" class="form-control-custom" placeholder="Contoh:&#10;Penyelesaian Ujian Munaqasyah (Skripsi) | Mahasiswa wajib lulus sidang skripsi.&#10;Bebas Tanggungan Perpustakaan | Menyerahkan form bebas pinjaman buku.">{{ old('graduation_steps', $data['graduation_steps'] ?? '') }}</textarea>
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Pisahkan judul dan deskripsi dengan tanda <code>|</code>. Nomor urut dibuat otomatis.</span>
+                    </div>
+                </div>
+            </div>
+
             {{-- ═══════════════════════════════════════════════
                  SECTION 5: VISI & MISI PROGRAM STUDI
                  ════════════════════════════════════════════════ --}}
