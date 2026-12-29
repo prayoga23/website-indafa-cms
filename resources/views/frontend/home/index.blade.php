@@ -9,12 +9,22 @@
 ════════════════════════════════════════════════ --}}
 <div class="container-fluid carousel-header px-0">
     <div class="carousel-inner h-100">
-        <div class="carousel-item active">
+        <div class="carousel-item active hero-video-slide">
             <img src="{{ asset('assets/img/background-website-indafa.webp') }}"
                  alt="IAI Darul Falah Bondowoso"
+                 class="hero-video-fallback"
                  loading="eager"
                  fetchpriority="high"
                  decoding="async">
+            <div class="hero-video-wrapper" aria-hidden="true">
+                <iframe
+                    src="https://www.youtube.com/embed/Cgayua2yTAw?autoplay=1&mute=1&loop=1&playlist=Cgayua2yTAw&controls=0&showinfo=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1"
+                    title="Video Profil IAI Darul Falah Bondowoso"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    loading="eager"
+                    tabindex="-1"></iframe>
+            </div>
             <div class="carousel-caption">
                 <div class="px-2">
                     <span class="hero-badge-gold">
