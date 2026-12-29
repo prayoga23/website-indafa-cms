@@ -180,7 +180,7 @@
 /* Video Background YouTube pada Hero Beranda */
 .hero-video-slide {
     overflow: hidden;
-    background-color: #062e24 !important;
+    background-color: #000 !important;
 }
 
 .hero-video-slide .hero-video-fallback {
@@ -211,10 +211,9 @@
 }
 
 .carousel-header .carousel-item.hero-video-slide::before {
-    background: linear-gradient(180deg, rgba(6, 46, 36, 0.35) 0%, rgba(4, 34, 27, 0.52) 100%);
-    opacity: 1;
-    mix-blend-mode: normal;
-    z-index: 2;
+    display: none !important;
+    content: none !important;
+    background: none !important;
 }
 
 /* Shadow hijau gelap pada teks hero agar kontras dan jelas di atas video */

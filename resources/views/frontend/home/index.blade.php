@@ -2,6 +2,99 @@
 
 @section('title', $setting->site_name ?? 'Website Kampus')
 
+@push('styles')
+<style>
+    .carousel-header,
+    .carousel-header .carousel-item.hero-video-slide {
+        background-color: #000 !important;
+        overflow: hidden;
+    }
+
+    .carousel-header .carousel-item.hero-video-slide::before,
+    .carousel-header .carousel-item.hero-video-slide::after {
+        display: none !important;
+        content: none !important;
+        background: none !important;
+    }
+
+    .carousel-header .carousel-item.hero-video-slide .hero-video-fallback {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 1 !important;
+        mix-blend-mode: normal !important;
+        filter: none !important;
+        z-index: 0 !important;
+    }
+
+    .hero-video-wrapper {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        overflow: hidden !important;
+        pointer-events: none !important;
+        z-index: 1 !important;
+    }
+
+    .hero-video-wrapper iframe {
+        position: absolute !important;
+        top: 50% !important;
+        left: 50% !important;
+        width: max(100vw, 177.78vh) !important;
+        height: max(100vh, 56.25vw) !important;
+        min-width: 100% !important;
+        min-height: 100% !important;
+        transform: translate(-50%, -50%) !important;
+        border: 0 !important;
+        pointer-events: none !important;
+    }
+
+    .carousel-header .carousel-item.hero-video-slide .carousel-caption {
+        z-index: 10 !important;
+    }
+
+    /* Shadow hijau gelap pada font agar jelas dibaca langsung di atas video tanpa overlay hijau */
+    .hero-video-slide .hero-title-coba {
+        color: #ffffff !important;
+        text-shadow:
+            0 4px 18px rgba(4, 38, 29, 0.98),
+            0 2px 6px rgba(2, 24, 18, 1),
+            0 0 32px rgba(11, 83, 69, 0.95) !important;
+    }
+
+    .hero-video-slide .hero-title-coba .text-mint {
+        color: #d6f5ea !important;
+        text-shadow:
+            0 4px 18px rgba(4, 38, 29, 0.98),
+            0 2px 6px rgba(2, 24, 18, 1),
+            0 0 32px rgba(11, 83, 69, 0.95) !important;
+    }
+
+    .hero-video-slide .hero-desc-coba {
+        color: #ffffff !important;
+        font-weight: 500 !important;
+        text-shadow:
+            0 3px 14px rgba(4, 38, 29, 0.98),
+            0 1px 4px rgba(2, 24, 18, 1),
+            0 0 24px rgba(11, 83, 69, 0.95) !important;
+    }
+
+    .hero-video-slide .hero-btn-outline {
+        background-color: rgba(6, 46, 36, 0.42) !important;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        text-shadow: 0 2px 6px rgba(2, 24, 18, 0.95);
+        box-shadow: 0 4px 16px rgba(4, 34, 27, 0.4);
+    }
+
+    .hero-video-slide .hero-btn-outline:hover {
+        background-color: rgba(11, 83, 69, 0.8) !important;
+    }
+</style>
+@endpush
 @section('content')
 
 {{-- ═══════════════════════════════════════════════
