@@ -302,13 +302,34 @@
                 </div>
             @endif
             <div class="row justify-content-center">
-                <div class="col-lg-6">
-                    <div class="card fac-card p-5 text-center border-0 shadow-sm" style="border-top: 4px solid var(--pro-color) !important;">
+                <div class="col-lg-{{ !empty($data['certificate_image']) ? '8' : '6' }}">
+                    <div class="card fac-card p-4 p-md-5 text-center border-0 shadow-sm" style="border-top: 4px solid var(--pro-color) !important;">
                         <div class="icon-circle mx-auto mb-3" style="background:rgba(0,0,0,0.05); color:var(--pro-color)"><i class="bi bi-patch-check-fill fs-3"></i></div>
                         <h4 class="fw-bold mb-2">{{ $data['name'] }}</h4>
-                        <p class="text-muted mb-4">Terakreditasi BAN-PT</p>
-                        <span class="badge bg-gold px-4 py-2 text-uppercase fw-bold rounded-pill mb-4" style="font-size:1.1rem; background-color:#cca43b !important;">Baik Sekali</span>
-                        <div><a href="{{ route('frontend.prodi.akademik', [$data['id'], 'dokumen']) }}" class="btn btn-fac text-white px-4 py-2" style="background:var(--pro-color); border-radius:50px;"><i class="bi bi-folder2-open me-1"></i> Lihat Dokumen Akreditasi</a></div>
+                        <p class="text-muted mb-3">Terakreditasi BAN-PT</p>
+                        <span class="badge bg-gold px-4 py-2 text-uppercase fw-bold rounded-pill mb-4" style="font-size:1.05rem; background-color:#cca43b !important;">{{ $data['accreditation'] ?? 'Baik' }}</span>
+
+                        @if(!empty($data['certificate_image']))
+                            <div class="mb-4">
+                                <a href="{{ $data['certificate_url'] ?? $data['certificate_image'] }}" target="_blank" rel="noopener noreferrer" class="d-block rounded-3 overflow-hidden border shadow-sm">
+                                    <img src="{{ $data['certificate_image'] }}"
+                                         alt="Sertifikat Akreditasi {{ $data['name'] }}"
+                                         class="img-fluid w-100"
+                                         loading="eager">
+                                </a>
+                            </div>
+                        @endif
+
+                        <div class="d-flex justify-content-center flex-wrap gap-2">
+                            @if(!empty($data['certificate_url']))
+                                <a href="{{ $data['certificate_url'] }}" target="_blank" rel="noopener noreferrer"
+                                   class="btn text-white px-4 py-2 fw-semibold"
+                                   style="background-color:#ea580c; border-radius:50px;">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i> Buka Sertifikat (Google Drive)
+                                </a>
+                            @endif
+                            <a href="{{ route('frontend.prodi.akademik', [$data['id'], 'dokumen']) }}" class="btn btn-fac text-white px-4 py-2" style="background:var(--pro-color); border-radius:50px;"><i class="bi bi-folder2-open me-1"></i> Lihat Dokumen Akreditasi</a>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -604,6 +604,29 @@
 
 {{-- Custom CSS styles for nested multi-level dropdown menus --}}
 <style>
+    /* Efek header blur modern ala iOS/macOS saat halaman di-scroll */
+    .custom-navbar {
+        transition: background-color 0.35s ease, backdrop-filter 0.35s ease, -webkit-backdrop-filter 0.35s ease, padding 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease !important;
+    }
+
+    .custom-navbar.scrolled {
+        background-color: rgba(11, 83, 69, 0.58) !important;
+        backdrop-filter: blur(22px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14) !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+
+    @media (max-width: 991.98px) {
+        .custom-navbar.scrolled {
+            background-color: rgba(11, 83, 69, 0.72) !important;
+            backdrop-filter: blur(18px) saturate(170%) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
+        }
+    }
+
     /* Pastikan semua hero banner & judul halaman tidak tertutup oleh header navbar fixed */
     .page-hero,
     .berita-hero,

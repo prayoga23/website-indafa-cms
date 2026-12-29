@@ -22,6 +22,7 @@ class UpdateAnnouncementRequest extends FormRequest
             'content' => 'required',
             'status' => 'required|in:draft,publish',
             'publish_date' => 'nullable|date',
+            'download_url' => 'nullable|url|max:2048',
         ];
     }
 }

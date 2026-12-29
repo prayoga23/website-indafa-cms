@@ -7,6 +7,7 @@
     :root {
         --pro-color: {{ $data['color'] }};
     }
+    @media print { header, footer, .no-print, .col-lg-4 { display: none !important; } .col-lg-8 { width: 100% !important; } }
     .announcement-body img {
         max-width: 100%;
         height: auto;
@@ -49,12 +50,29 @@
                         {!! $announcement->content !!}
                     </div>
 
-                    <div class="border-top mt-5 pt-4">
+                    <div class="border-top mt-5 pt-4 d-flex flex-wrap align-items-center justify-content-between gap-2 no-print">
                         <a href="{{ route('frontend.prodi.pengumuman', $data['id']) }}"
                            class="btn btn-sm text-white rounded-pill px-4 py-2 fw-semibold"
                            style="background-color: var(--pro-color);">
                             <i class="bi bi-arrow-left me-1"></i> Kembali ke Pengumuman {{ strtoupper($data['id']) }}
                         </a>
+
+                        @if(!empty($announcement->download_url))
+                            <a href="{{ $announcement->download_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn btn-sm text-white rounded-pill px-4 py-2 fw-semibold"
+                               style="background-color: #f97316;">
+                                <i class="bi bi-download me-1"></i> Download Pengumuman
+                            </a>
+                        @else
+                            <button type="button"
+                                    onclick="window.print()"
+                                    class="btn btn-sm text-white rounded-pill px-4 py-2 fw-semibold border-0"
+                                    style="background-color: #f97316;">
+                                <i class="bi bi-download me-1"></i> Download Pengumuman
+                            </button>
+                        @endif
                     </div>
                 </div>
             </div>

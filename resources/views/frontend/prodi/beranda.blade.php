@@ -408,7 +408,7 @@
     <div class="carousel-inner">
         <div class="carousel-item active" data-bs-interval="5000">
             <div class="prodi-hero-item" style="background-image: url('{{ $heroBg }}');">
-                <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, rgba(7, 45, 36, 0.48) 0%, rgba(4, 28, 22, 0.72) 100%); z-index: 1;"></div>
+                <div class="position-absolute top-0 start-0 w-100 h-100" style="background: transparent; z-index: 1;"></div>
                 <div class="container position-relative" style="z-index: 2;">
                     <div class="prodi-hero-content">
                         <span class="hero-eyebrow">

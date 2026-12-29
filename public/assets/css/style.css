@@ -73,17 +73,13 @@
    2. EFEK SETELAH DI-SCROLL (Berubah Hijau Semi-Transparan + Efek Blur)
    ========================================================================== */
 .custom-navbar.scrolled {
-    background-color: rgba(
-        11,
-        83,
-        69,
-        0.85
-    ) !important; /* Hijau khas kampus dengan opasitas 85% */
-    backdrop-filter: blur(15px); /* Efek blur dipertebal saat di-scroll */
-    -webkit-backdrop-filter: blur(15px);
-    padding-top: 8px !important; /* Lebih ramping (slim) saat di-scroll */
+    background-color: rgba(11, 83, 69, 0.58) !important;
+    backdrop-filter: blur(22px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+    padding-top: 8px !important;
     padding-bottom: 8px !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); /* Efek bayangan bayang di bawah navbar */
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14) !important;
 }
 
 /* Menjaga konsistensi teks & menu saat status di-scroll */

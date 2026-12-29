@@ -180,6 +180,25 @@
                 <i class="fas fa-keyboard"></i>
                 <span>Gunakan toolbar untuk merapikan teks, membuat daftar list, atau menyisipkan tautan download PDF.</span>
             </div>
+
+            <div class="mt-4">
+                <label class="form-label-custom">
+                    <span>Link Download Pengumuman (PDF / Google Drive)</span>
+                    <span class="badge-opt">Opsional</span>
+                </label>
+                <input type="url"
+                       name="download_url"
+                       class="form-control-custom @error('download_url') border-rose-500 @enderror"
+                       value="{{ old('download_url', $announcement->download_url ?? '') }}"
+                       placeholder="https://drive.google.com/file/d/.../view">
+                <div class="form-hint">
+                    <i class="fas fa-download"></i>
+                    <span>Jika diisi, tombol oranye <strong>Download Pengumuman</strong> akan membuka tautan ini.</span>
+                </div>
+                @error('download_url')
+                    <div class="text-xs text-rose-600 mt-1 font-semibold">{{ $message }}</div>
+                @enderror
+            </div>
         </div>
     </div>
 

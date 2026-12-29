@@ -211,8 +211,10 @@ class ProdiSubWebController extends Controller
         }
 
         $defaultSteps = [
-            ['title' => 'Penyelesaian Ujian Munaqasyah (Skripsi)', 'desc' => 'Mahasiswa wajib lulus sidang skripsi dengan revisi minimal yang telah disetujui para penguji.'],
-            ['title' => 'Bebas Tanggungan Perpustakaan & Laboratorium', 'desc' => 'Menyerahkan form bebas pinjaman buku dari perpustakaan pusat dan fakultas.'],
+            ['title' => 'Pemenuhan Beban Studi & Praktik Lapangan', 'desc' => ''],
+            ['title' => 'Penyusunan & Pengujian Tugas Akhir', 'desc' => ''],
+            ['title' => 'Revisi & Yudisium', 'desc' => ''],
+            ['title' => 'Wisuda & Pengambilan Ijazah', 'desc' => ''],
         ];
         $parsedSteps = [];
         if (!empty($stored['graduation_steps'])) {
@@ -228,6 +230,11 @@ class ProdiSubWebController extends Controller
             }
         }
         $prodies[$prodi]['graduation_steps'] = !empty($parsedSteps) ? $parsedSteps : $defaultSteps;
+
+        if ($prodi === 'hki') {
+            $prodies[$prodi]['certificate_image'] = asset('assets/Sertifikat Prodi HKI/sertifikat-akreditasi-hki.webp');
+            $prodies[$prodi]['certificate_url'] = 'https://drive.google.com/file/d/1DYm72W7UcW7VuWNMhZuwj_GB5zOxUBUF/view';
+        }
 
         return $prodies[$prodi];
     }

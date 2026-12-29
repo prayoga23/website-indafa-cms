@@ -265,7 +265,7 @@ class ProdiSettingController extends Controller
             'whatsapp' => $stored['whatsapp'] ?? $config['default_whatsapp'],
 
             // Alur Kelulusan (1 baris = 1 langkah, format: Judul | Deskripsi)
-            'graduation_steps' => $stored['graduation_steps'] ?? "Penyelesaian Ujian Munaqasyah (Skripsi) | Mahasiswa wajib lulus sidang skripsi dengan revisi minimal yang telah disetujui para penguji.\nBebas Tanggungan Perpustakaan & Laboratorium | Menyerahkan form bebas pinjaman buku dari perpustakaan pusat dan fakultas.",
+            'graduation_steps' => $stored['graduation_steps'] ?? "Pemenuhan Beban Studi & Praktik Lapangan\nPenyusunan & Pengujian Tugas Akhir\nRevisi & Yudisium\nWisuda & Pengambilan Ijazah",
 
             // Banner Hero & CKEditor Content
             'hero_image' => $page->featured_image ?? null,

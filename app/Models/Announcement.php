@@ -18,6 +18,7 @@ class Announcement extends Model
         'excerpt',
         'content',
         'publish_date',
+        'download_url',
         'status',
         'views'
     ];
@@ -73,7 +74,7 @@ class Announcement extends Model
     public static function ensureScopedColumns(): void
     {
         $table = (new static())->getTable();
-        $required = ['faculty_id', 'study_program_id', 'unit_code', 'user_id', 'publish_date'];
+        $required = ['faculty_id', 'study_program_id', 'unit_code', 'user_id', 'publish_date', 'download_url'];
 
         $missing = [];
         foreach ($required as $col) {
@@ -102,6 +103,9 @@ class Announcement extends Model
                 }
                 if (!Schema::hasColumn($table, 'publish_date')) {
                     $blueprint->date('publish_date')->nullable()->after('content');
+                }
+                if (!Schema::hasColumn($table, 'download_url')) {
+                    $blueprint->string('download_url', 2048)->nullable()->after('publish_date');
                 }
             });
 
