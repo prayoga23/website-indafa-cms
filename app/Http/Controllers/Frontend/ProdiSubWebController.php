@@ -211,10 +211,10 @@ class ProdiSubWebController extends Controller
         }
 
         $defaultSteps = [
-            ['title' => 'Pemenuhan Beban Studi & Praktik Lapangan', 'desc' => ''],
-            ['title' => 'Penyusunan & Pengujian Tugas Akhir', 'desc' => ''],
-            ['title' => 'Revisi & Yudisium', 'desc' => ''],
-            ['title' => 'Wisuda & Pengambilan Ijazah', 'desc' => ''],
+            ['title' => 'Pemenuhan Beban Studi & Praktik Lapangan', 'desc' => 'Mahasiswa menyelesaikan seluruh beban studi dan praktik lapangan.'],
+            ['title' => 'Penyusunan & Pengujian Tugas Akhir', 'desc' => 'Mahasiswa menyusun, membimbingkan, dan mengikuti ujian tugas akhir.'],
+            ['title' => 'Revisi & Yudisium', 'desc' => 'Mahasiswa menyelesaikan revisi dan mengikuti penetapan kelulusan.'],
+            ['title' => 'Wisuda & Pengambilan Ijazah', 'desc' => 'Mahasiswa mengikuti prosesi wisuda dan menerima dokumen kelulusan.'],
         ];
         $parsedSteps = [];
         if (!empty($stored['graduation_steps'])) {

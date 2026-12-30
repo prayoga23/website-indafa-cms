@@ -7,6 +7,23 @@
     :root {
         --pro-color: {{ $data['color'] }};
     }
+
+    .leader-card-img-full {
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        background-color: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .leader-card-img-full img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center bottom;
+    }
 </style>
 
 <section class="page-hero prodi-page-hero">
@@ -32,26 +49,26 @@
         <div class="row g-4 justify-content-center">
             <!-- Kaprodi -->
             <div class="col-sm-6 col-md-5 col-lg-4">
-                <div class="leader-card p-3" style="border-top: 3px solid var(--pro-color)">
-                    <div class="leader-card-img rounded-3 overflow-hidden" style="height:250px;">
-                        <img src="{{ $headPhoto }}" alt="Kaprodi" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
+                <div class="leader-card p-3 h-100" style="border-top: 3px solid var(--pro-color)">
+                    <div class="leader-card-img-full rounded-3">
+                        <img src="{{ $headPhoto }}" alt="{{ $data['head'] }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     </div>
                     <div class="leader-card-body text-center mt-3">
                         <h5 class="fw-bold mb-1" style="color:var(--pro-color)">{{ $data['head'] }}</h5>
-                        <p class="text-muted small">{{ $data['head_title'] ?? 'Ketua Program Studi' }}</p>
+                        <p class="text-muted small mb-0">{{ $data['head_title'] ?? 'Ketua Program Studi' }}</p>
                     </div>
                 </div>
             </div>
 
             <!-- Sekprodi -->
             <div class="col-sm-6 col-md-5 col-lg-4">
-                <div class="leader-card p-3" style="border-top: 3px solid var(--pro-color)">
-                    <div class="leader-card-img rounded-3 overflow-hidden" style="height:250px;">
-                        <img src="{{ $secPhoto }}" alt="Sekprodi" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
+                <div class="leader-card p-3 h-100" style="border-top: 3px solid var(--pro-color)">
+                    <div class="leader-card-img-full rounded-3">
+                        <img src="{{ $secPhoto }}" alt="{{ $data['secretary_name'] ?? 'Sekretaris Program Studi' }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/profile-placeholder.svg') }}'">
                     </div>
                     <div class="leader-card-body text-center mt-3">
                         <h5 class="fw-bold mb-1" style="color:var(--pro-color)">{{ $data['secretary_name'] ?? 'Ustadz Rahmat Hidayat, M.A.' }}</h5>
-                        <p class="text-muted small">Sekretaris Program Studi</p>
+                        <p class="text-muted small mb-0">Sekretaris Program Studi</p>
                     </div>
                 </div>
             </div>

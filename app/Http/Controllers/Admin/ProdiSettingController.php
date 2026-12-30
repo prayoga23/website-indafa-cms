@@ -265,7 +265,7 @@ class ProdiSettingController extends Controller
             'whatsapp' => $stored['whatsapp'] ?? $config['default_whatsapp'],
 
             // Alur Kelulusan (1 baris = 1 langkah, format: Judul | Deskripsi)
-            'graduation_steps' => $stored['graduation_steps'] ?? "Pemenuhan Beban Studi & Praktik Lapangan\nPenyusunan & Pengujian Tugas Akhir\nRevisi & Yudisium\nWisuda & Pengambilan Ijazah",
+            'graduation_steps' => $stored['graduation_steps'] ?? "Pemenuhan Beban Studi & Praktik Lapangan | Mahasiswa menyelesaikan seluruh beban studi dan praktik lapangan.\nPenyusunan & Pengujian Tugas Akhir | Mahasiswa menyusun, membimbingkan, dan mengikuti ujian tugas akhir.\nRevisi & Yudisium | Mahasiswa menyelesaikan revisi dan mengikuti penetapan kelulusan.\nWisuda & Pengambilan Ijazah | Mahasiswa mengikuti prosesi wisuda dan menerima dokumen kelulusan.",
 
             // Banner Hero & CKEditor Content
             'hero_image' => $page->featured_image ?? null,
@@ -405,12 +405,14 @@ class ProdiSettingController extends Controller
         $heroImagePath = $page->featured_image;
         if ($request->hasFile('hero_image')) {
             try {
-                $heroImagePath = PublicStorageHelper::replacePublic(
+                $heroImagePath = PublicStorageHelper::replacePublicAsWebp(
                     $request->file('hero_image'),
                     'portals/prodi',
                     $heroImagePath,
                     'Foto Sampul Hero',
-                    10
+                    10,
+                    2560,
+                    90
                 );
             } catch (\RuntimeException $e) {
                 return back()->withInput()->withErrors(['hero_image' => $e->getMessage()]);

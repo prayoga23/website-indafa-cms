@@ -214,6 +214,148 @@ class PublicStorageHelper
     /**
      * Store a replacement file first, then safely remove the previous file from disk and mirror.
      */
+    /**
+     * Store an uploaded image converted to high-quality WebP (up to 2560px HD, quality 90)
+     * so hero banners remain crisp and sharp without blurry JPEG compression.
+     * Falls back to storePublic() if GD WebP encoding is unavailable.
+     */
+    public static function storePublicAsWebp(
+        UploadedFile $file,
+        string $directory,
+        string $label = 'File',
+        int $maxMb = 10,
+        int $maxDim = 2560,
+        int $quality = 90
+    ): string {
+        if (! $file->isValid()) {
+            throw new \RuntimeException(self::formatUploadError($file, $label, $maxMb));
+        }
+
+        $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: '');
+        $canWebp = function_exists('imagecreatetruecolor')
+            && function_exists('imagewebp')
+            && in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true);
+
+        if (! $canWebp) {
+            return self::storePublic($file, $directory, $label, $maxMb);
+        }
+
+        $sourcePath = $file->getRealPath();
+        if ($sourcePath === false || ! is_file($sourcePath)) {
+            return self::storePublic($file, $directory, $label, $maxMb);
+        }
+
+        try {
+            $src = match ($ext) {
+                'jpg', 'jpeg' => @imagecreatefromjpeg($sourcePath),
+                'png' => @imagecreatefrompng($sourcePath),
+                'webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($sourcePath) : false,
+                default => false,
+            };
+
+            if (! $src) {
+                return self::storePublic($file, $directory, $label, $maxMb);
+            }
+
+            if (in_array($ext, ['jpg', 'jpeg'], true) && function_exists('exif_read_data')) {
+                $exif = @exif_read_data($sourcePath);
+                $orientation = is_array($exif) ? ($exif['Orientation'] ?? 1) : 1;
+                $src = match ($orientation) {
+                    3 => imagerotate($src, 180, 0) ?: $src,
+                    6 => imagerotate($src, -90, 0) ?: $src,
+                    8 => imagerotate($src, 90, 0) ?: $src,
+                    default => $src,
+                };
+            }
+
+            $width = imagesx($src);
+            $height = imagesy($src);
+            $newWidth = $width;
+            $newHeight = $height;
+
+            if ($width > $maxDim || $height > $maxDim) {
+                if ($width >= $height) {
+                    $newWidth = $maxDim;
+                    $newHeight = (int) max(1, round($height * $maxDim / $width));
+                } else {
+                    $newHeight = $maxDim;
+                    $newWidth = (int) max(1, round($width * $maxDim / $height));
+                }
+            }
+
+            $dst = imagecreatetruecolor($newWidth, $newHeight);
+            if (! $dst) {
+                imagedestroy($src);
+                return self::storePublic($file, $directory, $label, $maxMb);
+            }
+
+            imagealphablending($dst, false);
+            imagesavealpha($dst, true);
+            $transparent = imagecolorallocatealpha($dst, 255, 255, 255, 127);
+            imagefilledrectangle($dst, 0, 0, $newWidth, $newHeight, $transparent);
+
+            imagecopyresampled($dst, $src, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+            imagedestroy($src);
+
+            ob_start();
+            $ok = imagewebp($dst, null, $quality);
+            $encoded = ob_get_clean();
+            imagedestroy($dst);
+
+            if (! $ok || ! is_string($encoded) || $encoded === '') {
+                return self::storePublic($file, $directory, $label, $maxMb);
+            }
+
+            $directory = trim($directory, '/');
+            self::ensurePublicDirectory($directory);
+            $name = bin2hex(random_bytes(16)) . '.webp';
+            $relativePath = ($directory === '' ? '' : $directory . '/') . $name;
+
+            $stored = false;
+            try {
+                $stored = Storage::disk('public')->put($relativePath, $encoded);
+            } catch (\Throwable) {
+                $stored = false;
+            }
+
+            if (! $stored) {
+                $targetDir = self::ensurePublicDirectory($directory);
+                $stored = @file_put_contents($targetDir . DIRECTORY_SEPARATOR . $name, $encoded) !== false;
+            }
+
+            if (! $stored) {
+                return self::storePublic($file, $directory, $label, $maxMb);
+            }
+
+            self::mirror($relativePath);
+
+            return $relativePath;
+        } catch (\Throwable) {
+            return self::storePublic($file, $directory, $label, $maxMb);
+        }
+    }
+
+    /**
+     * Store a replacement image converted to HD WebP, then safely remove the previous file.
+     */
+    public static function replacePublicAsWebp(
+        UploadedFile $file,
+        string $directory,
+        ?string $oldPath = null,
+        string $label = 'File',
+        int $maxMb = 10,
+        int $maxDim = 2560,
+        int $quality = 90
+    ): string {
+        $newPath = self::storePublicAsWebp($file, $directory, $label, $maxMb, $maxDim, $quality);
+
+        if ($oldPath && $oldPath !== $newPath) {
+            self::deletePublic($oldPath);
+        }
+
+        return $newPath;
+    }
+
     public static function replacePublic(UploadedFile $file, string $directory, ?string $oldPath = null, string $label = 'File', int $maxMb = 10): string
     {
         $newPath = self::storePublic($file, $directory, $label, $maxMb);

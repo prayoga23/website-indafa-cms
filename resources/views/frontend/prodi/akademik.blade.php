@@ -321,13 +321,6 @@
                         @endif
 
                         <div class="d-flex justify-content-center flex-wrap gap-2">
-                            @if(!empty($data['certificate_url']))
-                                <a href="{{ $data['certificate_url'] }}" target="_blank" rel="noopener noreferrer"
-                                   class="btn text-white px-4 py-2 fw-semibold"
-                                   style="background-color:#ea580c; border-radius:50px;">
-                                    <i class="bi bi-file-earmark-pdf me-1"></i> Buka Sertifikat (Google Drive)
-                                </a>
-                            @endif
                             <a href="{{ route('frontend.prodi.akademik', [$data['id'], 'dokumen']) }}" class="btn btn-fac text-white px-4 py-2" style="background:var(--pro-color); border-radius:50px;"><i class="bi bi-folder2-open me-1"></i> Lihat Dokumen Akreditasi</a>
                         </div>
                     </div>
