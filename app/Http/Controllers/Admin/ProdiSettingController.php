@@ -13,6 +13,58 @@ use Illuminate\Support\Str;
 class ProdiSettingController extends Controller
 {
     /**
+     * Daftar langkah Alur Kelulusan bawaan. Format pakai "Judul | Deskripsi" per baris.
+     */
+    private function defaultGraduationStepsText()
+    {
+        return implode("\n", [
+            'Pemenuhan Beban Studi & Praktik Lapangan | Mahasiswa menyelesaikan seluruh beban studi dan praktik lapangan.',
+            'Penyusunan & Pengujian Tugas Akhir | Mahasiswa menyusun, membimbingkan, dan mengikuti ujian tugas akhir.',
+            'Revisi & Yudisium | Mahasiswa menyelesaikan revisi dan mengikuti penetapan kelulusan.',
+            'Wisuda & Pengambilan Ijazah | Mahasiswa mengikuti prosesi wisuda dan menerima dokumen kelulusan.',
+        ]);
+    }
+
+    /**
+     * Rapikan teks Alur Kelulusan: baris lama yang hanya berisi judul
+     * diisi deskripsi bawaan bila judulnya cocok; baris kosong dibuang.
+     */
+    private function normalizeGraduationSteps($raw)
+    {
+        $raw = trim((string) $raw);
+        if ($raw === '') {
+            return $this->defaultGraduationStepsText();
+        }
+
+        $defaultDescriptions = [];
+        foreach (explode("\n", $this->defaultGraduationStepsText()) as $defaultLine) {
+            $defaultParts = explode('|', $defaultLine, 2);
+            $defaultDescriptions[strtolower(trim($defaultParts[0]))] = trim($defaultParts[1] ?? '');
+        }
+
+        $lines = array_values(array_filter(array_map('trim', explode("\n", str_replace("\r\n", "\n", $raw)))));
+        $normalized = [];
+        foreach ($lines as $line) {
+            $parts = array_map('trim', explode('|', $line, 2));
+            $title = $parts[0] ?? '';
+            $desc = $parts[1] ?? '';
+
+            if ($title === '') {
+                continue;
+            }
+
+            if ($desc === '') {
+                $cleanTitle = preg_replace('/^\d+[\.\)]\s*/', '', $title);
+                $desc = $defaultDescriptions[strtolower($cleanTitle)] ?? '';
+            }
+
+            $normalized[] = $desc !== '' ? ($title . ' | ' . $desc) : $title;
+        }
+
+        return !empty($normalized) ? implode("\n", $normalized) : $this->defaultGraduationStepsText();
+    }
+
+    /**
      * Daftar konfigurasi default untuk 5 Program Studi
      */
     private function getProdiConfigs()
@@ -265,7 +317,7 @@ class ProdiSettingController extends Controller
             'whatsapp' => $stored['whatsapp'] ?? $config['default_whatsapp'],
 
             // Alur Kelulusan (1 baris = 1 langkah, format: Judul | Deskripsi)
-            'graduation_steps' => $stored['graduation_steps'] ?? "Pemenuhan Beban Studi & Praktik Lapangan | Mahasiswa menyelesaikan seluruh beban studi dan praktik lapangan.\nPenyusunan & Pengujian Tugas Akhir | Mahasiswa menyusun, membimbingkan, dan mengikuti ujian tugas akhir.\nRevisi & Yudisium | Mahasiswa menyelesaikan revisi dan mengikuti penetapan kelulusan.\nWisuda & Pengambilan Ijazah | Mahasiswa mengikuti prosesi wisuda dan menerima dokumen kelulusan.",
+            'graduation_steps' => $this->normalizeGraduationSteps($stored['graduation_steps'] ?? null),
 
             // Banner Hero & CKEditor Content
             'hero_image' => $page->featured_image ?? null,
@@ -439,7 +491,7 @@ class ProdiSettingController extends Controller
             'office_address' => $request->office_address,
             'email' => $request->email,
             'whatsapp' => $request->whatsapp,
-            'graduation_steps' => $request->input('graduation_steps', ''),
+            'graduation_steps' => $this->normalizeGraduationSteps($request->input('graduation_steps', '')),
         ];
 
         // Simpan ke tabel pages

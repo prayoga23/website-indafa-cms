@@ -229,6 +229,24 @@ class ProdiSubWebController extends Controller
                 }
             }
         }
+
+        // Lengkapi deskripsi langkah yang tersimpan hanya berisi judul (data lama)
+        // dengan deskripsi bawaan yang judulnya sesuai.
+        if (!empty($parsedSteps)) {
+            $defaultDescByTitle = [];
+            foreach ($defaultSteps as $defaultStep) {
+                $defaultDescByTitle[strtolower($defaultStep['title'])] = $defaultStep['desc'];
+            }
+            foreach ($parsedSteps as &$step) {
+                if ($step['desc'] === '') {
+                    $normalizedTitle = strtolower(preg_replace('/^\d+[\.\)]\s*/', '', $step['title']));
+                    if (isset($defaultDescByTitle[$normalizedTitle])) {
+                        $step['desc'] = $defaultDescByTitle[$normalizedTitle];
+                    }
+                }
+            }
+            unset($step);
+        }
         $prodies[$prodi]['graduation_steps'] = !empty($parsedSteps) ? $parsedSteps : $defaultSteps;
 
         if ($prodi === 'hki') {
